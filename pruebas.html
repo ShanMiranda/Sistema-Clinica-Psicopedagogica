@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pruebas | Clínica JEAN Piaget</title>
+    <link rel="stylesheet" href="css/pruebas.css">
+    <link rel="stylesheet" href="css/tema.css">
+    <script src="js/tema.js"></script>
+</head>
+<body>
+    <main class="tests-page">
+        <header class="tests-header">
+            <div>
+                <p class="eyebrow">Clínica JEAN Piaget</p>
+                <h1>Pruebas</h1>
+            </div>
+            <div class="header-side">
+                <p class="header-copy">Selecciona una especialidad para continuar con sus evaluaciones.</p>
+                <div class="session-user" aria-label="Usuario actual">
+                    <img id="sessionProfilePhoto" src="img/icono.png" alt="Foto de perfil">
+                    <span id="sessionProfileName">Cargando...</span>
+                </div>
+            </div>
+        </header>
+
+        <p id="testsAccessStatus" class="status-message" role="status" aria-live="polite" hidden></p>
+        <section class="tests-layout" id="testsWorkspace">
+            <section class="specialties-panel" aria-labelledby="specialtiesTitle">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Módulos de evaluación</p>
+                        <h2 id="specialtiesTitle">Elige una especialidad</h2>
+                    </div>
+                    <span id="selectedSpecialty" class="selection-chip">Ninguna seleccionada</span>
+                </div>
+                <div class="semicircle-stage">
+                    <div id="specialtyWheel" class="specialty-wheel" aria-label="Especialidades disponibles"></div>
+                    <div class="wheel-center">
+                        <button id="rotateLeft" class="rotation-button" type="button" aria-label="Mostrar módulo anterior">‹</button>
+                        <div class="center-mark"><span>Evaluación</span></div>
+                        <button id="rotateRight" class="rotation-button" type="button" aria-label="Mostrar módulo siguiente">›</button>
+                    </div>
+                </div>
+                <p id="wheelStatus" class="status-message" aria-live="polite">Selecciona un segmento para abrir sus pruebas.</p>
+            </section>
+
+            <aside class="recommendation-panel">
+                <p class="eyebrow">Acompañamiento</p>
+                <h2 id="recommendationTitle">Recomendación del día</h2>
+                <blockquote id="recommendationText"></blockquote>
+                <p id="recommendationSource" class="recommendation-source"></p>
+                <button id="nextRecommendation" class="secondary-button" type="button">Ver otra recomendación</button>
+            </aside>
+        </section>
+    </main>
+
+    <nav id="quickToolbar" class="quick-toolbar" aria-label="Navegación rápida">
+        <button id="toolbarToggle" class="toolbar-toggle" type="button" aria-label="Contraer barra de herramientas" aria-expanded="true">›</button>
+        <div class="toolbar-links">
+            <a href="calendario.html" title="Calendario" aria-label="Calendario"><span aria-hidden="true">▣</span><small>Calendario</small></a>
+            <a href="pacientes.html" title="Pacientes" aria-label="Pacientes"><span aria-hidden="true">♙</span><small>Pacientes</small></a>
+            <a href="perfil.html" title="Mi perfil" aria-label="Mi perfil"><span aria-hidden="true">♙</span><small>Mi perfil</small></a>
+            <a href="home.html" title="Volver al inicio" aria-label="Volver al inicio"><span aria-hidden="true">↪</span><small>Cerrar</small></a>
+        </div>
+    </nav>
+    <script src="js/permisos-real.js"></script>
+    <script src="js/pruebas.js"></script>
+</body>
+</html>

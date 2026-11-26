@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordinación | Clínica JEAN Piaget</title>
+    <link rel="stylesheet" href="css/coordinacion.css">
+    <link rel="stylesheet" href="css/tema.css">
+    <script src="js/tema.js"></script>
+</head>
+<body>
+    <main class="coordination-page">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Clínica JEAN Piaget · Administración</p>
+                <h1>Equipo terapéutico</h1>
+                <p class="header-copy">Perfiles, roles y citas asignadas.</p>
+            </div>
+        </header>
+
+        <section class="directory" aria-labelledby="directoryTitle">
+            <div class="directory-heading">
+                <div>
+                    <h2 id="directoryTitle">Terapeutas</h2>
+                    <p id="directoryCount" class="muted">Cargando perfiles...</p>
+                </div>
+                <label class="search-field" for="profileSearch">
+                    <span>Buscar</span>
+                    <input id="profileSearch" type="search" placeholder="Nombre o especialidad">
+                </label>
+            </div>
+            <p id="pageStatus" class="status-message" role="status" aria-live="polite"></p>
+            <div id="profileGrid" class="profile-grid" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <dialog id="profileDialog" class="management-dialog profile-dialog">
+        <form id="profileForm">
+            <button class="close-button" type="button" data-close="profileDialog" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">Perfil terapéutico</p>
+            <h2 id="profileTitle">Perfil</h2>
+            <div id="profileDetails" class="profile-details"></div>
+            <label for="specialtyInput">Especialidad</label>
+            <input id="specialtyInput" name="especialidad" type="text" maxlength="120">
+            <fieldset id="roleFields" class="role-options">
+                <legend>Rangos asignados</legend>
+                <label><input type="checkbox" name="roles" value="coordinador"> Coordinador</label>
+                <label><input type="checkbox" name="roles" value="titular"> Titular</label>
+                <label><input type="checkbox" name="roles" value="administrativo"> Administrativo</label>
+                <label><input type="checkbox" name="roles" value="terapeuta"> Terapeuta</label>
+                <label><input type="checkbox" name="roles" value="coterapeuta"> Coterapeuta</label>
+            </fieldset>
+            <div class="dialog-section-heading">
+                <div>
+                    <p class="eyebrow">Agenda</p>
+                    <h3>Citas asignadas</h3>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Fecha</th><th>Horario</th><th>Paciente</th><th>Área</th><th>Módulo</th><th>Bitácora</th><th>Acciones</th></tr></thead>
+                    <tbody id="appointmentsBody"></tbody>
+                </table>
+            </div>
+            <p id="profileStatus" class="status-message" role="status" aria-live="polite"></p>
+            <div class="dialog-actions">
+                <button id="profileSaveButton" class="primary-button" type="submit">Guardar cambios</button>
+                <button class="danger-button" id="deleteProfileButton" type="button">Eliminar perfil</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="appointmentDialog" class="management-dialog compact-dialog">
+        <form id="appointmentForm">
+            <button class="close-button" type="button" data-close="appointmentDialog" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">Agenda terapéutica</p>
+            <h2>Modificar cita</h2>
+            <label for="appointmentDate">Fecha</label>
+            <input id="appointmentDate" name="fecha" type="date" required>
+            <div class="time-fields">
+                <div><label for="appointmentStart">Hora de inicio</label><input id="appointmentStart" name="horaInicio" type="time" required></div>
+                <div><label for="appointmentEnd">Hora de término</label><input id="appointmentEnd" name="horaFin" type="time" required></div>
+            </div>
+            <label for="appointmentArea">Área</label>
+            <input id="appointmentArea" name="area" type="text" required maxlength="120">
+            <label for="appointmentModule">Módulo</label>
+            <input id="appointmentModule" name="modulo" type="text" required maxlength="120">
+            <p id="appointmentStatus" class="status-message" role="status" aria-live="polite"></p>
+            <div class="dialog-actions"><button class="primary-button" type="submit">Guardar cita</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="authorizationDialog" class="management-dialog compact-dialog">
+        <form id="authorizationForm">
+            <button class="close-button" type="button" data-close="authorizationDialog" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">Autorización de coordinación</p>
+            <h2>Confirma tu contraseña</h2>
+            <p id="authorizationDescription" class="muted">Para continuar, confirma tu identidad.</p>
+            <label for="coordinatorPassword">Contraseña de coordinador</label>
+            <input id="coordinatorPassword" type="password" autocomplete="current-password" required>
+            <p id="authorizationStatus" class="status-message" role="status" aria-live="polite"></p>
+            <div class="dialog-actions"><button class="primary-button" type="submit">Autorizar acción</button></div>
+        </form>
+    </dialog>
+
+    <nav id="quickToolbar" class="quick-toolbar" aria-label="Navegación rápida">
+        <button id="toolbarToggle" class="toolbar-toggle" type="button" aria-label="Contraer barra de herramientas" aria-expanded="true">›</button>
+        <div class="toolbar-links">
+            <a href="pruebas.html" title="Pruebas" aria-label="Pruebas"><span aria-hidden="true">✚</span><small>Pruebas</small></a>
+            <a href="calendario.html" title="Calendario" aria-label="Calendario"><span aria-hidden="true">▣</span><small>Calendario</small></a>
+            <a href="pacientes.html" title="Pacientes" aria-label="Pacientes"><span aria-hidden="true">♙</span><small>Pacientes</small></a>
+            <a href="perfil.html" title="Mi perfil" aria-label="Mi perfil"><span aria-hidden="true">◎</span><small>Mi perfil</small></a>
+            <a href="registro.html" title="Registro" aria-label="Registro"><span aria-hidden="true">＋</span><small>Registro</small></a>
+            <a href="home.html" title="Inicio" aria-label="Inicio"><span aria-hidden="true">⌂</span><small>Inicio</small></a>
+        </div>
+    </nav>
+
+    <script src="js/permisos-real.js"></script>
+    <script src="js/coordinacion.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+body{
+    font-family: Verdana;
+    background-color: azure;
+    margin:25px;
+}
+
+header{
+    background-color:cadetblue;
+    color:white;
+    text-align: center;
+    padding: 20px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+main{
+    width: 80%;
+}
+
+.formulario{
+    background-color:rgb(253, 198, 126);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+fieldset{
+    border: 5px;
+    border-style: solid;
+    border-color: rgb(223, 91, 19);
+}
+
+legend{
+    font-weight: bold;
+}
+
+label{
+    display: block;
+    color:rgb(0, 0, 0);
+    margin-top: 15px;
+}
+
+textarea, input, select{
+    width: 95%;
+    padding: 5px;
+    margin-top: 5px;
+    box-sizing: border-box;
+}
+
+button{
+    margin-top: 10px;
+    padding: 10px;
+    background-color: rgb(50, 209, 68);
+    color: rgb(0, 0, 0);
+    border: none;
+    cursor: pointer;
+    
+}
+
+table{
+    width: 100%;
+    border-style: solid;
+}
+
+th, td{
+    border: 1px;
+    border-style: solid;
+    border-color: brown;
+}
+
+th{
+    background-color: beige;
+    color: black;
+}

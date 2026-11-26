@@ -1,0 +1,151 @@
+:root {
+    --theme-background: #FAF3FD;
+    --theme-surface: #ECE0F8;
+    --theme-primary: #A87CE4;
+    --theme-hover: #8F63CE;
+    --theme-active: #A87CE4;
+    --theme-secondary: #E1BDF7;
+    --theme-accent: #E1BDF7;
+    --theme-border: #E8DAF0;
+    --theme-text: #1F2247;
+}
+
+body {
+    color: var(--theme-text);
+    background-color: var(--theme-background) !important;
+}
+
+body::before {
+    background: color-mix(in srgb, var(--theme-background) 58%, transparent) !important;
+}
+
+.profile-sidebar,
+.details-panel,
+.appointments-panel,
+.calendar-panel,
+.appointment-form-panel,
+.patients-directory,
+.patient-form-panel,
+.specialties-panel,
+.recommendation-panel,
+.contenedor-principal,
+.Contenedor-principal,
+.registro-form,
+.registro-form-column,
+.form-header,
+.registro-logo-column {
+    background-color: color-mix(in srgb, var(--theme-surface) 88%, white) !important;
+    color: var(--theme-text);
+}
+
+.primary-button,
+.btniniciar,
+.btnIniciar,
+.btnNewPerfil,
+.section-title,
+.contenedor-principal > header {
+    color: white !important;
+    background-color: var(--theme-primary) !important;
+}
+
+.primary-button:hover,
+.btniniciar:hover,
+.btnIniciar:hover,
+.btnNewPerfil:hover {
+    background-color: var(--theme-hover) !important;
+}
+
+.back-link,
+.eyebrow,
+.date-chip,
+.selection-chip,
+.session-user,
+.session-profile-link,
+.quick-toolbar,
+.toolbar-toggle,
+.toolbar-links a,
+.toolbar-links span {
+    color: var(--theme-primary);
+}
+
+.quick-toolbar,
+.data-table,
+.appointments-table,
+.details-dialog,
+.password-dialog,
+.date-time-panel {
+    background-color: color-mix(in srgb, var(--theme-surface) 88%, white);
+}
+
+.toolbar-toggle,
+.toolbar-links span,
+.secondary-button,
+.selection-chip,
+.date-chip {
+    background-color: color-mix(in srgb, var(--theme-accent) 38%, white);
+}
+
+.toolbar-links a:hover,
+.toolbar-links a:hover span {
+    color: var(--theme-hover);
+    background-color: color-mix(in srgb, var(--theme-accent) 55%, white);
+}
+
+.calendar-day.is-selected,
+.calendar-day.is-today,
+.appointment-tab.is-active,
+.appointment-tab:hover,
+.calendar-icon-button:hover,
+.center-mark {
+    border-color: var(--theme-active);
+    color: var(--theme-primary);
+    background-color: color-mix(in srgb, var(--theme-accent) 40%, white);
+}
+
+input,
+select,
+textarea {
+    accent-color: var(--theme-primary);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline-color: var(--theme-primary);
+}
+
+.contenedor-principal > header {
+    border-color: var(--theme-primary);
+}
+
+.circulo {
+    background: conic-gradient(var(--theme-primary), var(--theme-accent), var(--theme-primary));
+}
+
+.dentro,
+.Contenedor-dentro-circulo {
+    background-color: var(--theme-surface) !important;
+}
+
+.btniniciar,
+.btnIniciar {
+    border-color: var(--theme-primary);
+}
+
+.Contenedor-circulo::before {
+    background: conic-gradient(var(--theme-primary) 0deg 58deg, var(--theme-background) 58deg 60deg, var(--theme-primary) 60deg 118deg, var(--theme-background) 118deg 120deg, var(--theme-primary) 120deg 178deg, var(--theme-background) 178deg 180deg, var(--theme-primary) 180deg 238deg, var(--theme-background) 238deg 240deg, var(--theme-primary) 240deg 298deg, var(--theme-background) 298deg 300deg, var(--theme-primary) 300deg 358deg, var(--theme-background) 358deg 360deg);
+}
+
+.registro-page,
+.registro-form-column {
+    color: var(--theme-text);
+}
+
+.registro-form input,
+.registro-form select,
+.registro-form textarea,
+.Contenedor-dentro-circulo input {
+    color: var(--theme-text);
+    background-color: color-mix(in srgb, var(--theme-background) 72%, white);
+    border-color: var(--theme-accent);
+}

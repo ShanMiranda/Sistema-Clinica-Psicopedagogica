@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil del paciente | Clínica JEAN Piaget</title>
+    <link rel="stylesheet" href="css/perfil.css">
+    <link rel="stylesheet" href="css/tema.css">
+    <script src="js/tema.js"></script>
+</head>
+<body>
+    <main class="profile-page">
+        <header class="profile-header profile-header-with-palettes">
+            <div>
+                <p class="eyebrow">Clínica JEAN Piaget</p>
+                <h1>Mi perfil</h1>
+                <p class="header-copy">Consulta tus datos personales y el seguimiento de tus citas.</p>
+            </div>
+            <div class="palette-picker" role="group" aria-label="Seleccionar paleta de color">
+                <p>Personaliza el color</p>
+                <div class="palette-options">
+                    <button class="palette-swatch" type="button" data-palette="lila" style="--swatch-color: #A87CE4" aria-label="Paleta 1: Lila y rosa pastel" title="Lila y rosa pastel"></button>
+                    <button class="palette-swatch" type="button" data-palette="oceano" style="--swatch-color: #38AEDE" aria-label="Paleta 2: Azul cielo y marfil" title="Azul cielo y marfil"></button>
+                    <button class="palette-swatch" type="button" data-palette="menta" style="--swatch-color: #639D85" aria-label="Paleta 3: Verde menta y blanco" title="Verde menta y blanco"></button>
+                    <button class="palette-swatch" type="button" data-palette="rosa" style="--swatch-color: #ED8B92" aria-label="Paleta 4: Rosa y beige" title="Rosa y beige"></button>
+                    <button class="palette-swatch" type="button" data-palette="lila-amarillo" style="--swatch-color: #9E86E3" aria-label="Paleta 5: Lila con acentos amarillos" title="Lila con acentos amarillos"></button>
+                    <button class="palette-swatch" type="button" data-palette="gris-rosa" style="--swatch-color: #E6A6AD" aria-label="Paleta 6: Gris y rosa" title="Gris y rosa"></button>
+                    <button class="palette-swatch" type="button" data-palette="coral-turquesa" style="--swatch-color: #F8988D" aria-label="Paleta 7: Coral y turquesa" title="Coral y turquesa"></button>
+                    <button class="palette-swatch" type="button" data-palette="morado-agua" style="--swatch-color: #8D75BB" aria-label="Paleta 8: Morado y verde agua" title="Morado y verde agua"></button>
+                    <button class="palette-swatch" type="button" data-palette="terracota-beige" style="--swatch-color: #D88B6B" aria-label="Paleta 9: Terracota y beige" title="Terracota y beige"></button>
+                </div>
+            </div>
+        </header>
+
+        <section class="profile-layout" aria-label="Información del perfil">
+            <aside class="profile-sidebar">
+                <div class="avatar-wrap">
+                    <img id="fotoPerfil" src="img/icono.png" alt="Foto de perfil">
+                </div>
+                <h2 id="nombreResumen">Terapeuta registrado</h2>
+                <p id="matriculaResumen" class="muted-text">Matrícula pendiente</p>
+                <button id="expedienteButton" class="secondary-button" type="button">Ver expediente completo</button>
+            </aside>
+
+            <section class="details-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Información personal</p>
+                        <h2>Datos registrados</h2>
+                    </div>
+                    <button id="editarButton" class="primary-button" type="button">Editar datos</button>
+                </div>
+                <div id="datosTabla" class="data-table" role="table" aria-label="Datos personales"></div>
+                <p id="estadoPerfil" class="status-message" aria-live="polite"></p>
+            </section>
+        </section>
+
+        <section class="appointments-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Seguimiento</p>
+                    <h2>Historial de citas</h2>
+                </div>
+                <span class="date-chip">Citas realizadas</span>
+            </div>
+            <div class="table-scroll">
+                <table class="appointments-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre del terapeuta</th>
+                            <th>Fecha de la cita</th>
+                            <th>Hora de inicio</th>
+                            <th>Hora de culminación</th>
+                        </tr>
+                    </thead>
+                    <tbody id="citasTabla"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="auditSection" class="appointments-panel" aria-labelledby="auditTitle" hidden>
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Trazabilidad</p>
+                    <h2 id="auditTitle">Movimientos del equipo</h2>
+                </div>
+            </div>
+            <p id="auditStatus" class="status-message" role="status" aria-live="polite">Cargando movimientos...</p>
+            <div class="table-scroll">
+                <table class="appointments-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Movimiento</th>
+                            <th>Responsable</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <nav id="quickToolbar" class="quick-toolbar" aria-label="Navegación rápida">
+        <button id="toolbarToggle" class="toolbar-toggle" type="button" aria-label="Contraer barra de herramientas" aria-expanded="true">›</button>
+        <div class="toolbar-links">
+            <a href="pruebas.html" title="Pruebas" aria-label="Pruebas"><span aria-hidden="true">✚</span><small>Pruebas</small></a>
+            <a href="calendario.html" title="Calendario" aria-label="Calendario"><span aria-hidden="true">▣</span><small>Calendario</small></a>
+            <a href="pacientes.html" title="Pacientes" aria-label="Pacientes"><span aria-hidden="true">♙</span><small>Pacientes</small></a>
+            <a id="coordinadorNav" href="coordinacion.html" title="Coordinación" aria-label="Coordinación" hidden><span aria-hidden="true">⚙</span><small>Equipo</small></a>
+            <a id="cerrarSesion" href="home.html" title="Volver al inicio" aria-label="Volver al inicio"><span aria-hidden="true">↪</span><small>Cerrar</small></a>
+        </div>
+    </nav>
+
+    <dialog id="passwordDialog" class="password-dialog">
+        <form method="dialog" id="passwordForm">
+            <button class="close-button" value="cancel" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">Validación de seguridad</p>
+            <h2>Confirma tu contraseña</h2>
+            <p>Necesitamos validar tu identidad antes de modificar tus datos.</p>
+            <label for="passwordInput">Contraseña</label>
+            <div class="dialog-password-field">
+                <input id="passwordInput" type="password" required autocomplete="current-password">
+                <button type="button" class="password-toggle" data-target="passwordInput" aria-label="Mostrar contraseña">◉</button>
+            </div>
+            <p id="passwordError" class="error-message"></p>
+            <button class="primary-button" value="confirm" type="submit">Validar y editar</button>
+            <button id="forgotPasswordButton" class="text-button" type="button">Olvidé mi contraseña</button>
+        </form>
+    </dialog>
+
+    <dialog id="recoveryDialog" class="password-dialog">
+        <form id="recoveryForm">
+            <button id="closeRecovery" class="close-button" type="button" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">Recuperación</p>
+            <h2>Restablece tu contraseña</h2>
+            <p>Confirma tu correo y matrícula para crear una nueva contraseña.</p>
+            <label for="recoveryEmail">Correo electrónico</label>
+            <input id="recoveryEmail" type="email" required>
+            <label for="recoveryMatricula">Matrícula</label>
+            <input id="recoveryMatricula" type="text" required>
+            <label for="newPassword">Nueva contraseña</label>
+            <div class="dialog-password-field">
+                <input id="newPassword" type="password" required minlength="4">
+                <button type="button" class="password-toggle" data-target="newPassword" aria-label="Mostrar nueva contraseña">◉</button>
+            </div>
+            <label for="newPasswordConfirmation">Confirmar nueva contraseña</label>
+            <input id="newPasswordConfirmation" type="password" required minlength="4">
+            <p id="recoveryError" class="error-message"></p>
+            <button class="primary-button" type="submit">Guardar contraseña</button>
+        </form>
+    </dialog>
+
+    <dialog id="expedienteDialog" class="record-dialog">
+        <div>
+            <button id="cerrarExpediente" class="close-button" type="button" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">Expediente completo</p>
+            <h2>Documentos subidos</h2>
+            <div id="documentosLista" class="documents-list"></div>
+        </div>
+    </dialog>
+
+    <script src="js/permisos-real.js"></script>
+    <script src="js/perfil.js"></script>
+    <script src="js/perfil-auditoria.js"></script>
+</body>
+</html>

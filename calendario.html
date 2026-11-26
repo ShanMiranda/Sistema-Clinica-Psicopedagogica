@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario | Clínica JEAN Piaget</title>
+    <link rel="stylesheet" href="css/calendario.css">
+    <link rel="stylesheet" href="css/tema.css">
+    <script src="js/tema.js"></script>
+</head>
+<body>
+    <main class="profile-page calendar-page">
+        <header class="profile-header">
+            <div>
+                <p class="eyebrow">Clínica JEAN Piaget</p>
+                <h1>Calendario</h1>
+                <p class="header-copy">Consulta las citas agendadas y organiza la atención de cada paciente.</p>
+            </div>
+            <div class="session-profile-link" aria-label="Usuario actual">
+                <img id="sessionProfilePhoto" src="img/icono.png" alt="Foto de perfil">
+                <span id="sessionProfileName">Cargando...</span>
+            </div>
+        </header>
+
+        <section id="calendarWorkspace" class="calendar-workspace" aria-label="Agenda de citas">
+            <section class="calendar-panel">
+                <div class="calendar-heading">
+                    <div>
+                        <p class="eyebrow">Agenda clínica</p>
+                        <h2 id="monthTitle">Mes y año</h2>
+                    </div>
+                    <div class="calendar-actions">
+                        <button id="previousMonth" class="calendar-icon-button" type="button" aria-label="Mes anterior">‹</button>
+                        <button id="todayButton" class="secondary-button" type="button">Hoy</button>
+                        <button id="nextMonth" class="calendar-icon-button" type="button" aria-label="Mes siguiente">›</button>
+                    </div>
+                </div>
+                <div class="weekdays" aria-hidden="true">
+                    <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+                </div>
+                <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Días del mes"></div>
+                <p id="calendarStatus" class="status-message" aria-live="polite"></p>
+            </section>
+
+            <section id="appointmentFormPanel" class="appointment-form-panel" aria-labelledby="appointmentTitle">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Nueva cita</p>
+                        <h2 id="appointmentTitle">Selecciona una fecha</h2>
+                    </div>
+                    <button id="closeAppointmentForm" class="close-button" type="button" aria-label="Cerrar formulario">&times;</button>
+                </div>
+                <div id="appointmentTabs" class="appointment-tabs" role="tablist" aria-label="Citas de la fecha seleccionada"></div>
+                <form id="appointmentForm">
+                    <input id="appointmentDate" name="fecha" type="hidden">
+                    <label for="patientSelect">Nombre del paciente</label>
+                    <div class="patient-picker">
+                        <select id="patientSelect" name="pacienteId" required>
+                            <option value="">Selecciona un paciente</option>
+                        </select>
+                        <a href="pacientes.html" class="secondary-button add-patient-link">Agregar paciente</a>
+                    </div>
+
+                    <div id="therapistAssignment" class="form-two-columns">
+                        <div>
+                            <label for="therapistSelect">Terapeuta responsable</label>
+                            <select id="therapistSelect" name="terapeutaId" required>
+                                <option value="">Selecciona un terapeuta</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="cotherapistSelect">Coterapeuta (opcional)</label>
+                            <select id="cotherapistSelect" name="coterapeutaId">
+                                <option value="">Sin coterapeuta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-two-columns">
+                        <div>
+                            <label for="startTime">Hora de inicio</label>
+                            <div class="time-picker">
+                                <button class="time-step-button" type="button" data-target="startTime" data-step="-15" aria-label="Restar 15 minutos">‹</button>
+                                <input id="startTime" name="horaInicio" type="time" min="07:00" max="21:00" step="900" required>
+                                <button class="time-step-button" type="button" data-target="startTime" data-step="15" aria-label="Sumar 15 minutos">›</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="endTime">Hora de culminación</label>
+                            <div class="time-picker">
+                                <button class="time-step-button" type="button" data-target="endTime" data-step="-15" aria-label="Restar 15 minutos">‹</button>
+                                <input id="endTime" name="horaFin" type="time" min="07:00" max="21:00" step="900" required>
+                                <button class="time-step-button" type="button" data-target="endTime" data-step="15" aria-label="Sumar 15 minutos">›</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="availabilityStatus" class="status-message" aria-live="polite"></p>
+
+                    <label for="modules">Módulos a realizar</label>
+                    <select id="modules" name="modulos" required>
+                        <option value="">Selecciona un módulo</option>
+                        <option value="Valoración inicial">Valoración inicial</option>
+                        <option value="Seguimiento terapéutico">Seguimiento terapéutico</option>
+                        <option value="Evaluación de avances">Evaluación de avances</option>
+                        <option value="Entrega de resultados">Entrega de resultados</option>
+                    </select>
+
+                    <label for="clinicArea">Área de la clínica</label>
+                    <select id="clinicArea" name="areaClinica" required>
+                        <option value="">Selecciona un área</option>
+                        <option value="Terapia de lenguaje">Terapia de lenguaje</option>
+                        <option value="Neuropsicología">Neuropsicología</option>
+                        <option value="Estimulación temprana">Estimulación temprana</option>
+                        <option value="Terapia ocupacional">Terapia ocupacional</option>
+                        <option value="Habilidades sociales">Habilidades sociales</option>
+                    </select>
+
+                    <div class="appointment-form-actions">
+                        <button class="primary-button confirm-appointment" type="submit">Confirmar cita</button>
+                        <button id="deleteAppointmentButton" class="danger-button" type="button" hidden>Eliminar cita</button>
+                    </div>
+                    <p id="formStatus" class="status-message" aria-live="polite"></p>
+                </form>
+            </section>
+        </section>
+    </main>
+    <nav id="quickToolbar" class="quick-toolbar" aria-label="Navegación rápida">
+        <button id="toolbarToggle" class="toolbar-toggle" type="button" aria-label="Contraer barra de herramientas" aria-expanded="true">›</button>
+        <div class="toolbar-links">
+            <a href="pruebas.html" title="Pruebas" aria-label="Pruebas"><span aria-hidden="true">✚</span><small>Pruebas</small></a>
+            <a href="perfil.html" title="Mi perfil" aria-label="Mi perfil"><span aria-hidden="true">♙</span><small>Mi perfil</small></a>
+            <a href="pacientes.html" title="Pacientes" aria-label="Pacientes"><span aria-hidden="true">♙</span><small>Pacientes</small></a>
+            <a href="home.html" title="Volver al inicio" aria-label="Volver al inicio"><span aria-hidden="true">↪</span><small>Cerrar</small></a>
+        </div>
+    </nav>
+    <dialog id="calendarAuthorizationDialog" class="password-dialog">
+        <form id="calendarAuthorizationForm">
+            <button id="closeCalendarAuthorization" class="close-button" type="button" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">Autorización de coordinación</p>
+            <h2>Confirma tu contraseña</h2>
+            <p id="calendarAuthorizationDescription">Confirma tu identidad para continuar.</p>
+            <label for="calendarCoordinatorPassword">Contraseña del coordinador</label>
+            <input id="calendarCoordinatorPassword" type="password" autocomplete="current-password" required>
+            <p id="calendarAuthorizationStatus" class="status-message" role="status" aria-live="polite"></p>
+            <button class="primary-button" type="submit">Autorizar acción</button>
+        </form>
+    </dialog>
+    <script src="js/permisos-real.js"></script>
+    <script src="js/calendario.js"></script>
+</body>
+</html>

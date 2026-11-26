@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso | Clínica JEAN Piaget</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tema.css">
+    <script src="js/tema.js"></script>
+</head>
+<body>
+    <div class="Contenedor-principal">
+        
+        <section class="lateral"><img src="img/logo.jpeg" alt="logo-derecho"></section>
+        <div class="Contenedor-circulo">
+            <div class="Contenedor-dentro-circulo">
+                <form id="loginForm">
+                    <label for="nombre">Correo electrónico:</label>
+                    <input type="email" id="nombre" autocomplete="username" required>
+
+                    <label for="password">Contraseña:</label>
+                    <input type="password" id="password" autocomplete="current-password" required>
+                </form>
+            </div>
+            <button id="btnIniciar" type="button" class="btnIniciar">INICIAR</button>
+        </div>
+        <section class="lateral"><img src="img/logo.jpeg" alt="logo-izquierdo"></section>
+        <div class="NewPerfil"><a class="btnNewPerfil" href="registro.html">Registrarme</a></div>
+    </div>
+
+    <p id="loginStatus" class="login-status" role="status" aria-live="polite"></p>
+    
+    <script src="js/script.js"></script>
+</body>
+</html>

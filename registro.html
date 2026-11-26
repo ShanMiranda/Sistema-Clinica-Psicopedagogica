@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro</title>
+    <link rel="stylesheet" href="css/registro.css">
+    <link rel="stylesheet" href="css/tema.css">
+    <script src="js/tema.js"></script>
+</head>
+<body>
+    <div class="registro-page">
+        <section class="registro-form-column">
+            <a id="profileReturnLink" class="profile-return-link" href="perfil.html" hidden>Volver al perfil</a>
+            <form id="formulario" class="registro-form" name="">
+                <div class="form-header">
+                    <h1 class="form-title">Centro Universitario Tlacaélel, Campus Chimalhuacán, Educación Integral Cerca de Ti</h1>
+                    <h2 class="form-subtitle">Clínica JEAN Piaget</h2>
+                    <div class="form-subline">
+                        <span>Formato de solicitud de ingreso</span>
+                        <span>Servicio Social * Prácticas Profesionales</span>
+                    </div>
+                </div>
+
+                <div class="date-time-panel">
+                    <div class="date-time-row">
+                        <span class="date-time-label">Fecha de solicitud:</span>
+                        <span id="fechaSolicitud" class="date-time-value"></span>
+                    </div>
+                    <div class="date-time-row">
+                        <span class="date-time-label">Hora de solicitud:</span>
+                        <span id="horaSolicitud" class="date-time-value"></span>
+                    </div>
+                </div>
+
+                <div class="section-title">I. Datos generales</div>
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="nombreCompleto">Nombre completo</label>
+                        <input type="text" name="nombreCompleto" id="nombreCompleto" autofocus="" placeholder="Nombre completo">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="fechaNacimiento">Fecha de nacimiento</label>
+                        <input type="date" name="fechaNacimiento" id="fechaNacimiento" placeholder="Fecha de nacimiento">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="edad">Edad</label>
+                        <input type="number" name="edad" id="edad" placeholder="Edad">
+                    </div>
+
+                    <div class="form-field">
+                        <label>Sexo</label>
+                        <div class="sex-options">
+                            <label class="sex-option"><input type="radio" name="sexo" value="Masculino">Masculino</label>
+                            <label class="sex-option"><input type="radio" name="sexo" value="Femenino">Femenino</label>
+                            <label class="sex-option"><input type="radio" name="sexo" value="Otro">Otro</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">II. Datos de contacto</div>
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="telefonoCelular">Teléfono celular</label>
+                        <input type="tel" name="telefonoCelular" id="telefonoCelular" placeholder="Teléfono celular">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="correoElectronico">Correo electrónico</label>
+                        <input type="email" name="correoElectronico" id="correoElectronico" placeholder="Correo electrónico">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="direccion">Dirección</label>
+                        <input type="text" name="direccion" id="direccion" placeholder="Dirección">
+                    </div>
+                </div>
+
+                <div class="section-title">Foto y seguridad</div>
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="fotoPerfil">Foto de perfil</label>
+                        <input type="file" id="fotoPerfil" accept="image/*">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="contrasena">Contraseña</label>
+                        <div class="password-field">
+                            <input type="password" name="contrasena" id="contrasena" placeholder="Contraseña" required>
+                            <button type="button" class="password-toggle" data-target="contrasena" aria-label="Mostrar contraseña">◉</button>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="confirmarContrasena">Confirmar contraseña</label>
+                        <div class="password-field">
+                            <input type="password" id="confirmarContrasena" placeholder="Repite la contraseña" required>
+                            <button type="button" class="password-toggle" data-target="confirmarContrasena" aria-label="Mostrar confirmación de contraseña">◉</button>
+                        </div>
+                        <small id="contrasenaMensaje" class="password-message"></small>
+                    </div>
+                </div>
+
+                <div class="section-title">Contacto de emergencia</div>
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="contactoNombre">Nombre</label>
+                        <input type="text" name="contactoNombre" id="contactoNombre" placeholder="Nombre">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="contactoParentesco">Parentesco</label>
+                        <input type="text" name="contactoParentesco" id="contactoParentesco" placeholder="Parentesco">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="contactoTelefono">Teléfono</label>
+                        <input type="tel" name="contactoTelefono" id="contactoTelefono" placeholder="Teléfono">
+                    </div>
+                </div>
+
+                <div class="section-title">III. Información académica</div>
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="licenciatura">Licenciatura</label>
+                        <input type="text" name="licenciatura" id="licenciatura" placeholder="Licenciatura">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="semestre">Semestre</label>
+                        <input type="text" name="semestre" id="semestre" placeholder="Semestre">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="matricula">Matrícula</label>
+                        <input type="text" name="matricula" id="matricula" placeholder="Matrícula">
+                    </div>
+                </div>
+
+                <div class="section-title">IV. Modalidad solicitada</div>
+                <div class="form-field">
+                    <div class="choice-row">
+                        <label class="choice-option">
+                            <input type="checkbox" name="modalidad" value="Servicio Social">Servicio Social
+                        </label>
+                        <label class="choice-option">
+                            <input type="checkbox" name="modalidad" value="Prácticas Profesionales">Prácticas Profesionales
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section-title">V. Área de interés</div>
+                <div class="form-field">
+                    <div class="area-options">
+                        <label class="area-option area-language">
+                            <input type="checkbox" name="areaInteres" value="Terapia de lenguaje">Terapia de lenguaje
+                        </label>
+
+                        <label class="area-option area-neuro">
+                            <input type="checkbox" name="areaInteres" value="Neuropsicología">Neuropsicología
+                        </label>
+
+                        <label class="area-option area-estimulacion">
+                            <input type="checkbox" name="areaInteres" value="Estimulación temprana">Estimulación temprana
+                        </label>
+
+                        <label class="area-option area-ocupacional">
+                            <input type="checkbox" name="areaInteres" value="Terapia ocupacional">Terapia ocupacional
+                        </label>
+
+                        <label class="area-option area-social">
+                            <input type="checkbox" name="areaInteres" value="Habilidades sociales">Habilidades sociales
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section-title">VI. Experiencia académica y profesional</div>
+                <div class="form-field">
+                    <label>¿Ha realizado prácticas anteriormente?</label>
+                    <div class="choice-row">
+                        <label class="choice-option">
+                            <input type="radio" name="experienciaPrevia" id="experienciaSi" value="si">Sí
+                        </label>
+                        <label class="choice-option">
+                            <input type="radio" name="experienciaPrevia" id="experienciaNo" value="no">No
+                        </label>
+                    </div>
+                </div>
+
+                <div id="experienciaExtra" class="experience-extra" style="display:none;">
+                    <div class="form-field">
+                        <label for="lugarPractica">¿Dónde?</label>
+                        <input type="text" name="lugarPractica" id="lugarPractica" placeholder="¿Dónde?">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="actividadesPractica">¿Cuáles fueron sus actividades?</label>
+                        <textarea name="actividadesPractica" id="actividadesPractica" rows="4" placeholder="Cuáles fueron sus actividades"></textarea>
+                    </div>
+                </div>
+
+                <div class="section-title">VII. Formación complementaria</div>
+                <div class="form-field">
+                    <label>Indique los cursos, talleres, diplomados o certificaciones con los que cuenta</label>
+                    <div class="table-scroll">
+                        <table class="course-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre del curso</th>
+                                    <th>Institución</th>
+                                    <th>Horas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="text" name="cursoNombre1" class="table-input" placeholder="Nombre del curso"></td>
+                                    <td><input type="text" name="cursoInstitucion1" class="table-input" placeholder="Institución"></td>
+                                    <td><input type="text" name="cursoHoras1" class="table-input" placeholder="Horas"></td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" name="cursoNombre2" class="table-input" placeholder="Nombre del curso"></td>
+                                    <td><input type="text" name="cursoInstitucion2" class="table-input" placeholder="Institución"></td>
+                                    <td><input type="text" name="cursoHoras2" class="table-input" placeholder="Horas"></td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" name="cursoNombre3" class="table-input" placeholder="Nombre del curso"></td>
+                                    <td><input type="text" name="cursoInstitucion3" class="table-input" placeholder="Institución"></td>
+                                    <td><input type="text" name="cursoHoras3" class="table-input" placeholder="Horas"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-field pdf-field">
+                    <label>Subir documentos PDF</label>
+
+                    <div class="pdf-upload-grid">
+                        <div class="pdf-upload-item">
+                            <div class="pdf-upload-content">
+                                <label for="pdfFile1" class="pdf-upload-label">Currículum</label>
+                                <input type="file" id="pdfFile1" accept="application/pdf">
+                                <span id="pdfName1" class="pdf-file-name"></span>
+                            </div>
+                            <iframe id="pdfPreview1" class="pdf-preview-frame" title="Previsualización PDF 1"></iframe>
+                        </div>
+
+                        <div class="pdf-upload-item">
+                            <div class="pdf-upload-content">
+                                <label for="pdfFile2" class="pdf-upload-label">historial academico</label>
+                                <input type="file" id="pdfFile2" accept="application/pdf">
+                                <span id="pdfName2" class="pdf-file-name"></span>
+                            </div>
+                            <iframe id="pdfPreview2" class="pdf-preview-frame" title="Previsualización PDF 2"></iframe>
+                        </div>
+
+                        <div class="pdf-upload-item">
+                            <div class="pdf-upload-content">
+                                <label for="pdfFile3" class="pdf-upload-label">curp</label>
+                                <input type="file" id="pdfFile3" accept="application/pdf">
+                                <span id="pdfName3" class="pdf-file-name"></span>
+                            </div>
+                            <iframe id="pdfPreview3" class="pdf-preview-frame" title="Previsualización PDF 3"></iframe>
+                        </div>
+
+                        <div class="pdf-upload-item">
+                            <div class="pdf-upload-content">
+                                <label for="pdfFile4" class="pdf-upload-label">comprobante de domicilio</label>
+                                <input type="file" id="pdfFile4" accept="application/pdf">
+                                <span id="pdfName4" class="pdf-file-name"></span>
+                            </div>
+                            <iframe id="pdfPreview4" class="pdf-preview-frame" title="Previsualización PDF 4"></iframe>
+                        </div>
+
+                        <div class="pdf-upload-item">
+                            <div class="pdf-upload-content">
+                                <label for="pdfFile5" class="pdf-upload-label">INE </label>
+                                <input type="file" id="pdfFile5" accept="application/pdf">
+                                <span id="pdfName5" class="pdf-file-name"></span>
+                            </div>
+                            <iframe id="pdfPreview5" class="pdf-preview-frame" title="Previsualización PDF 5"></iframe>
+                        </div>
+
+                        <div class="pdf-upload-item">
+                            <div class="pdf-upload-content">
+                                <label for="pdfFile6" class="pdf-upload-label">Cursos</label>
+                                <input type="file" id="pdfFile6" accept="application/pdf">
+                                <span id="pdfName6" class="pdf-file-name"></span>
+                            </div>
+                            <iframe id="pdfPreview6" class="pdf-preview-frame" title="Previsualización PDF 6"></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" onclick="registrarPerfil()">confirmar perfil</button>
+                    <p class="resultado"><span id="resultado"></span></p>
+                </div>
+            </form>
+        </section>
+
+        <aside class="registro-logo-column">
+            <div class="logo-stack">
+                <img src="img/icono.png" alt="Imagen de registro" class="registro-icon">
+            </div>
+        </aside>
+    </div>
+
+    <script src="js/permisos-real.js"></script>
+    <script src="js/registro.js"></script>
+</body>
+</html>
