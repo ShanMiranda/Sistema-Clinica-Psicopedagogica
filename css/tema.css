@@ -1,22 +1,99 @@
 :root {
-    --theme-background: #FAF3FD;
-    --theme-surface: #ECE0F8;
-    --theme-primary: #A87CE4;
-    --theme-hover: #8F63CE;
-    --theme-active: #A87CE4;
-    --theme-secondary: #E1BDF7;
-    --theme-accent: #E1BDF7;
-    --theme-border: #E8DAF0;
-    --theme-text: #1F2247;
+    --theme-background: #F6F0FA;
+    --theme-surface: #FFFFFF;
+    --theme-primary: #9A78C4;
+    --theme-hover: #7E5FA8;
+    --theme-secondary: #E8C7DE;
+    --theme-accent: #F0E0EF;
+    --theme-border: #DED2E7;
+    --theme-text: #3C3345;
+    --theme-muted: #756A7C;
+    --shadow-color: rgba(55,45,65,.12);
 }
 
+html { background: var(--theme-background) !important; }
+
 body {
-    color: var(--theme-text);
+    color: var(--theme-text) !important;
     background-color: var(--theme-background) !important;
+    background-image: var(--page-background-image, inherit);
 }
 
 body::before {
-    background: color-mix(in srgb, var(--theme-background) 58%, transparent) !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+}
+
+.profile-header,
+.patients-header,
+.tests-header,
+.page-header {
+    position: relative;
+}
+
+.profile-header::after,
+.patients-header::after,
+.tests-header::after,
+.page-header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -14px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--theme-primary);
+    opacity: .55;
+}
+
+.eyebrow {
+    color: var(--theme-primary) !important;
+}
+
+h1, h2, h3,
+.form-title {
+    color: var(--theme-text) !important;
+}
+
+.header-copy,
+.muted,
+.muted-text,
+.status-message,
+.palette-picker > p {
+    color: var(--theme-muted) !important;
+}
+
+.back-link,
+.session-profile-link,
+.session-user {
+    color: var(--theme-primary) !important;
+}
+
+.palette-options {
+    gap: 9px !important;
+}
+
+.palette-swatch {
+    width: 27px !important;
+    height: 27px !important;
+    flex: 0 0 27px !important;
+    background: var(--swatch-color) !important;
+    border: 3px solid #fff !important;
+    box-shadow: 0 0 0 1px var(--theme-border), 0 3px 8px rgba(45,35,55,.10) !important;
+    transition: transform .18s ease, box-shadow .18s ease !important;
+}
+
+.palette-swatch:hover {
+    transform: translateY(-2px) scale(1.08) !important;
+}
+
+.palette-swatch[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--theme-primary), 0 0 0 5px var(--theme-surface), 0 3px 9px rgba(45,35,55,.14) !important;
+}
+
+.palette-swatch:focus-visible {
+    outline: 3px solid var(--theme-secondary) !important;
+    outline-offset: 3px;
 }
 
 .profile-sidebar,
@@ -28,68 +105,101 @@ body::before {
 .patient-form-panel,
 .specialties-panel,
 .recommendation-panel,
-.contenedor-principal,
-.Contenedor-principal,
-.registro-form,
+.directory,
+.profile-card,
+.management-dialog,
 .registro-form-column,
-.form-header,
-.registro-logo-column {
-    background-color: color-mix(in srgb, var(--theme-surface) 88%, white) !important;
-    color: var(--theme-text);
+.Contenedor-principal,
+.contenedor-principal {
+    background: var(--theme-surface) !important;
+    border-color: var(--theme-border) !important;
+    box-shadow: 0 16px 38px var(--shadow-color) !important;
+    backdrop-filter: none !important;
 }
+
+.profile-sidebar,
+.details-panel,
+.appointments-panel,
+.calendar-panel,
+.appointment-form-panel,
+.patients-directory,
+.patient-form-panel,
+.directory,
+.profile-card,
+.specialties-panel,
+.recommendation-panel {
+    border-radius: 18px !important;
+}
+
+.profile-sidebar,
+.details-panel,
+.appointments-panel,
+.calendar-panel,
+.appointment-form-panel,
+.patients-directory,
+.patient-form-panel,
+.directory,
+.specialties-panel,
+.recommendation-panel {
+    border-top: 3px solid var(--theme-primary) !important;
+}
+
 
 .primary-button,
 .btniniciar,
 .btnIniciar,
 .btnNewPerfil,
-.section-title,
-.contenedor-principal > header {
-    color: white !important;
-    background-color: var(--theme-primary) !important;
+.form-actions button {
+    color: #fff !important;
+    background: var(--theme-primary) !important;
+    border-color: var(--theme-primary) !important;
+    box-shadow: 0 7px 16px rgba(55,45,65,.12) !important;
 }
 
 .primary-button:hover,
 .btniniciar:hover,
 .btnIniciar:hover,
-.btnNewPerfil:hover {
-    background-color: var(--theme-hover) !important;
+.btnNewPerfil:hover,
+.form-actions button:hover {
+    background: var(--theme-hover) !important;
 }
 
-.back-link,
-.eyebrow,
-.date-chip,
-.selection-chip,
-.session-user,
-.session-profile-link,
-.quick-toolbar,
-.toolbar-toggle,
-.toolbar-links a,
-.toolbar-links span {
-    color: var(--theme-primary);
-}
-
-.quick-toolbar,
-.data-table,
-.appointments-table,
-.details-dialog,
-.password-dialog,
-.date-time-panel {
-    background-color: color-mix(in srgb, var(--theme-surface) 88%, white);
-}
-
+.secondary-button,
 .toolbar-toggle,
 .toolbar-links span,
-.secondary-button,
 .selection-chip,
-.date-chip {
-    background-color: color-mix(in srgb, var(--theme-accent) 38%, white);
+.date-chip,
+.count-chip {
+    color: var(--theme-primary) !important;
+    background: var(--theme-accent) !important;
+    border-color: var(--theme-border) !important;
 }
 
-.toolbar-links a:hover,
-.toolbar-links a:hover span {
-    color: var(--theme-hover);
-    background-color: color-mix(in srgb, var(--theme-accent) 55%, white);
+input,
+select,
+textarea,
+.table-input {
+    color: var(--theme-text) !important;
+    background: var(--theme-surface) !important;
+    border-color: var(--theme-border) !important;
 }
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--theme-primary) !important;
+    outline: 3px solid var(--theme-accent) !important;
+}
+
+th {
+    color: var(--theme-primary) !important;
+    background: var(--theme-accent) !important;
+}
+
+td {
+    border-color: var(--theme-border) !important;
+}
+
 
 .calendar-day.is-selected,
 .calendar-day.is-today,
@@ -97,55 +207,271 @@ body::before {
 .appointment-tab:hover,
 .calendar-icon-button:hover,
 .center-mark {
-    border-color: var(--theme-active);
-    color: var(--theme-primary);
-    background-color: color-mix(in srgb, var(--theme-accent) 40%, white);
+    color: var(--theme-primary) !important;
+    background: var(--theme-accent) !important;
+    border-color: var(--theme-primary) !important;
 }
 
-input,
-select,
-textarea {
-    accent-color: var(--theme-primary);
+.quick-toolbar {
+    background: var(--theme-surface) !important;
+    border-color: var(--theme-border) !important;
+    box-shadow: 0 12px 30px var(--shadow-color) !important;
+    backdrop-filter: none !important;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-    outline-color: var(--theme-primary);
+.toolbar-links a {
+    color: var(--theme-text) !important;
 }
 
-.contenedor-principal > header {
-    border-color: var(--theme-primary);
+.toolbar-links a:hover,
+.toolbar-links a:hover span {
+    color: var(--theme-primary) !important;
+    background: var(--theme-accent) !important;
+}
+
+.form-header,
+.section-title {
+    background: var(--theme-accent) !important;
+    border-color: var(--theme-border) !important;
+}
+
+.form-title,
+.form-subtitle {
+    color: var(--theme-text) !important;
+}
+
+.form-subline span {
+    border-color: var(--theme-primary) !important;
+}
+
+
+.contenedor-principal {
+    background-color: var(--theme-surface) !important;
+    border-color: var(--theme-border) !important;
+    background-image: url("../img/logo.jpeg"), url("../img/logo.jpeg") !important;
+    background-position: left 50px center, right 50px center !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-size: 250px auto, 250px auto !important;
+}
+
+.contenedor-principal > header,
+.contenedor-principal > footer {
+    color: var(--theme-text) !important;
+    background: var(--theme-accent) !important;
+    border-color: var(--theme-border) !important;
 }
 
 .circulo {
-    background: conic-gradient(var(--theme-primary), var(--theme-accent), var(--theme-primary));
+    background: var(--theme-primary) !important;
+    box-shadow: 0 18px 40px rgba(55,45,65,.16) !important;
 }
 
-.dentro,
+.dentro {
+    background: var(--theme-surface) !important;
+}
+
+.Contenedor-principal {
+    background: var(--theme-surface) !important;
+}
+
+body:has(#loginForm) .Contenedor-circulo {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+}
+
+body:has(#loginForm) .Contenedor-circulo::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    border: 0 !important;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 0deg,
+        var(--theme-primary),
+        var(--theme-secondary),
+        var(--theme-accent),
+        var(--theme-primary)
+    ) !important;
+    -webkit-mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 9px),
+        #000 calc(100% - 8px)
+    );
+    mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 9px),
+        #000 calc(100% - 8px)
+    );
+    animation: login-anillo-giratorio 8s linear infinite !important;
+    pointer-events: none;
+}
+
+@keyframes login-anillo-giratorio {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .Contenedor-dentro-circulo {
+    background: var(--theme-surface) !important;
+    box-shadow: 0 12px 28px rgba(55,45,65,.10);
+}
+
+.NewPerfil a {
+    color: var(--theme-primary) !important;
+    border-color: var(--theme-primary) !important;
+    background: var(--theme-accent) !important;
+}
+
+.specialty-wheel {
+    background: var(--theme-accent) !important;
+    border-color: var(--theme-surface) !important;
+}
+
+.specialty-wheel::after {
+    border-color: var(--theme-border) !important;
+}
+
+.specialty-segment {
+    background: var(--theme-surface) !important;
+    border-color: var(--theme-border) !important;
+}
+
+.specialty-segment:hover,
+.specialty-segment.is-active {
+    background: var(--theme-secondary) !important;
+}
+
+.management-dialog,
+.password-dialog,
+.record-dialog {
+    background: var(--theme-surface) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+.management-dialog::backdrop,
+.password-dialog::backdrop,
+.record-dialog::backdrop {
+    background: rgba(35,30,40,.42) !important;
+    backdrop-filter: none !important;
+}
+
+* {
+    background-image: none;
+}
+
+
+body {
+    background-image: url('../img/fondo.png') !important;
+}
+
+body:has(.contenedor-principal) {
+    background-image: none !important;
+}
+
+body:has(.circulo) .circulo {
+    background: var(--theme-secondary) !important;
+    border: 2px solid var(--theme-hover) !important;
+    box-shadow: 0 8px 22px rgba(55, 45, 65, 0.14) !important;
+}
+
+body:has(.circulo) .dentro {
+    background: var(--theme-secondary) !important;
+    border: 2px solid var(--theme-hover) !important;
+    color: var(--theme-text) !important;
+}
+
+body:has(.circulo) .circulo a,
+body:has(.circulo) .circulo button {
+    border-color: var(--theme-border);
+}
+
+body:has(#loginForm) .Contenedor-principal {
     background-color: var(--theme-surface) !important;
+    background-image:
+        linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--theme-accent) 68%, white),
+            color-mix(in srgb, var(--theme-secondary) 35%, white)
+        ),
+        url("../img/logo.jpeg") !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: center, center !important;
+    background-size: cover, 58% auto !important;
+    border: 2px solid var(--theme-hover) !important;
 }
 
-.btniniciar,
-.btnIniciar {
-    border-color: var(--theme-primary);
+
+body:has(#loginForm) .Contenedor-dentro-circulo {
+    position: relative;
+    z-index: 2;
+    background: var(--theme-surface) !important;
+    border: 2px solid var(--theme-border);
+    border-radius: 28px;
 }
 
-.Contenedor-circulo::before {
-    background: conic-gradient(var(--theme-primary) 0deg 58deg, var(--theme-background) 58deg 60deg, var(--theme-primary) 60deg 118deg, var(--theme-background) 118deg 120deg, var(--theme-primary) 120deg 178deg, var(--theme-background) 178deg 180deg, var(--theme-primary) 180deg 238deg, var(--theme-background) 238deg 240deg, var(--theme-primary) 240deg 298deg, var(--theme-background) 298deg 300deg, var(--theme-primary) 300deg 358deg, var(--theme-background) 358deg 360deg);
+body:has(#loginForm) .Contenedor-circulo {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
 }
 
-.registro-page,
-.registro-form-column {
-    color: var(--theme-text);
+body:has(#loginForm) .Contenedor-circulo::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 0deg,
+        var(--theme-primary),
+        var(--theme-secondary),
+        var(--theme-accent),
+        var(--theme-primary)
+    );
+
+    -webkit-mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 9px),
+        #000 calc(100% - 8px)
+    );
+
+    mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - 9px),
+        #000 calc(100% - 8px)
+    );
+
+    animation: girar 12s linear infinite !important;
 }
 
-.registro-form input,
-.registro-form select,
-.registro-form textarea,
-.Contenedor-dentro-circulo input {
-    color: var(--theme-text);
-    background-color: color-mix(in srgb, var(--theme-background) 72%, white);
-    border-color: var(--theme-accent);
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(#loginForm) .Contenedor-circulo::before {
+        animation: none !important;
+    }
+}
+
+body:has(.contenedor-principal) .contenedor-principal {
+    border: 2px solid var(--theme-hover) !important;
+}
+
+body:has(.contenedor-principal) .contenedor-principal > header,
+body:has(.contenedor-principal) .contenedor-principal > footer {
+    border: 1.5px solid var(--theme-border) !important;
+}
+
+body:has(.contenedor-principal) .contenedor-principal section {
+    border-color: var(--theme-hover) !important;
 }

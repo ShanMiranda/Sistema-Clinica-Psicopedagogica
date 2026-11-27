@@ -9,106 +9,78 @@
     <script src="js/tema.js"></script>
 </head>
 <body>
-    <main class="patients-page">
-        <header class="patients-header">
-            <div>
-                <p class="eyebrow">Clínica JEAN Piaget</p>
-                <h1>Pacientes</h1>
-                <p class="header-copy">Consulta el directorio y registra nuevos expedientes.</p>
+    <main class="patients-page patients-dashboard">
+        <header class="patients-header dashboard-header">
+            <div class="header-title-group">
+                <p class="eyebrow">CLÍNICA JEAN PIAGET · GESTIÓN CLÍNICA</p>
+                <h1>Directorio de Pacientes y Expedientes</h1>
+                <p class="header-copy">Seguimiento integral, diagnósticos, historial de sesiones y bitácoras clínicas.</p>
+            </div>
+            <div class="header-actions">
+                <button class="secondary-button" id="refreshPatients" type="button">↻ Actualizar</button>
+                <button class="primary-button" id="togglePatientForm" type="button">＋ Nuevo paciente</button>
             </div>
         </header>
-        <div class="patients-layout">
-            <section class="patients-directory" aria-labelledby="directoryTitle">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">Directorio</p>
-                        <h2 id="directoryTitle">Pacientes registrados</h2>
-                    </div>
-                    <span id="patientCount" class="count-chip">0 pacientes</span>
+
+        <section class="patient-metrics" aria-label="Resumen del directorio">
+            <button class="metric-card metric-action" id="metricPatientsAction" type="button" aria-label="Ver todos los pacientes">
+                <span class="metric-label">PACIENTES REGISTRADOS</span><strong id="patientMetric">—</strong><small>Consultar pacientes y accesos rápidos <span aria-hidden="true">↗</span></small>
+            </button>
+            <button class="metric-card metric-action" id="metricRecordsAction" type="button" aria-label="Consultar expedientes">
+                <span class="metric-label">EXPEDIENTES REGISTRADOS</span><strong id="recordMetric">—</strong><small>Consultar expedientes y diagnósticos <span aria-hidden="true">↗</span></small>
+            </button>
+            <button class="metric-card metric-action" id="metricLogAction" type="button" aria-label="Ir a la sección de seguimiento">
+                <span class="metric-label">SEGUIMIENTO CLÍNICO</span><strong>Bitácora</strong><small>Abrir bitácora del paciente que elijas <span aria-hidden="true">↗</span></small>
+            </button>
+            <button class="metric-card metric-action metric-note" id="metricAreasAction" type="button" aria-label="Consultar pacientes por área clínica">
+                <span class="metric-label">ÁREAS CLÍNICAS</span><strong id="areasMetric">—</strong><small>Consultar y filtrar por especialidad <span aria-hidden="true">↗</span></small>
+            </button>
+        </section>
+
+        <section class="patients-directory dashboard-directory" aria-labelledby="directoryTitle">
+            <div class="section-heading directory-heading">
+                <div>
+                    <p class="eyebrow">DIRECTORIO</p>
+                    <h2 id="directoryTitle">Listado de casos activos</h2>
+                    <p class="section-description">Busca un paciente y abre su expediente o bitácora de seguimiento.</p>
                 </div>
-                <div class="table-scroll">
-                    <table class="patients-table">
-                        <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Área</th>
-                                <th>Fecha de registro</th>
-                                <th>Hora de registro</th>
-                                <th>Ingresó</th>
-                                <th>Información</th>
-                                <th>Bitácora</th>
-                            </tr>
-                        </thead>
-                        <tbody id="patientsTableBody"></tbody>
-                    </table>
-                </div>
-                <p id="directoryStatus" class="status-message" aria-live="polite"></p>
-            </section>
+                <span id="patientCount" class="count-chip">0 pacientes</span>
+            </div>
+            <div class="directory-tools">
+                <label class="patient-search" for="patientSearch"><span aria-hidden="true">⌕</span><input id="patientSearch" type="search" placeholder="Buscar por nombre, tutor o área…" autocomplete="off"></label>
+                <label class="patient-filter-label" for="patientAreaFilter">Área clínica
+                    <select id="patientAreaFilter"><option value="">Todas las áreas</option></select>
+                </label>
+            </div>
+            <div class="table-scroll">
+                <table class="patients-table">
+                    <thead><tr><th>Paciente</th><th>Área clínica</th><th>Fecha de registro</th><th>Hora</th><th>Registró</th><th>Expediente</th><th>Seguimiento</th></tr></thead>
+                    <tbody id="patientsTableBody"></tbody>
+                </table>
+            </div>
+            <p id="directoryStatus" class="status-message" aria-live="polite"></p>
+        </section>
 
-            <section class="patient-form-panel" aria-labelledby="formTitle">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">Nuevo expediente</p>
-                        <h2 id="formTitle">Agregar paciente</h2>
-                    </div>
-                </div>
-                <form id="patientForm" enctype="multipart/form-data">
-                    <label for="nombreCompleto">Nombre completo del paciente</label>
-                    <input id="nombreCompleto" name="nombreCompleto" type="text" required>
-
-                    <div class="form-two-columns">
-                        <div>
-                            <label for="fechaNacimiento">Fecha de nacimiento</label>
-                            <input id="fechaNacimiento" name="fechaNacimiento" type="date" required>
-                        </div>
-                        <div>
-                            <label for="nombreTutor">Nombre del tutor</label>
-                            <input id="nombreTutor" name="nombreTutor" type="text" required>
-                        </div>
-                    </div>
-                    <label for="motivoConsulta">Motivo de consulta</label>
-                    <textarea id="motivoConsulta" name="motivoConsulta" rows="3" required></textarea>
-
-                    <div class="diagnosis-heading">
-                        <label for="diagnostico">Diagnóstico</label>
-                        <label class="checkbox-label"><input id="sinDiagnostico" name="sinDiagnostico" type="checkbox"> Aún no cuenta con diagnóstico</label>
-                    </div>
-                    <textarea id="diagnostico" name="diagnostico" rows="3"></textarea>
-
-                    <div class="upload-grid">
-                        <div class="upload-field">
-                            <label for="diagnosticoPdf">Diagnóstico en PDF</label>
-                            <input id="diagnosticoPdf" name="diagnosticoPdf" type="file" accept="application/pdf">
-                            <iframe id="pdfPreview" class="pdf-preview" title="Vista previa del diagnóstico"></iframe>
-                        </div>
-                        <div class="upload-field">
-                            <label for="fotoPerfil">Foto de perfil</label>
-                            <input id="fotoPerfil" name="fotoPerfil" type="file" accept="image/*" required>
-                            <img id="photoPreview" class="photo-preview" src="img/icono.png" alt="Vista previa de la foto de perfil">
-                        </div>
-                    </div>
-
-                    <div class="form-two-columns">
-                        <div>
-                            <label for="telefonoTutor">Teléfono del tutor</label>
-                            <input id="telefonoTutor" name="telefonoTutor" type="tel" required>
-                        </div>
-                        <div>
-                            <label for="telefonoCasa">Teléfono de casa</label>
-                            <input id="telefonoCasa" name="telefonoCasa" type="tel" required>
-                        </div>
-                    </div>
-                    <label for="correoTutor">Correo electrónico del tutor</label>
-                    <input id="correoTutor" name="correoTutor" type="email" required>
-
-                    <label for="direccion">Dirección</label>
-                    <textarea id="direccion" name="direccion" rows="2" required></textarea>
-
-                    <button class="primary-button" type="submit">Guardar paciente</button>
-                    <p id="formStatus" class="status-message" aria-live="polite"></p>
-                </form>
-            </section>
-        </div>
+        <section class="patient-form-panel new-patient-panel" id="newPatientPanel" aria-labelledby="formTitle" hidden>
+            <div class="section-heading">
+                <div><p class="eyebrow">NUEVO EXPEDIENTE</p><h2 id="formTitle">Registrar paciente</h2><p class="section-description">Completa los datos para crear un expediente clínico.</p></div>
+                <button class="secondary-button" id="closePatientForm" type="button">Cancelar</button>
+            </div>
+            <form id="patientForm" enctype="multipart/form-data">
+                <div class="form-section-title">Datos del paciente</div>
+                <label for="nombreCompleto">Nombre completo del paciente</label><input id="nombreCompleto" name="nombreCompleto" type="text" required>
+                <div class="form-two-columns"><div><label for="fechaNacimiento">Fecha de nacimiento</label><input id="fechaNacimiento" name="fechaNacimiento" type="date" required></div><div><label for="nombreTutor">Nombre del tutor</label><input id="nombreTutor" name="nombreTutor" type="text" required></div></div>
+                <label for="motivoConsulta">Motivo de consulta</label><textarea id="motivoConsulta" name="motivoConsulta" rows="3" required></textarea>
+                <div class="diagnosis-heading"><label for="diagnostico">Diagnóstico</label><label class="checkbox-label"><input id="sinDiagnostico" name="sinDiagnostico" type="checkbox"> Aún no cuenta con diagnóstico</label></div>
+                <textarea id="diagnostico" name="diagnostico" rows="3"></textarea>
+                <div class="upload-grid"><div class="upload-field"><label for="diagnosticoPdf">Diagnóstico en PDF</label><input id="diagnosticoPdf" name="diagnosticoPdf" type="file" accept="application/pdf"><iframe id="pdfPreview" class="pdf-preview" title="Vista previa del diagnóstico"></iframe></div><div class="upload-field"><label for="fotoPerfil">Foto de perfil</label><input id="fotoPerfil" name="fotoPerfil" type="file" accept="image/*" required><img id="photoPreview" class="photo-preview" src="img/icono.png" alt="Vista previa de la foto de perfil"></div></div>
+                <div class="form-section-title">Datos de contacto</div>
+                <div class="form-two-columns"><div><label for="telefonoTutor">Teléfono del tutor</label><input id="telefonoTutor" name="telefonoTutor" type="tel" required></div><div><label for="telefonoCasa">Teléfono de casa</label><input id="telefonoCasa" name="telefonoCasa" type="tel" required></div></div>
+                <label for="correoTutor">Correo electrónico del tutor</label><input id="correoTutor" name="correoTutor" type="email" required>
+                <label for="direccion">Dirección</label><textarea id="direccion" name="direccion" rows="2" required></textarea>
+                <button class="primary-button" type="submit">Guardar paciente</button><p id="formStatus" class="status-message" aria-live="polite"></p>
+            </form>
+        </section>
     </main>
 
     <dialog id="patientDetailsDialog" class="details-dialog">
@@ -180,6 +152,28 @@
             <button class="primary-button" type="submit">Autorizar acción</button>
         </form>
     </dialog>
+    <dialog id="patientMetricDialog" class="details-dialog metric-dialog">
+        <div class="dialog-content">
+            <button class="close-button" type="button" data-close="patientMetricDialog" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow" id="patientMetricEyebrow">RESUMEN CLÍNICO</p>
+            <h2 id="patientMetricTitle">Pacientes</h2>
+            <p id="patientMetricDescription" class="section-description"></p>
+            <div id="patientMetricSummary" class="metric-dialog-summary"></div>
+            <div id="patientMetricList" class="metric-patient-list"></div>
+            <p id="patientMetricStatus" class="status-message" role="status" aria-live="polite"></p>
+        </div>
+    </dialog>
+
+    <dialog id="patientAreasDialog" class="details-dialog areas-dialog">
+        <div class="dialog-content">
+            <button class="close-button" type="button" data-close="patientAreasDialog" aria-label="Cerrar">&times;</button>
+            <p class="eyebrow">DISTRIBUCIÓN CLÍNICA</p>
+            <h2>Pacientes por área</h2>
+            <p class="section-description">Selecciona una especialidad para filtrar el directorio.</p>
+            <div id="patientAreasList" class="patient-areas-list"></div>
+            <p id="patientAreasStatus" class="status-message" aria-live="polite"></p>
+        </div>
+    </dialog>
     <nav id="quickToolbar" class="quick-toolbar" aria-label="Navegación rápida">
         <button id="toolbarToggle" class="toolbar-toggle" type="button" aria-label="Contraer barra de herramientas" aria-expanded="true">›</button>
         <div class="toolbar-links">
@@ -191,5 +185,6 @@
     </nav>
     <script src="js/permisos-real.js"></script>
     <script src="js/pacientes.js"></script>
+    <script src="js/pacientes-dashboard.js"></script>
 </body>
 </html>
