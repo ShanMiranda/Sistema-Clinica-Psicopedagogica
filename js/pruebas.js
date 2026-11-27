@@ -33,11 +33,14 @@ function renderSpecialties() {
         segment.dataset.index = index;
         segment.style.left = `${50 + (Math.cos(angle * Math.PI / 180) * 39)}%`;
         segment.style.top = `${50 + (Math.sin(angle * Math.PI / 180) * 39)}%`;
-        segment.addEventListener('click', () => {
+        segment.addEventListener('click', (event) => {
+            event.preventDefault();
             document.querySelectorAll('.specialty-segment').forEach((item) => item.classList.remove('is-active'));
             segment.classList.add('is-active');
             selectedSpecialty.textContent = specialty.name;
-            wheelStatus.textContent = `Abrirás las pruebas de ${specialty.name}.`;
+            wheelStatus.textContent = `Área seleccionada: ${specialty.name}. Elige una evaluación para continuar.`;
+            showAssessmentPanel(specialty);
+            history.replaceState(null, '', `pruebas.html?area=${encodeURIComponent(specialty.slug)}`);
         });
         specialtyWheel.appendChild(segment);
         specialtySegments.push({ element: segment, angle });
@@ -80,6 +83,43 @@ function updateSegmentLabels() {
         element.classList.toggle('is-partially-hidden', !visible);
         element.setAttribute('aria-hidden', String(!visible));
     });
+}
+
+
+function showAssessmentPanel(specialty) {
+    const panel = document.getElementById('assessmentPanel');
+    const title = document.getElementById('assessmentTitle');
+    const content = document.getElementById('assessmentContent');
+    if (!panel || !title || !content) return;
+    title.textContent = specialty.name;
+    content.replaceChildren();
+    const card = document.createElement('article');
+    card.className = 'assessment-card';
+    const heading = document.createElement('h3');
+    heading.textContent = `Evaluaciones de ${specialty.name}`;
+    const description = document.createElement('p');
+    description.textContent = 'Aquí se mostrarán los test asignados a esta especialidad. Selecciona una evaluación para consultar sus instrucciones e iniciar el registro de resultados.';
+    const action = document.createElement('a');
+    action.className = 'assessment-action';
+    action.href = `pruebas.html?area=${encodeURIComponent(specialty.slug)}`;
+    action.textContent = 'Abrir módulo del área';
+    card.append(heading, description, action);
+    content.append(card);
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function selectAreaFromQuery() {
+    const slug = new URLSearchParams(window.location.search).get('area');
+    if (!slug) return;
+    const specialty = specialties.find((item) => item.slug === slug);
+    if (!specialty) return;
+    const segment = specialtySegments.find((item) => item.element.dataset.index === String(specialties.indexOf(specialty)));
+    if (segment) {
+        segment.element.classList.add('is-active');
+        selectedSpecialty.textContent = specialty.name;
+        showAssessmentPanel(specialty);
+    }
 }
 
 function renderRecommendation() {
@@ -126,6 +166,7 @@ async function initializeTests() {
         }
         renderSpecialties();
         renderRecommendation();
+        selectAreaFromQuery();
     } catch (error) {
         const status = document.getElementById('testsAccessStatus');
         status.hidden = false;

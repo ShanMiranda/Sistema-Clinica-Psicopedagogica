@@ -402,3 +402,49 @@ async function initializePatients() {
 }
 
 initializePatients();
+
+
+// Controles visuales del directorio: búsqueda, filtro y alta de pacientes.
+(() => {
+    const search = document.getElementById('patientSearch');
+    const areaFilter = document.getElementById('patientAreaFilter');
+    const panel = document.getElementById('newPatientPanel');
+    const toggle = document.getElementById('togglePatientForm');
+    const close = document.getElementById('closePatientForm');
+    const refresh = document.getElementById('refreshPatients');
+    const tbody = document.getElementById('patientsTableBody');
+    const countMetric = document.getElementById('patientMetric');
+    const recordMetric = document.getElementById('recordMetric');
+    function filterRows() {
+        if (!tbody) return;
+        const q = (search?.value || '').trim().toLocaleLowerCase('es-MX');
+        const area = (areaFilter?.value || '').toLocaleLowerCase('es-MX');
+        let visible = 0;
+        [...tbody.querySelectorAll('tr')].forEach(row => {
+            const text = row.innerText.toLocaleLowerCase('es-MX');
+            const cells = row.querySelectorAll('td');
+            const rowArea = (cells[1]?.innerText || '').toLocaleLowerCase('es-MX');
+            const show = (!q || text.includes(q)) && (!area || rowArea.includes(area));
+            row.hidden = !show; if (show && cells.length > 1) visible++;
+        });
+    }
+    function syncMetrics() {
+        if (!tbody) return;
+        const rows = [...tbody.querySelectorAll('tr')].filter(r => r.querySelectorAll('td').length > 1);
+        if (countMetric) countMetric.textContent = rows.length ? String(rows.length) : '0';
+        if (recordMetric) recordMetric.textContent = rows.length ? String(rows.length) : '0';
+        if (areaFilter) {
+            const previous = areaFilter.value;
+            const areas = [...new Set(rows.map(r => r.querySelectorAll('td')[1]?.innerText.trim()).filter(a => a && a !== 'Sin área asignada'))].sort((a,b)=>a.localeCompare(b,'es'));
+            areaFilter.innerHTML = '<option value="">Todas las áreas</option>' + areas.map(a => `<option value="${a.replaceAll('&','&amp;').replaceAll('"','&quot;')}">${a}</option>`).join('');
+            areaFilter.value = previous;
+        }
+        filterRows();
+    }
+    toggle?.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden) panel.scrollIntoView({behavior:'smooth',block:'start'}); });
+    close?.addEventListener('click', () => { panel.hidden = true; });
+    refresh?.addEventListener('click', () => window.location.reload());
+    search?.addEventListener('input', filterRows); areaFilter?.addEventListener('change', filterRows);
+    if (tbody) new MutationObserver(syncMetrics).observe(tbody,{childList:true,subtree:true});
+    syncMetrics();
+})();
