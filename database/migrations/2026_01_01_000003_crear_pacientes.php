@@ -5,9 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Pacientes, tutores (N:M), asignación Terapeuta_Paciente y cuestionario inicial configurable.
- */
+
 return new class extends Migration
 {
     public function up(): void

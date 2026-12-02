@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Autorizaciones críticas, notificaciones y auditoría (antes Auditoria_movimientos).
+ * Autorizaciones críticas, notificaciones y auditoría
  */
 return new class extends Migration
 {

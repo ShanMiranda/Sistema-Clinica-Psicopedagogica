@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Acceso y control de roles (RBAC).
- * Conserva del diagrama original: Usuario, Roles, Permisos, Rol_Usuario y Rol_Permiso.
  */
 return new class extends Migration
 {

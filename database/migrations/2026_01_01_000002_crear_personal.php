@@ -5,10 +5,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Personal: perfiles (antes Terapeuta), contactos de emergencia, solicitudes de registro,
- * expediente documental, cursos, áreas clínicas y configuración.
- */
 return new class extends Migration
 {
     public function up(): void

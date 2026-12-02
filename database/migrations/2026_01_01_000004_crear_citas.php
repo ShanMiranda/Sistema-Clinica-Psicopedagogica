@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Citas, participantes (responsable / co-terapeuta), asistencia e historial de estados.
  * La restricción de exclusión impide empalmes de horario a nivel de base de datos.
  */
 return new class extends Migration
