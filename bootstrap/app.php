@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Middleware\CabecerasSeguridad;
+use App\Http\Middleware\ConfirmarIdentidadRoot;
+use App\Http\Middleware\ExcluirRoot;
+use App\Http\Middleware\RegistroAbierto;
+use App\Http\Middleware\RequierePermiso;
+use App\Http\Middleware\SoloRoot;
+use App\Http\Middleware\VerificarCuentaActiva;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +19,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(append: [CabecerasSeguridad::class]);
+        $middleware->alias([
+            'cuenta.activa' => VerificarCuentaActiva::class,
+            'permiso' => RequierePermiso::class,
+            'root' => SoloRoot::class,
+            'root.confirmar' => ConfirmarIdentidadRoot::class,
+            'clinica' => ExcluirRoot::class,
+            'registro.abierto' => RegistroAbierto::class,
+        ]);
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('panel'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
