@@ -1,0 +1,266 @@
+/* =========================================================================
+   Pantallas públicas: inicio (círculo "Iniciar"), login y registro.
+   ========================================================================= */
+
+/* --------------------------------------------------------------- Inicio */
+.inicio {
+    width: min(1300px, 100% - 48px);
+    margin: 40px auto;
+    padding: 28px 30px;
+    background: var(--superficie);
+    border: 2px solid var(--primario-hover);
+    border-radius: 34px;
+    box-shadow: 0 20px 50px var(--sombra);
+}
+.inicio-cabecera, .inicio-pie {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    padding: 16px;
+    background: var(--acento);
+    border: 1.5px solid var(--borde);
+    border-radius: 6px;
+}
+.inicio-logo {
+    display: grid;
+    place-items: center;
+    width: 84px; height: 84px;
+    padding: 8px;
+    border-radius: 18px;
+    background: var(--borde);
+}
+.inicio-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; background: #fff; }
+.inicio-cabecera h1 { font-size: 2rem; letter-spacing: .01em; }
+.inicio-cabecera p { margin: 2px 0 0; font-weight: 700; letter-spacing: .14em; font-size: .78rem; color: var(--texto-suave); }
+.inicio-cuerpo {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 40px;
+    padding: 46px 20px;
+}
+.inicio-tarjeta {
+    display: grid;
+    place-items: center;
+    min-height: 240px;
+    padding: 24px;
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    background: var(--superficie);
+    text-align: center;
+    color: var(--texto-suave);
+}
+.inicio-tarjeta strong { display: block; font-family: var(--fuente-titulo); font-size: 1.25rem; color: var(--texto); margin-bottom: 6px; }
+.circulo {
+    position: relative;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: var(--secundario);
+    border: 2px solid var(--primario-hover);
+    box-shadow: 0 8px 22px rgba(55, 45, 65, .14);
+}
+.circulo .anillo {
+    position: absolute;
+    inset: 78px;
+    border-radius: 50%;
+    border: 2px solid var(--primario-hover);
+    display: grid;
+    place-items: center;
+}
+.circulo .boton-iniciar {
+    display: grid;
+    place-items: center;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: var(--primario);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.35rem;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(55, 45, 65, .18);
+    transition: transform .2s ease, background .2s ease;
+}
+.circulo .boton-iniciar:hover { transform: scale(1.04); background: var(--primario-hover); color: #fff; }
+.circulo .icono-orbita {
+    position: absolute;
+    width: 54px; height: 54px;
+    transform: translate(-50%, -50%);
+    object-fit: contain;
+}
+.inicio-pie { font-size: .9rem; color: var(--texto); flex-wrap: wrap; gap: 6px 24px; }
+.inicio-acciones { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+
+/* --------------------------------------------------------------- Login */
+.login-fondo {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+.login-marco {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(980px, 100%);
+    min-height: min(740px, calc(100vh - 48px));
+    padding: 40px 20px 80px;
+    border-radius: 30px;
+    border: 2px solid var(--primario-hover);
+    background-color: var(--superficie);
+    background-image:
+        linear-gradient(135deg, color-mix(in srgb, var(--acento) 80%, white), color-mix(in srgb, var(--secundario) 40%, white));
+    box-shadow: 0 24px 60px var(--sombra);
+    overflow: hidden;
+}
+.login-marco::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../img/marca-agua.png') center / 56% auto no-repeat;
+    opacity: .16;
+    mix-blend-mode: multiply;
+}
+.login-anillo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(440px, 92vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    isolation: isolate;
+}
+.login-anillo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--primario), var(--secundario), var(--acento), var(--primario));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+    animation: girar-anillo 12s linear infinite;
+}
+@keyframes girar-anillo { to { transform: rotate(360deg); } }
+.login-tarjeta {
+    position: relative;
+    z-index: 2;
+    width: min(320px, 82vw);
+    padding: 26px 24px 34px;
+    background: var(--superficie);
+    border: 2px solid var(--borde);
+    border-radius: 28px;
+    box-shadow: 0 12px 28px rgba(55, 45, 65, .10);
+}
+.login-tarjeta .avatar-login {
+    display: grid;
+    place-items: center;
+    width: 64px; height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    background: var(--acento);
+    color: var(--primario-hover);
+    box-shadow: 0 6px 14px var(--sombra);
+}
+.login-tarjeta .avatar-login .ico { width: 30px; height: 30px; }
+.login-tarjeta h1 { font-size: 1.25rem; text-align: center; margin-bottom: 14px; }
+.login-tarjeta input { background: #F6EEFA; }
+.login-tarjeta .btn-iniciar {
+    position: absolute;
+    left: 50%;
+    bottom: -20px;
+    transform: translateX(-50%);
+    padding: 10px 26px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.login-registro { position: absolute; right: 24px; bottom: 22px; z-index: 2; }
+.login-volver { position: absolute; left: 24px; bottom: 22px; z-index: 2; }
+.login-alertas { position: relative; z-index: 3; width: min(420px, 100%); margin-bottom: 18px; }
+
+/* --------------------------------------------------------------- Registro */
+.registro {
+    width: min(1180px, 100% - 32px);
+    margin: 0 auto;
+    padding: 30px 0 60px;
+}
+.registro-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 22px;
+    padding: 18px 22px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: 0 12px 30px var(--sombra);
+}
+.registro-cabecera img { width: 72px; height: 72px; object-fit: contain; border-radius: 12px; }
+.registro-cabecera h1 { font-family: var(--fuente); font-weight: 700; font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.registro-cabecera .fecha { margin-left: auto; text-align: right; font-size: .85rem; color: var(--texto-suave); }
+
+.progreso { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+.progreso button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 12px;
+    border: 0;
+    border-bottom: 5px solid var(--borde);
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--texto-suave);
+    text-align: left;
+    cursor: pointer;
+}
+.progreso button .num {
+    display: grid;
+    place-items: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--borde);
+    color: var(--texto-suave);
+    font-size: .8rem;
+    font-weight: 700;
+    flex: none;
+}
+.progreso button.actual, .progreso button.hecho { color: var(--texto); border-bottom-color: var(--primario); }
+.progreso button.actual .num, .progreso button.hecho .num { background: var(--primario); color: #fff; }
+
+.registro-tarjeta { padding: 34px 40px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: 0 16px 38px var(--sombra); }
+.registro-tarjeta h2 { font-family: var(--fuente); font-weight: 700; font-size: 1.7rem; margin-bottom: 22px; }
+.paso { display: none; }
+.paso.activo { display: block; }
+.paso-rejilla { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
+.foto-carga {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    border-radius: 14px;
+    border: 3px solid var(--secundario);
+    background: #F1F1F1;
+    overflow: hidden;
+    color: #222;
+}
+.foto-carga img { width: 100%; height: 100%; object-fit: cover; }
+.foto-carga .ico { width: 45%; height: 45%; stroke-width: 1.4; }
+.foto-accion { display: block; margin-top: 14px; text-align: center; font-weight: 700; color: var(--primario); cursor: pointer; }
+.registro-pie { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--borde); }
+.subtitulo-seccion { margin: 26px 0 12px; font-family: var(--fuente); font-size: 1.05rem; font-weight: 700; color: var(--primario); }
+.documentos-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.documento-carga { padding: 14px; border: 1px solid var(--borde); border-radius: 14px; background: #FDFBFE; }
+.documento-carga.listo { border-color: #BFE0D2; background: var(--exito-fondo); }
+.cursos-tabla input { padding: 7px 10px; }
+
+@media (max-width: 900px) {
+    .inicio-cuerpo { grid-template-columns: 1fr; }
+    .circulo { width: 320px; height: 320px; margin: 0 auto; }
+    .circulo .anillo { inset: 58px; }
+    .circulo .boton-iniciar { width: 140px; height: 140px; }
+    .circulo .icono-orbita { width: 40px; height: 40px; }
+    .inicio-tarjeta { min-height: auto; }
+    .paso-rejilla, .documentos-lista { grid-template-columns: 1fr; }
+    .progreso { grid-template-columns: repeat(2, 1fr); }
+    .registro-tarjeta { padding: 22px; }
+}
