@@ -13,10 +13,7 @@ use App\Services\Bitacoras;
 use App\Services\Notificador;
 use Illuminate\Http\Request;
 
-/**
- * Intervenciones y bitácora clínica. El Administrativo no tiene acceso a este módulo:
- * todas las acciones exigen permisos clínicos y pertenencia (responsable / asignado / participante).
- */
+
 class BitacoraController extends Controller
 {
     private function reglasCampos(bool $obligatorios): array
@@ -86,7 +83,6 @@ class BitacoraController extends Controller
         return view('bitacora.corregir', ['cita' => $cita->load('paciente'), 'bitacora' => $bitacora]);
     }
 
-    /** Corrección con versión anterior + justificación; fuera de plazo exige autorización del coordinador. */
     public function corregir(Request $request, Cita $cita, Bitacoras $bitacoras, Autorizaciones $autorizaciones)
     {
         $this->authorize('registrarBitacora', $cita);

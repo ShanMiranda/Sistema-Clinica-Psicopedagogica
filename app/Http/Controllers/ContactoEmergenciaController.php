@@ -9,11 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Contactos de emergencia del personal (1 a 3 por persona).
- * Los edita el propio colaborador desde «Mi perfil» o la coordinación (permiso personal.gestionar).
- * Son datos de contacto, no de identidad: no requieren autorización, pero quedan auditados.
- */
+
 class ContactoEmergenciaController extends Controller
 {
     public function store(Request $request, Usuario $usuario)

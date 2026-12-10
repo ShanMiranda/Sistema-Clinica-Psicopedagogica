@@ -11,8 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cuestionario psicopedagógico inicial (pre-diagnóstico, RF07). Las preguntas se configuran en Ajustes;
- * el sistema no incluye preguntas precargadas.
+ * Cuestionario psicopedagógico inicial 
  */
 class CuestionarioController extends Controller
 {

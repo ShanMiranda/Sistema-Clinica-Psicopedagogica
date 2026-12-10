@@ -13,9 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * Estructura de evaluaciones psicopedagógicas (segunda etapa). Permite aplicar pruebas
- * del catálogo, capturar respuestas y resultados, y emitir diagnósticos con área de canalización.
- * No contiene pruebas, puntuaciones ni criterios precargados.
+ * Estructura de evaluaciones psicopedagógicas (segunda etapa).
  */
 class EvaluacionController extends Controller
 {
@@ -73,7 +71,7 @@ class EvaluacionController extends Controller
         return back()->with('exito', 'Evaluación guardada.');
     }
 
-    /** Captura manual de resultados (escala/subescala, puntaje e interpretación del especialista). */
+    
     public function resultado(Request $request, Evaluacion $evaluacion)
     {
         $this->authorize('aplicarEvaluacion', $evaluacion->paciente);

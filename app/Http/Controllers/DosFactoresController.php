@@ -8,10 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Segundo factor opcional para coordinadores, desde «Mi perfil» (decisión R8-A).
- * Activarlo, desactivarlo o regenerar códigos exige la contraseña de acceso y un código válido.
- */
+
 class DosFactoresController extends Controller
 {
     private function exigirCoordinador(Request $request): void
@@ -25,7 +22,6 @@ class DosFactoresController extends Controller
         $yo = $request->user();
         $secreto = null;
         if (! $yo->tieneDosFactores()) {
-            // Secreto propuesto: vive solo en la sesión hasta que se confirme con un código correcto.
             $secreto = $request->session()->get('dos_factores.propuesto') ?? $dosFactores->generarSecreto();
             $request->session()->put('dos_factores.propuesto', $secreto);
         }
