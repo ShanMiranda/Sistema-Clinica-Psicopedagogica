@@ -175,6 +175,49 @@ class AjustesController extends Controller
         return redirect()->route('ajustes.plantillas.show', $nueva)->with('exito', "Versión {$nueva->version} creada. Edítala y actívala cuando esté lista.");
     }
 
+
+    public function actualizarPlantilla(Request $request, PlantillaCuestionario $plantilla)
+    {
+        $soloVersion = PlantillaCuestionario::where('nombre', $plantilla->nombre)->count() === 1;
+        $d = $request->validate([
+            'nombre' => [$soloVersion ? 'required' : 'prohibited', 'string', 'max:160', Rule::unique('plantillas_cuestionario')->ignore($plantilla->id)->where(fn ($q) => $q->where('version', $plantilla->version))],
+            'descripcion' => ['nullable', 'string', 'max:2000'],
+        ]);
+        [$antes, $despues] = Auditoria::diferencias($plantilla->fill($d));
+        $plantilla->save();
+        Auditoria::registrar('actualizar', 'cuestionario', "Datos del cuestionario {$plantilla->nombre} v{$plantilla->version} actualizados", $plantilla, $antes, $despues);
+
+        return back()->with('exito', 'Datos del cuestionario actualizados.');
+    }
+
+    /** Retira el cuestionario vigente; los ya aplicados a pacientes se conservan. */
+    public function suspenderPlantilla(PlantillaCuestionario $plantilla)
+    {
+        if (! $plantilla->activa) {
+            throw ValidationException::withMessages(['plantilla' => 'Este cuestionario no está vigente.']);
+        }
+        $plantilla->update(['activa' => false]);
+        Auditoria::registrar('suspender', 'cuestionario', "Cuestionario suspendido: {$plantilla->nombre} v{$plantilla->version}", $plantilla);
+
+        return back()->with('exito', 'El cuestionario dejó de aplicarse. Los cuestionarios ya aplicados se conservan.');
+    }
+
+    /** Solo se elimina lo que nunca se aplicó y no está vigente. */
+    public function eliminarPlantilla(PlantillaCuestionario $plantilla)
+    {
+        if ($plantilla->activa) {
+            throw ValidationException::withMessages(['plantilla' => 'Suspende el cuestionario antes de eliminarlo.']);
+        }
+        if ($plantilla->aplicaciones()->exists()) {
+            throw ValidationException::withMessages(['plantilla' => 'Este cuestionario ya se aplicó a pacientes y no puede eliminarse: suspéndelo para retirarlo.']);
+        }
+        $nombre = "{$plantilla->nombre} v{$plantilla->version}";
+        $plantilla->delete();
+        Auditoria::registrar('eliminar', 'cuestionario', "Cuestionario eliminado (nunca se aplicó): {$nombre}", null, ['nombre' => $nombre], null);
+
+        return redirect()->route('ajustes.index')->with('exito', 'Cuestionario eliminado.');
+    }
+
     private function exigirEditable(PlantillaCuestionario $plantilla): void
     {
         if ($plantilla->aplicaciones()->exists()) {
