@@ -11,16 +11,13 @@ use App\Services\Sistema\RegistroEventos;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
-/** Consultas técnicas de solo lectura: matriz de roles, auditoría técnica, eventos y estado. */
+
 class SupervisionController extends Controller
 {
-    /**
-     * Módulos cuya DESCRIPCIÓN puede contener datos de pacientes: en la consola técnica solo se muestran
-     * metadatos (quién, cuándo, módulo, acción, resultado, tipo e id del registro).
-     */
+    
     public const MODULOS_CLINICOS = ['pacientes', 'citas', 'bitacora', 'cuestionario', 'evaluaciones', 'reportes', 'autorizaciones'];
 
-    /** Matriz de solo lectura (decisión R4-A): los cambios se hacen en config/clinica.php + RolesPermisosSeeder. */
+    
     public function roles()
     {
         return view('sistema.roles', [

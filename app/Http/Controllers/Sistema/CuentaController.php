@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
-/** «Mi cuenta Root» y reconfirmación de identidad para las acciones críticas. */
+
 class CuentaController extends Controller
 {
     public function show(Request $request)

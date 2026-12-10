@@ -10,10 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Cuentas de la clínica vistas desde la consola técnica: nombre, correo, roles, estado, último acceso
- * y sesiones. Root puede suspender o reactivar con justificación y cerrar sesiones. No ve expedientes.
- */
 class CuentasController extends Controller
 {
     public function index(Request $request)

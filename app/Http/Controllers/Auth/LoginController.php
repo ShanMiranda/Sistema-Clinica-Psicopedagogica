@@ -44,7 +44,7 @@ class LoginController extends Controller
         }
         RateLimiter::clear($llave);
 
-        // Solo cuentas activas inician sesión (bandera is_active del MVP).
+        // Solo cuentas activas inician sesión.
         $mensaje = match ($usuario->estado) {
             'pendiente' => 'Tu solicitud de registro está en revisión. Te avisaremos cuando la coordinación la apruebe.',
             'rechazada' => 'Tu solicitud de registro no fue aprobada'.($usuario->motivo_estado ? ": {$usuario->motivo_estado}" : '.').' Puedes corregir tus datos y volver a solicitar desde «Registrarme».',
@@ -55,7 +55,6 @@ class LoginController extends Controller
             return back()->withInput($request->only('correo'))->with('error', $mensaje);
         }
 
-        // Segundo factor: obligatorio para Root y opcional para quien lo active (decisión R8-A).
         if ($usuario->esRoot() || $usuario->tieneDosFactores()) {
             if (! $usuario->tieneDosFactores()) {
                 return back()->with('error', 'La cuenta técnica no tiene configurado el segundo factor. Configúralo desde la consola del servidor (clinica:root-recuperar).');
@@ -68,7 +67,6 @@ class LoginController extends Controller
         return $this->completar($request, $usuario);
     }
 
-    /** Pantalla para escribir el código de la app autenticadora (o un código de recuperación). */
     public function verificacion(Request $request)
     {
         if (! $this->pendiente($request)) {
@@ -111,7 +109,6 @@ class LoginController extends Controller
         return $this->completar($request, $usuario->fresh(), dosFactores: true);
     }
 
-    /** Cuenta que ya dio una contraseña correcta y está esperando el segundo factor. */
     private function pendiente(Request $request): ?Usuario
     {
         $p = $request->session()->get('login.dos_factores');
@@ -134,7 +131,6 @@ class LoginController extends Controller
         }
         Auditoria::registrar('login', 'acceso', 'Inicio de sesión'.($dosFactores ? ' (con segundo factor)' : ''), $usuario);
 
-        // Toda sesión inicia en su panel (no se reanuda la última URL solicitada antes de autenticarse).
         $request->session()->forget('url.intended');
 
         if ($usuario->esRoot()) {

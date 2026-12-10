@@ -11,7 +11,7 @@ use App\Services\Sistema\Respaldos;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/** Panel técnico: alertas y cifras de operación. Sin datos clínicos. */
+
 class PanelController extends Controller
 {
     public function index(EstadoSistema $estado, RegistroEventos $eventos, Respaldos $respaldos)

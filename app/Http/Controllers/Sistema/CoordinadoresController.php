@@ -12,11 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Gestión de coordinadores (decisión R3): solo Root crea coordinadores o asigna/retira el rol.
- * Las contraseñas temporales se muestran una sola vez; la contraseña de seguridad no se ve nunca:
- * al restablecerla, el coordinador debe definir una nueva al entrar.
- */
+
 class CoordinadoresController extends Controller
 {
     public function index(Request $request)
@@ -129,7 +125,7 @@ class CoordinadoresController extends Controller
         return back()->with('exito', 'Contraseña de seguridad restablecida: el coordinador definirá una nueva la próxima vez que entre.');
     }
 
-    /** Para un coordinador que perdió su teléfono: desactiva su segundo factor (podrá activarlo de nuevo en Mi perfil). */
+    
     public function quitarDosFactores(Request $request, Usuario $cuenta, DosFactores $dosFactores)
     {
         $this->exigirCoordinador($cuenta);
@@ -141,7 +137,7 @@ class CoordinadoresController extends Controller
         return back()->with('exito', 'Segundo factor desactivado.');
     }
 
-    /** Aviso a todos los coordinadores (p. ej. mantenimiento programado). */
+   
     public function notificar(Request $request)
     {
         $d = $request->validate(['titulo' => ['required', 'string', 'max:120'], 'mensaje' => ['required', 'string', 'max:1000']]);
@@ -156,7 +152,7 @@ class CoordinadoresController extends Controller
         abort_unless($cuenta->esCoordinador(), 404);
     }
 
-    /** 14 caracteres con mayúsculas, minúsculas y números (sin caracteres ambiguos). */
+    
     private function contrasenaTemporal(): string
     {
         $alfabeto = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
