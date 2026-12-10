@@ -1,0 +1,85 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\DocumentoPersonal;
+use App\Models\Rol;
+use App\Models\SolicitudRegistro;
+use App\Models\Usuario;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class RegistroPersonalTest extends TestCase
+{
+    public function test_especialista_se_registra_y_queda_pendiente_con_documentos(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $this->post('/registro', $this->datosRegistro())->assertRedirect(route('registro.enviado'));
+
+        $u = Usuario::where('correo', 'mariana@prueba.mx')->first();
+        $this->assertSame('pendiente', $u->estado);
+        $this->assertSame(7, DocumentoPersonal::count());
+        $this->assertDatabaseHas('solicitudes_registro', ['usuario_id' => $u->id, 'estado' => 'pendiente']);
+        $this->assertDatabaseHas('notificaciones', ['usuario_id' => $coord->id, 'tipo' => 'solicitud.nueva']);
+        $this->assertNotNull($u->perfil->cursos()->first()->documento_personal_id);
+    }
+
+    public function test_rechaza_documentos_que_no_son_pdf_aunque_tengan_extension_pdf(): void
+    {
+        Storage::fake('local');
+        $falso = UploadedFile::fake()->createWithContent('ine.pdf', 'esto no es un pdf');
+        $datos = $this->datosRegistro();
+        $datos['documentos']['ine'] = $falso;
+        $this->post('/registro', $datos)->assertSessionHasErrors(); // la segunda capa (finfo sobre el contenido real) lo rechaza
+        $this->assertDatabaseMissing('usuarios', ['correo' => 'mariana@prueba.mx']);
+    }
+
+    public function test_coordinador_aprueba_y_asigna_roles(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $this->post('/registro', $this->datosRegistro());
+        $s = SolicitudRegistro::first();
+        $roles = Rol::whereIn('clave', ['terapeuta', 'co_terapeuta'])->pluck('id')->all();
+
+        $this->actingAs($coord)->post(route('solicitudes.aprobar', $s), ['roles' => $roles])->assertRedirect();
+        $u = $s->usuario->fresh();
+        $this->assertSame('activa', $u->estado);
+        $this->assertEqualsCanonicalizing(['terapeuta', 'co_terapeuta'], $u->roles->pluck('clave')->all());
+
+        auth()->logout();
+        $this->post('/login', ['correo' => 'mariana@prueba.mx', 'contrasena' => 'Clave2026segura'])->assertRedirect(route('panel'));
+    }
+
+    public function test_rechazo_registra_motivo_y_permite_volver_a_solicitar(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $this->post('/registro', $this->datosRegistro());
+        $s = SolicitudRegistro::first();
+        $this->actingAs($coord)->post(route('solicitudes.rechazar', $s), ['motivo' => 'La INE no es legible, vuelve a enviarla.']);
+        $this->assertSame('rechazada', $s->fresh()->estado);
+        auth()->logout();
+
+        $this->post('/login', ['correo' => 'mariana@prueba.mx', 'contrasena' => 'Clave2026segura'])->assertSessionHas('error');
+        $this->post('/registro', $this->datosRegistro())->assertRedirect(route('registro.enviado'));
+        $this->assertSame(2, SolicitudRegistro::count());
+    }
+
+    public function test_documentos_del_personal_solo_para_coordinador(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $admin = $this->usuario(['administrativo']);
+        $tera = $this->usuario(['terapeuta']);
+        $this->post('/registro', $this->datosRegistro());
+        $doc = DocumentoPersonal::first();
+
+        $this->actingAs($admin)->get(route('documentos.show', $doc->id))->assertForbidden();
+        $this->actingAs($tera)->get(route('documentos.show', $doc->id))->assertForbidden();
+        $this->actingAs($coord)->get(route('documentos.show', $doc->id))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get('/storage/'.$doc->ruta)->assertNotFound();
+    }
+}

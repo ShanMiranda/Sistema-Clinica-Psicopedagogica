@@ -1,0 +1,50 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuditoriaMovimiento;
+use App\Support\EtiquetasAuditoria;
+use Tests\TestCase;
+
+class AuditoriaLegibleTest extends TestCase
+{
+    public function test_movimientos_y_accesos_se_muestran_en_vistas_separadas(): void
+    {
+        $coord = $this->usuario(['coordinador'], ['correo' => 'coord@prueba.mx']);
+        $this->post(route('login.store'), ['correo' => 'coord@prueba.mx', 'contrasena' => self::CLAVE]);
+        $this->actingAs($coord);
+        $p = $this->paciente($coord, ['nombre' => 'Valeria']);
+
+        $this->get(route('auditoria.index'))->assertOk()
+            ->assertSee('Registro del paciente')->assertDontSee('>Inicio de sesión<', false)->assertSee('Pacientes');
+        $this->get(route('auditoria.index', ['vista' => 'accesos']))->assertOk()
+            ->assertSee('Inicio de sesión')->assertDontSee('Registro del paciente');
+    }
+
+    public function test_los_cambios_se_presentan_campo_por_campo_con_etiquetas(): void
+    {
+        $coord = $this->usuario(['coordinador']);
+        $p = $this->paciente($coord, ['nombre' => 'Valeria', 'apellido_paterno' => 'Sanches']);
+        $this->actingAs($coord)->post(route('pacientes.identidad', $p), [
+            'campos' => ['nombre' => 'Valeria', 'apellido_paterno' => 'Sánchez', 'fecha_nacimiento' => '2017-05-10'],
+            'autorizacion' => ['modo' => 'presencial', 'justificacion' => 'Apellido mal capturado', 'contrasena' => self::SEGURIDAD],
+        ])->assertSessionHasNoErrors();
+
+        $m = AuditoriaMovimiento::where('accion', 'correccion_critica')->firstOrFail();
+        $cambios = collect(EtiquetasAuditoria::cambios($m))->keyBy('campo');
+        $this->assertSame('Sanches', $cambios['Apellido paterno']['antes']);
+        $this->assertSame('Sánchez', $cambios['Apellido paterno']['despues']);
+
+        $this->get(route('auditoria.index', ['modulo' => 'pacientes']))->assertOk()
+            ->assertSee('Corrección autorizada')->assertSee('Apellido paterno')->assertSee('Detalle técnico');
+    }
+
+    public function test_formato_de_valores(): void
+    {
+        $this->assertSame('Sí', EtiquetasAuditoria::valor('asistio', true));
+        $this->assertSame('—', EtiquetasAuditoria::valor('curp', null));
+        $this->assertSame('Inasistencia', EtiquetasAuditoria::valor('estado', 'inasistencia', 'citas'));
+        $this->assertSame('10/05/2017', EtiquetasAuditoria::valor('fecha_nacimiento', '2017-05-10'));
+        $this->assertSame('Chrome · Windows', EtiquetasAuditoria::dispositivo('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'));
+    }
+}
