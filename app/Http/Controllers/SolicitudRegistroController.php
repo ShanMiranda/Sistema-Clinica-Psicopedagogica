@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Rol;
 use App\Models\SolicitudRegistro;
+use App\Services\ConfirmacionCoordinador;
 use App\Services\RegistroPersonal;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -37,7 +38,11 @@ class SolicitudRegistroController extends Controller
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['integer', Rule::in(Rol::idsAsignablesPor($request->user()))],
             'notas' => ['nullable', 'string', 'max:1000'],
-        ], ['roles.required' => 'Selecciona al menos un rol para la cuenta.', 'roles.*.in' => 'El rol de Coordinador solo lo asigna el equipo técnico (cuenta Root).']);
+            'contrasena_seguridad' => ['nullable', 'string', 'max:255'],
+        ], ['roles.required' => 'Selecciona al menos un rol para la cuenta.']);
+        if (in_array(Rol::where('clave', ConfirmacionCoordinador::CLAVE_ROL)->value('id'), array_map('intval', $datos['roles']), true)) {
+            ConfirmacionCoordinador::exigir($request->user(), $datos['contrasena_seguridad'] ?? null);
+        }
         $registro->aprobar($solicitud, $datos['roles'], $request->user(), $datos['notas'] ?? null);
 
         return redirect()->route('solicitudes.index')->with('exito', 'Solicitud aprobada: la cuenta quedó activa.');
