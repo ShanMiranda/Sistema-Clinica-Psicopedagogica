@@ -22,6 +22,7 @@ class PacienteController extends Controller
         $pacientes = Paciente::visiblesPara($yo)
             ->with(['area', 'registrador.perfil', 'tutores', 'especialistasAsignados.perfil'])
             ->withCount(['citas as citas_completadas' => fn ($q) => $q->where('estado', 'completada')])
+            ->with('planVigente')
             ->when($request->q, function ($q, $texto) {
                 $q->where(function ($w) use ($texto) {
                     $w->whereRaw("(nombre || ' ' || apellido_paterno || ' ' || coalesce(apellido_materno,'')) ilike ?", ["%{$texto}%"])
@@ -60,7 +61,7 @@ class PacienteController extends Controller
         $datos = $request->validated();
         $paciente = $servicio->crear(
             collect($datos)->except(['tutores', 'confirmar_no_duplicado'])->all(),
-            // Renglones con datos de un tutor nuevo o con un tutor ya registrado elegido en la búsqueda (H-06).
+           
             array_values(array_filter($datos['tutores'] ?? [], fn ($t) => ! empty($t['nombre']) || ! empty($t['tutor_id']))),
             $request->user(),
             $request->boolean('confirmar_no_duplicado'),
@@ -69,7 +70,7 @@ class PacienteController extends Controller
         return redirect()->route('pacientes.show', $paciente)->with('exito', "Paciente registrado con el folio {$paciente->folio}.");
     }
 
-    /** Verificación en vivo de posibles duplicados (también se valida al guardar). */
+    
     public function duplicados(Request $request, Pacientes $servicio)
     {
         $datos = $request->validate([
@@ -96,9 +97,11 @@ class PacienteController extends Controller
             $pestana = 'general';
         }
 
-        $citas = Cita::with('participantes.usuario.perfil', 'area', 'asistencia', 'bitacora')
+
+        $citas = Cita::with('participantes.usuario.perfil', 'area', 'asistencia', 'bitacora', 'citaOriginal:id,inicia_en')
             ->where('paciente_id', $paciente->id)
-            // El co-terapeuta solo ve las sesiones en que participa.
+            ->where('estado', '!=', 'reagendada')
+        
             ->when(! ($clinico || $yo->tienePermiso('pacientes.ver_todos') || $yo->can('editar', $paciente)), fn ($q) => $q->deUsuario($yo->id))
             ->latest('inicia_en')->get();
 
@@ -112,6 +115,9 @@ class PacienteController extends Controller
             'evaluaciones' => $clinico ? $paciente->evaluaciones()->with('prueba', 'aplicador.perfil')->latest()->get() : collect(),
             'diagnosticos' => $clinico ? $paciente->diagnosticos()->with('especialista.perfil', 'evaluaciones.prueba')->latest('fecha_diagnostico')->get() : collect(),
             'especialistas' => $yo->can('asignar', $paciente) ? app(Agenda::class)->especialistas()->filter->puedeSerResponsable() : collect(),
+            'planVigente' => $paciente->planVigente()->with('subidoPor.perfil')->first(),
+            'planes' => $paciente->planesIntervencion()->with('subidoPor.perfil')->get(),
+            'puedeSubirPlan' => $yo->can('subirPlanIntervencion', $paciente),
         ]);
     }
 
@@ -131,7 +137,7 @@ class PacienteController extends Controller
         return redirect()->route('pacientes.show', $paciente)->with('exito', 'Datos generales actualizados.');
     }
 
-    /** Nombre, fecha de nacimiento y CURP: operación crítica con autorización. */
+   
     public function identidad(Request $request, Paciente $paciente, Autorizaciones $autorizaciones)
     {
         $this->authorize('editar', $paciente);
@@ -173,7 +179,7 @@ class PacienteController extends Controller
         return back()->with('exito', 'Asignación finalizada.');
     }
 
-    /** Respuesta común para operaciones críticas: ejecutada (presencial) o en espera (remota). */
+   
     public static function respuestaAutorizacion(array $r, string $destino, string $mensaje)
     {
         return $r['ejecutada']
