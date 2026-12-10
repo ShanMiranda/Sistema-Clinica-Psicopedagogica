@@ -6,7 +6,7 @@ use App\Services\Auditoria;
 use App\Services\Sistema\Respaldos;
 use Illuminate\Console\Command;
 
-/** Respaldo completo (base de datos + archivos privados) y depuración según la retención. Programado a diario. */
+
 class CrearRespaldo extends Command
 {
     protected $signature = 'clinica:respaldo {--sin-depurar : No borrar respaldos antiguos}';

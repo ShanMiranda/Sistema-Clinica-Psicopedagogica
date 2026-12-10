@@ -6,12 +6,7 @@ use App\Services\Auditoria;
 use App\Services\Notificador;
 use Illuminate\Console\Command;
 
-/**
- * Decisión R6-A: la aplicación no ofrece «acceso excepcional» a información clínica para Root.
- * Si el equipo técnico necesita intervenir datos directamente en el servidor (p. ej. un incidente),
- * este comando deja constancia ANTES de hacerlo: quién, por qué y qué alcance tendrá, y avisa a la
- * coordinación. El comando no muestra ni modifica datos.
- */
+
 class RegistrarAccesoExcepcional extends Command
 {
     protected $signature = 'clinica:registrar-acceso-excepcional
