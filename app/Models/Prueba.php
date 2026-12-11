@@ -33,4 +33,20 @@ class Prueba extends Model
     {
         return $this->hasMany(Evaluacion::class, 'prueba_id');
     }
+
+    /**Pruebas activas, en preparación (nunca aplicadas) o suspendidas */
+    public function etiquetaEstado(): string
+    {
+        if ($this->activa) {
+            return 'Activa';
+        }
+
+        return ($this->evaluaciones_count ?? $this->evaluaciones()->count()) > 0 ? 'Suspendida' : 'En preparación';
+    }
+
+    /** Solo se elimina lo que nunca se aplicó y no está activo; lo aplicado se suspende para conservar resultados. */
+    public function puedeEliminarse(): bool
+    {
+        return ! $this->activa && $this->evaluaciones()->doesntExist();
+    }
 }
