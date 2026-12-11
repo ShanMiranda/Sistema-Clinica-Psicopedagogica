@@ -6,11 +6,7 @@ use App\Support\Curp as CurpSoporte;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-/**
- * Regla única de CURP para personal y pacientes.
- * Uso: ['curp' => ['nullable', new Curp($fechaNacimiento, $sexo)]]
- * El valor debe llegar normalizado (CurpSoporte::normalizar) desde prepareForValidation o el controlador.
- */
+
 class Curp implements ValidationRule
 {
     public function __construct(private ?string $fechaNacimiento = null, private ?string $sexo = null) {}

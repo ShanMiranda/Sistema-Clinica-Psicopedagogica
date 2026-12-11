@@ -6,9 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Bitácora clínica de una intervención (fusión de Registros_Historial + Reporte_Bitácora).
- */
+
 class BitacoraClinica extends Model
 {
     public const CAMPOS_CLINICOS = ['objetivo', 'descripcion_actividad', 'observaciones', 'hora_inicio', 'hora_termino'];
@@ -44,7 +42,7 @@ class BitacoraClinica extends Model
         return $this->hasMany(EvidenciaBitacora::class, 'bitacora_clinica_id');
     }
 
-    /** Bandera has_evidence del MVP (calculada, no almacenada). */
+  
     public function getTieneEvidenciaAttribute(): bool
     {
         return $this->relationLoaded('evidencias') ? $this->evidencias->isNotEmpty() : $this->evidencias()->exists();
@@ -55,7 +53,7 @@ class BitacoraClinica extends Model
         return $this->estado === 'registrada';
     }
 
-    /** ¿El autor aún puede corregir sin autorización del coordinador? */
+  
     public function dentroDePlazoCorreccion(): bool
     {
         $horas = (int) Configuracion::valor('horas_correccion_bitacora', 48);

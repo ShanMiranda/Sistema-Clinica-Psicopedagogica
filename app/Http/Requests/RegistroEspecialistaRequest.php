@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
-/** Validación del registro público de especialistas (RN03 / RF04). */
+
 class RegistroEspecialistaRequest extends FormRequest
 {
     public function authorize(): bool
@@ -26,7 +26,7 @@ class RegistroEspecialistaRequest extends FormRequest
             'curp' => CurpSoporte::normalizar($this->curp),
             'correo' => $this->correo ? mb_strtolower(trim($this->correo)) : null,
         ]);
-        // H-12: conserva los PDF válidos en el disco privado y reutiliza los de envíos anteriores.
+       
         app(RegistroTemporal::class)->conservarYCompletar($this);
         $this->convertedFiles = null;
     }

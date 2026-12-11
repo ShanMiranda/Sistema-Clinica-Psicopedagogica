@@ -11,6 +11,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
+
+
+
+
 class Usuario extends Authenticatable
 {
     public const ESTADOS = ['pendiente' => 'Pendiente', 'activa' => 'Activa', 'rechazada' => 'Rechazada', 'suspendida' => 'Suspendida'];
@@ -138,10 +142,7 @@ class Usuario extends Authenticatable
         return $this->dos_factores_activado_en !== null && $this->dos_factores_secreto !== null;
     }
 
-    /**
-     * Restablecimiento de contraseña por correo (H-14). El correo de la cuenta está en «correo».
-     * Solo se envía a cuentas activas que no sean Root (Root se recupera solo desde la consola).
-     */
+
     public function getEmailForPasswordReset(): string
     {
         return $this->correo;

@@ -12,7 +12,7 @@ use App\Services\Notificador;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
 
-/** Suspensión, baja lógica o reactivación de un expediente (solo coordinador). */
+
 class CambiarEstadoExpediente implements OperacionCritica
 {
     public function __construct(private Agenda $agenda) {}

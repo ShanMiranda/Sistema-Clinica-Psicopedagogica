@@ -11,10 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Núcleo clínico: registro de la bitácora de una intervención, evidencias y correcciones
- * versionadas. Ninguna versión anterior se sobrescribe en silencio.
- */
+
 class Bitacoras
 {
     public function __construct(private Agenda $agenda) {}

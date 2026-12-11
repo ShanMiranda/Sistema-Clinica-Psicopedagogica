@@ -22,8 +22,8 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  *    la operación en la misma transacción.
  *  - Remota: se guarda la solicitud con el cambio exacto (carga + hash) y la fotografía de los
  *    valores actuales, y se notifica a los coordinadores. Al aprobarla (con su contraseña de
- *    seguridad) el cambio se APLICA en ese momento, una sola vez, a nombre del solicitante
- *    (decisión 15-A). Si el registro cambió desde la solicitud, no se aplica.
+ *    seguridad) el cambio se APLICA en ese momento, una sola vez, a nombre del solicitante.
+ *    Si el registro cambió desde la solicitud, no se aplica.
  *  - Las solicitudes aprobadas con la versión anterior (estado «aprobada», sin aplicar) aún
  *    pueden aplicarse una vez por su solicitante con ejecutarAprobada().
  *
@@ -117,11 +117,6 @@ class Autorizaciones
         return $solicitud;
     }
 
-    /**
-     * Aprueba y APLICA el cambio solicitado en la misma transacción. Se vuelve a validar todo:
-     * integridad de la carga, vigencia, permisos actuales del solicitante y que el registro no haya
-     * cambiado desde la solicitud. Si algo falla, la solicitud queda pendiente y nada se modifica.
-     */
     public function aprobar(SolicitudAutorizacion $s, Usuario $coordinador, string $contrasena, ?string $notas): mixed
     {
         $this->exigirPendiente($s);
@@ -156,7 +151,6 @@ class Autorizaciones
         });
     }
 
-    /** ¿El registro cambió entre la solicitud y ahora? (Las solicitudes sin fotografía no se comparan.) */
     public function cambioDesdeSolicitud(SolicitudAutorizacion $s): bool
     {
         if ($s->valores_actuales === null) {
@@ -171,7 +165,7 @@ class Autorizaciones
         return $this->hash($this->comparable($ahora)) !== $this->hash($this->comparable($s->valores_actuales));
     }
 
-    /** Normaliza valores para comparar (jsonb no distingue 5 de "5"). */
+    
     private function comparable(array $valores): array
     {
         return array_map(fn ($v) => is_array($v) ? $this->comparable($v) : ($v === null ? null : (string) $v), $valores);
@@ -272,7 +266,7 @@ class Autorizaciones
         }
     }
 
-    /** Hash estable de la carga (las llaves se ordenan porque jsonb reordena los objetos). */
+
     public function hash(array $carga): string
     {
         $ordenar = function ($v) use (&$ordenar) {

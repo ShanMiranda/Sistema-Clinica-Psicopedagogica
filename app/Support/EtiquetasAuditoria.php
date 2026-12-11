@@ -72,6 +72,12 @@ class EtiquetasAuditoria
         'aprobar_solicitud' => 'Aprobar solicitud de registro',
         'asignar' => 'Asignar paciente',
         'asignar_roles' => 'Asignar roles',
+        'asignar_coordinador' => 'Asignar el rol de Coordinador',
+        'subir_plan' => 'Subir plan de intervención',
+        'sustituir_plan' => 'Sustituir plan de intervención',
+        'consultar_plan' => 'Consultar plan de intervención',
+        'retirar_coordinador' => 'Retirar el rol de Coordinador',
+        'confirmacion_fallida' => 'Contraseña de seguridad incorrecta al cambiar Coordinador',
         'asistencia' => 'Registrar asistencia',
         'autorizacion_fallida' => 'Autorización fallida',
         'cambiar_contexto' => 'Cambiar rol en uso',
@@ -158,10 +164,10 @@ class EtiquetasAuditoria
         return self::CAMPOS[$clave] ?? self::legible($clave);
     }
 
-    /**
-     * Cambios campo por campo: [['campo' => 'Nombre', 'antes' => 'Ana', 'despues' => 'Anna'], …].
-     * Incluye los campos presentes en cualquiera de los dos lados.
-     */
+
+
+
+
     public static function cambios(AuditoriaMovimiento $m): array
     {
         $antes = $m->valores_anteriores ?? [];
@@ -227,7 +233,7 @@ class EtiquetasAuditoria
         return (string) $v;
     }
 
-    /** Navegador y sistema aproximados a partir del agente de usuario (solo para lectura humana). */
+   
     public static function dispositivo(?string $agente): string
     {
         if (! $agente) {

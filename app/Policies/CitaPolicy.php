@@ -66,6 +66,7 @@ class CitaPolicy
 
     public function observar(Usuario $u, Cita $c): bool
     {
-        return $u->tienePermiso('bitacora.observar') && $c->participa($u) && ! in_array($c->estado, ['cancelada', 'reagendada', 'inasistencia'], true);
+        return $u->tienePermiso('bitacora.observar') && $c->idCoterapeuta() !== null && $c->participa($u)
+            && ! in_array($c->estado, ['cancelada', 'reagendada', 'inasistencia'], true);
     }
 }

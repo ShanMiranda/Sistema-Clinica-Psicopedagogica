@@ -8,16 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\File\UploadedFile as ArchivoSubido;
 
-/**
- * Conserva los PDF del registro público mientras la persona corrige errores del formulario (H-12).
- *
- * - Cada PDF válido (tipo real application/pdf y tamaño permitido) se copia al disco PRIVADO,
- *   en storage/app/private/temporales/registro/{token}/, con nombre aleatorio.
- * - El token es aleatorio y vive solo en la sesión de esa persona: nadie más puede reutilizar sus archivos.
- * - Los archivos nunca se sirven por URL; solo se muestran sus nombres.
- * - Se borran al completar el registro y, si se abandona, a las 2 horas (limpieza oportunista
- *   en cada registro y comando clinica:limpiar-temporales).
- */
+
 class RegistroTemporal
 {
     public const CARPETA = 'temporales/registro';

@@ -15,7 +15,6 @@ use Illuminate\Support\Str;
  *  - 8 códigos de recuperación de un solo uso; solo se guarda su hash SHA-256.
  *  - El secreto se guarda cifrado con la APP_KEY (cast «encrypted» del modelo).
  *
- * No se genera código QR (decisión R7-B): se muestra la clave para capturarla a mano y un enlace otpauth://.
  */
 class DosFactores
 {

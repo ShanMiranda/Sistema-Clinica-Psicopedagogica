@@ -30,11 +30,7 @@ class Rol extends Model
         return $q->whereNotIn('clave', config('clinica.roles_tecnicos'));
     }
 
-    public function esReservadoRoot(): bool
-    {
-        return in_array($this->clave, config('clinica.roles_reservados_root'), true);
-    }
-
+    
     /** Ids de roles que el actor puede asignar desde la clínica (nunca Root; Coordinador solo desde la consola Root). */
     public static function idsAsignablesPor(Usuario $actor): array
     {

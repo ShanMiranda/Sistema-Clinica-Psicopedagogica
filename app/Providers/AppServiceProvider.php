@@ -32,9 +32,9 @@ class AppServiceProvider extends ServiceProvider
             return null;
         });
 
-        // La cuenta Root no existe para las rutas de la clínica: {usuario} nunca la resuelve (404).
+
         Route::bind('usuario', fn ($valor) => Usuario::deLaClinica()->whereKey($valor)->firstOrFail());
-        // En la consola técnica las cuentas administradas son las de la clínica (nunca la propia cuenta Root).
+        
         Route::bind('cuenta', fn ($valor) => Usuario::deLaClinica()->whereKey($valor)->firstOrFail());
 
         Paginator::defaultView('parciales.paginacion');

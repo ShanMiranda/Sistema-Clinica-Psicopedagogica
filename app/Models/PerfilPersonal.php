@@ -44,12 +44,7 @@ class PerfilPersonal extends Model
         return $this->belongsToMany(AreaClinica::class, 'perfil_area_clinica', 'perfil_personal_id', 'area_clinica_id');
     }
 
-    /**
-     * Situación de cada documento obligatorio (config clinica.documentos_requeridos):
-     * aprobado, en_revision, rechazado (el último enviado fue rechazado) o faltante.
-     *
-     * @return array<string, array{etiqueta: string, estado: string, documento: ?DocumentoPersonal}>
-     */
+    
     public function expedienteDocumental(): array
     {
         $vigentes = $this->documentos()->orderByDesc('id')->get()->groupBy('tipo');
