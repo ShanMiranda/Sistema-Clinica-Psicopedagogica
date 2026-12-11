@@ -6,7 +6,7 @@ use App\Models\AuditoriaMovimiento;
 use App\Support\EtiquetasAuditoria;
 use Tests\TestCase;
 
-
+/** Entrega 7: auditoría legible (etiquetas, antes → después) y pestaña de accesos separada. */
 class AuditoriaLegibleTest extends TestCase
 {
     public function test_movimientos_y_accesos_se_muestran_en_vistas_separadas(): void

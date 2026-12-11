@@ -13,7 +13,7 @@
 @endsection
 @section('contenido')
 <div class="rejilla rejilla-lateral">
-    {{-- Columna izquierda: identidad, fotografía, contacto, contactos de emergencia y seguridad (§ 7). --}}
+    {{-- Columna izquierda: identidad, fotografía, contacto, contactos de emergencia y seguridad --}}
     <div>
         <section class="panel" style="text-align:center">
             <div class="avatar grande" style="margin:6px auto 14px">

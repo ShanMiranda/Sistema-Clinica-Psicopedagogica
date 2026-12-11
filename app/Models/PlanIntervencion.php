@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Plan de intervención de un paciente (PDF). */
+/** Plan de intervención de un paciente (PDF). Solo una versión está vigente a la vez. */
 class PlanIntervencion extends Model
 {
     protected $table = 'planes_intervencion';
@@ -27,3 +27,4 @@ class PlanIntervencion extends Model
         return $this->belongsTo(Usuario::class, 'subido_por');
     }
 }
+

@@ -4,17 +4,17 @@
         <form method="GET" class="acciones">
             <label class="sr" for="mes">Mes</label>
             <input type="month" id="mes" name="mes" value="{{ $mes }}" style="width:auto" data-enviar-al-cambiar>
-            <button class="btn-suave" type="submit">Mostrar mes</button>
+            <noscript><button class="btn-suave" type="submit">Mostrar mes</button></noscript>
         </form>
         @can('reportes.mensual')
-            <a href="{{ route('reportes.plan', ['mes' => $mes]) }}" class="btn"><svg class="ico"><use href="#i-descargar"/></svg>Plan de citas (PDF)</a>
-            <a href="{{ route('reportes.pdf', ['mes' => $mes]) }}" class="btn-borde"><svg class="ico"><use href="#i-descargar"/></svg>Informe del mes (PDF)</a>
+            <a href="{{ route('reportes.pdf', ['mes' => $mes]) }}" class="btn"><svg class="ico"><use href="#i-descargar"/></svg>Informe del mes (PDF)</a>
         @endcan
     </x-encabezado>
 @endsection
 @section('contenido')
 <div class="metricas">
-    <x-metrica rotulo="Citas programadas" :valor="$totales['programadas']" :detalle="ucfirst($inicio->translatedFormat('F Y'))" />
+    <x-metrica rotulo="Total de citas" :valor="$totales['total']" :detalle="ucfirst($inicio->translatedFormat('F Y'))" />
+    <x-metrica rotulo="Programadas" :valor="$totales['programadas']" />
     <x-metrica rotulo="Completadas" :valor="$totales['completadas']" tono="exito" />
     <x-metrica rotulo="Inasistencias" :valor="$totales['inasistencias']" tono="peligro" />
     <x-metrica rotulo="Canceladas" :valor="$totales['canceladas']" />
@@ -23,7 +23,7 @@
 </div>
 <div class="rejilla rejilla-principal">
     <section class="panel">
-        <div class="panel-cabecera"><div><p class="etiqueta">Concentrado</p><h2>Citas del mes</h2></div><span class="pildora">{{ $citas->count() }} registros</span></div>
+        <div class="panel-cabecera"><div><p class="etiqueta">Concentrado</p><h2>Citas del mes</h2></div><span class="pildora">{{ $citas->count() }} citas</span></div>
         <div class="tabla-contenedor">
             <table class="tabla">
                 <thead><tr><th>Fecha</th><th>Horario</th><th>Paciente</th><th>Módulo</th><th>Responsable</th><th>Co-terapeuta</th><th>Asistencia</th><th>Estado</th></tr></thead>
