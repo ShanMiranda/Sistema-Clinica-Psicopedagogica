@@ -33,7 +33,7 @@ class PerfilController extends Controller
 
         $areas = AreaClinica::activas()->get();
 
-        return view('perfil.show', compact('yo', 'citas', 'solicitudDatosPendiente'));
+        return view('perfil.show', compact('yo', 'citas', 'solicitudDatosPendiente', 'areas'));
     }
 
     
@@ -70,7 +70,7 @@ class PerfilController extends Controller
             : 'Solicitud enviada a la coordinación. Te avisaremos cuando la revisen.');
     }
 
-    
+    /** El colaborador solo actualiza datos de contacto; los datos críticos los cambia el coordinador. */
     public function update(Request $request)
     {
         $datos = $request->validate([
@@ -97,7 +97,7 @@ class PerfilController extends Controller
         return response()->json(['ok' => true]);
     }
 
-
+    /** Cambio directo de la fotografía (sin autorización): se recodifica y se borra la anterior. */
     public function guardarFoto(Request $request)
     {
         $request->validate(['foto' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:'.config('clinica.limites.foto_kb')]], [
@@ -132,7 +132,7 @@ class PerfilController extends Controller
         return back()->with('exito', 'Fotografía eliminada.');
     }
 
-    
+    /** Foto del colaborador: visible para cualquier usuario autenticado (no es un documento confidencial). */
     public function foto(Usuario $usuario)
     {
         $ruta = $usuario->perfil?->foto_ruta;
