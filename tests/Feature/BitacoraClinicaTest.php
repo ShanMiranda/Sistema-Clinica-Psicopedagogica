@@ -17,6 +17,7 @@ class BitacoraClinicaTest extends TestCase
 
     private function escenario(): array
     {
+        // Hora fija: una cita de una hora creada «hace unas horas» no debe cruzar la medianoche.
         $this->travelTo(now()->setTime(12, 0));
         $admin = $this->usuario(['administrativo']);
         $t = $this->usuario(['terapeuta']);
@@ -31,6 +32,7 @@ class BitacoraClinicaTest extends TestCase
     {
         Storage::fake('local');
         [, $t, , $p, $c] = $this->escenario();
+        // Quien es responsable registra: el propio terapeuta confirma la asistencia.
         $this->actingAs($t)->post(route('citas.asistencia', $c), ['asistio' => 1])->assertSessionHasNoErrors();
 
         $this->actingAs($t)->post(route('bitacoras.store', $c), $this->campos + ['accion' => 'registrar', 'evidencias' => [$this->imagenPng()]])
@@ -48,6 +50,7 @@ class BitacoraClinicaTest extends TestCase
         [, $t, , , $c] = $this->escenario();
         $this->actingAs($t)->post(route('bitacoras.store', $c), ['accion' => 'registrar', 'objetivo' => 'x'])
             ->assertSessionHasErrors(['descripcion_actividad', 'observaciones', 'hora_inicio', 'hora_termino']);
+        // Borrador sí admite campos incompletos, pero no completa la cita.
         $this->post(route('bitacoras.store', $c), ['accion' => 'borrador', 'objetivo' => 'x'])->assertSessionHasNoErrors();
         $this->assertNotSame('completada', $c->fresh()->estado);
     }

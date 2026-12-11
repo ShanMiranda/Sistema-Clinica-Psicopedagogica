@@ -109,13 +109,11 @@
             <form method="POST" action="{{ route('personal.roles', $usuario) }}" class="formulario">
                 @csrf @method('PUT')
                 @foreach ($roles as $r)
-                    @php($reservado = $r->esReservadoRoot() && ! auth()->user()->esRoot())
-                    <label class="casilla"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked($usuario->roles->contains('id', $r->id)) @disabled($usuario->estado !== 'activa' || $reservado)>
-                        <span><strong>{{ $r->nombre }}</strong><br><span class="texto-suave texto-peq">{{ $r->descripcion }}</span>
-                            @if ($reservado)<br><span class="texto-suave texto-peq"><svg class="ico"><use href="#i-candado"/></svg> Solo lo asigna o retira el equipo técnico (cuenta Root).</span>@endif</span></label>
-                    @if ($reservado && $usuario->roles->contains('id', $r->id))<input type="hidden" name="roles[]" value="{{ $r->id }}">@endif
+                    <label class="casilla"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked($usuario->roles->contains('id', $r->id)) @disabled($usuario->estado !== 'activa')>
+                        <span><strong>{{ $r->nombre }}</strong><br><span class="texto-suave texto-peq">{{ $r->descripcion }}</span></span></label>
                 @endforeach
                 @include('parciales.error', ['campo' => 'roles'])
+                <div class="campo"><label for="cs-roles">Tu contraseña de seguridad</label><input type="password" id="cs-roles" name="contrasena_seguridad" autocomplete="off"><span class="ayuda">Solo se pide si asignas o retiras el rol de Coordinador.</span>@include('parciales.error', ['campo' => 'contrasena_seguridad'])</div>
                 @if ($usuario->estado === 'activa')<button class="btn" type="submit">Guardar roles</button>@else<p class="texto-suave texto-peq">Los roles se asignan a cuentas activas.</p>@endif
             </form>
         </section>

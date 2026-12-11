@@ -12,3 +12,4 @@
         </div>
     </div>
 </main>
+@endsection

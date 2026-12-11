@@ -118,6 +118,7 @@
                 <li><span>Asistencia</span><span>{{ $cita->asistencia ? ($cita->asistencia->asistio ? 'Asistió' : 'No asistió') : 'Sin registrar' }}</span></li>
             </ul>
         </section>
+@if ($cita->idCoterapeuta() !== null || $cita->observaciones->isNotEmpty())
         <section class="panel">
             <div class="panel-cabecera"><div><p class="etiqueta">Colaboración</p><h3>Observaciones de la sesión</h3><p>El co-terapeuta documenta aquí sin modificar la bitácora del responsable.</p></div></div>
             <ul class="lista-limpia lista-items">
@@ -135,6 +136,7 @@
                 </form>
             @endcan
         </section>
+@endif
     </aside>
 </div>
 @endsection

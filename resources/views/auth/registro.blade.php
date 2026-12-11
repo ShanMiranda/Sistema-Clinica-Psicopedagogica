@@ -13,7 +13,6 @@
 
     @include('parciales.mensajes')
     @if ($errors->any())
-        <div class="alerta alerta-aviso"><svg class="ico"><use href="#i-info"/></svg><div>Por seguridad, los archivos adjuntos no se conservan tras un error: vuelve a seleccionarlos en el paso 4.</div></div>
     @endif
 
     <nav class="progreso" aria-label="Progreso del registro" id="progresoRegistro">

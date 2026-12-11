@@ -59,6 +59,7 @@ class CitasTest extends TestCase
 
         $this->expectException(QueryException::class);
         DB::table('participantes_cita')->insert(['cita_id' => $c2->id, 'usuario_id' => $t->id, 'papel' => 'co_terapeuta', 'rango_tiempo' => '[2000-01-01,2000-01-02)', 'created_at' => now(), 'updated_at' => now()]);
+        // rango_tiempo lo recalcula el trigger con el horario real de la cita: aquí no hay empalme…
         DB::table('citas')->where('id', $c2->id)->update(['inicia_en' => $c1->inicia_en, 'termina_en' => $c1->termina_en]); // …y aquí sí
     }
 
@@ -91,6 +92,7 @@ class CitasTest extends TestCase
         $this->assertSame('reagendada', $c->fresh()->estado);
         $nueva = Cita::where('reagendada_de_id', $c->id)->first();
         $this->assertSame('programada', $nueva->estado);
+        // El horario original quedó libre
         $this->cita($admin, $this->paciente($admin), $t, null, $c->inicia_en);
         $this->assertSame(3, Cita::count());
     }
@@ -106,17 +108,21 @@ class CitasTest extends TestCase
 
         $coord = $this->usuario(['coordinador']);
 
+        
         $this->actingAs($admin)->post(route('citas.asistencia', $c1), ['asistio' => 1])->assertForbidden();
+        // El responsable registra la de su propia cita; el Coordinador, la de cualquiera.
         $this->actingAs($t)->post(route('citas.asistencia', $c1), ['asistio' => 1])->assertSessionHasNoErrors();
         $this->actingAs($coord)->post(route('citas.asistencia', $c2), ['asistio' => 0])->assertSessionHasNoErrors();
         $this->assertSame('en_curso', $c1->fresh()->estado);
         $this->assertSame('inasistencia', $c2->fresh()->estado);
         $this->actingAs($coord)->post(route('citas.asistencia', $futura), ['asistio' => 1])->assertSessionHasErrors('asistencia');
+        // Un especialista que no es responsable de la cita no registra su asistencia.
         $this->actingAs($t)->post(route('citas.asistencia', $c2), ['asistio' => 1])->assertForbidden();
     }
 
     public function test_citas_pasadas_no_se_modifican_sin_autorizacion(): void
     {
+        // Hora fija: una cita de una hora creada «hace unas horas» no debe cruzar la medianoche.
         $this->travelTo(now()->setTime(12, 0));
         $admin = $this->usuario(['administrativo']);
         $t = $this->usuario(['terapeuta']);

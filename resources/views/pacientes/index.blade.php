@@ -19,13 +19,13 @@
         <select name="area" aria-label="Área clínica"><option value="">Todas las áreas</option>@foreach ($areas as $a)<option value="{{ $a->id }}" @selected(request('area') == $a->id)>{{ $a->nombre }}</option>@endforeach</select>
         <select name="estado" aria-label="Estado del expediente"><option value="">Activos y suspendidos</option>@foreach (\App\Models\Paciente::ESTADOS as $k => $t)<option value="{{ $k }}" @selected(request('estado') === $k)>{{ $t }}</option>@endforeach</select>
         @if (auth()->user()->puedeSerResponsable())
-            <label class="casilla"><input type="checkbox" name="asignados" value="1" @checked(request()->boolean('asignados'))> Solo mis pacientes asignados</label>
+            <select name="asignados" aria-label="Ver pacientes"><option value="">Ver: todos</option><option value="1" @selected(request()->boolean('asignados'))>Ver: mis pacientes</option></select>
         @endif
         <button class="btn-suave" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Buscar</button>
     </form>
     <div class="tabla-contenedor">
         <table class="tabla">
-            <thead><tr><th>Folio</th><th>Paciente</th><th>Edad</th><th>Área clínica</th><th>Tutor principal</th><th>Especialistas</th><th>Registro</th><th>Expediente</th><th></th></tr></thead>
+            <thead><tr><th>Folio</th><th>Paciente</th><th>Edad</th><th>Área clínica</th><th>Tutor principal</th><th>Especialistas</th><th>Registro</th><th>Expediente</th><th>Plan de intervención</th><th></th></tr></thead>
             <tbody>
             @forelse ($pacientes as $p)
                 <tr>
@@ -38,10 +38,11 @@
                     <td class="texto-peq">{{ $p->especialistasAsignados->map->nombre_corto->implode(', ') ?: '—' }}</td>
                     <td class="texto-peq">{{ $p->created_at->format('d/m/Y') }}<br>{{ $p->registrador?->nombre_corto }}</td>
                     <td><x-estado :valor="$p->estado_expediente" :etiquetas="\App\Models\Paciente::ESTADOS" /></td>
+                    <td class="texto-peq">@if ($p->planVigente)<a href="{{ route('pacientes.show', [$p, 'pestana' => 'plan']) }}" class="btn-texto">Ver</a>@else<span class="texto-suave">No disponible</span>@endif</td>
                     <td><a href="{{ route('pacientes.show', $p) }}" class="btn-suave btn-peq">Abrir</a></td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="vacio">No se encontraron pacientes.</td></tr>
+                <tr><td colspan="10" class="vacio">No se encontraron pacientes.</td></tr>
             @endforelse
             </tbody>
         </table>

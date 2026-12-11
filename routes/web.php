@@ -21,6 +21,7 @@ use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\PersonalController;
+use App\Http\Controllers\PlanIntervencionController;
 use App\Http\Controllers\PruebaController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\Sistema;
@@ -73,6 +74,8 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
     Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil.show');
     Route::put('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
     Route::post('/perfil/tema', [PerfilController::class, 'tema'])->name('perfil.tema');
+    Route::post('/perfil/foto', [PerfilController::class, 'guardarFoto'])->name('perfil.foto.guardar');
+    Route::delete('/perfil/foto', [PerfilController::class, 'eliminarFoto'])->name('perfil.foto.eliminar');
     Route::post('/perfil/documentos', [DocumentoPersonalController::class, 'storePropio'])->name('perfil.documentos.store');
     Route::post('/perfil/datos-personales', [PerfilController::class, 'solicitarCorreccion'])->name('perfil.datos.solicitar');
     Route::get('/perfil/dos-factores', [DosFactoresController::class, 'show'])->name('perfil.dos_factores');
@@ -138,6 +141,8 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
     Route::delete('/pacientes/{paciente}/tutores/{tutor}', [TutorController::class, 'destroy'])->name('tutores.destroy');
 
     // Cuestionario psicopedagógico inicial
+    Route::post('/pacientes/{paciente}/plan-intervencion', [PlanIntervencionController::class, 'store'])->name('planes.store');
+    Route::get('/pacientes/{paciente}/plan-intervencion/{plan}', [PlanIntervencionController::class, 'ver'])->name('planes.ver');
     Route::get('/pacientes/{paciente}/cuestionario/nuevo', [CuestionarioController::class, 'create'])->name('cuestionarios.create');
     Route::post('/pacientes/{paciente}/cuestionario', [CuestionarioController::class, 'store'])->name('cuestionarios.store');
     Route::get('/cuestionarios/{cuestionario}', [CuestionarioController::class, 'show'])->name('cuestionarios.show');
@@ -183,11 +188,19 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
     Route::get('/pacientes/{paciente}/diagnosticos/nuevo', [EvaluacionController::class, 'diagnosticoCreate'])->name('diagnosticos.create');
     Route::post('/pacientes/{paciente}/diagnosticos', [EvaluacionController::class, 'diagnosticoStore'])->name('diagnosticos.store');
 
-    Route::middleware('permiso:evaluaciones.catalogo')->group(function () {
+    // Consulta del catálogo: administración y especialistas (quien solo aplica ve las pruebas activas).
+    Route::middleware('permiso:evaluaciones.catalogo|evaluaciones.aplicar')->group(function () {
         Route::get('/pruebas', [PruebaController::class, 'index'])->name('pruebas.index');
-        Route::post('/pruebas', [PruebaController::class, 'store'])->name('pruebas.store');
         Route::get('/pruebas/{prueba}', [PruebaController::class, 'show'])->name('pruebas.show');
+    });
+
+    // Gestión del catálogo: solo quien lo administra.
+    Route::middleware('permiso:evaluaciones.catalogo')->group(function () {
+        Route::post('/pruebas', [PruebaController::class, 'store'])->name('pruebas.store');
         Route::put('/pruebas/{prueba}', [PruebaController::class, 'update'])->name('pruebas.update');
+        Route::post('/pruebas/{prueba}/activar', [PruebaController::class, 'activar'])->name('pruebas.activar');
+        Route::post('/pruebas/{prueba}/suspender', [PruebaController::class, 'suspender'])->name('pruebas.suspender');
+        Route::delete('/pruebas/{prueba}', [PruebaController::class, 'destroy'])->name('pruebas.destroy');
         Route::post('/pruebas/{prueba}/preguntas', [PruebaController::class, 'pregunta'])->name('pruebas.preguntas.store');
         Route::delete('/pruebas/{prueba}/preguntas/{pregunta}', [PruebaController::class, 'eliminarPregunta'])->name('pruebas.preguntas.destroy');
     });
@@ -196,7 +209,6 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
     Route::middleware('permiso:bitacora_administrativa.ver|reportes.mensual')->group(function () {
         Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
         Route::get('/reportes/mensual.pdf', [ReporteController::class, 'pdf'])->middleware('permiso:reportes.mensual')->name('reportes.pdf');
-        Route::get('/reportes/plan-de-citas.pdf', [ReporteController::class, 'plan'])->middleware('permiso:reportes.mensual')->name('reportes.plan');
     });
 
     // Autorizaciones críticas
@@ -223,6 +235,9 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
             Route::delete('/ajustes/cuestionarios/{plantilla}/preguntas/{pregunta}', [AjustesController::class, 'eliminarPregunta'])->name('ajustes.plantillas.preguntas.destroy');
             Route::post('/ajustes/cuestionarios/{plantilla}/activar', [AjustesController::class, 'activarPlantilla'])->name('ajustes.plantillas.activar');
             Route::post('/ajustes/cuestionarios/{plantilla}/version', [AjustesController::class, 'nuevaVersion'])->name('ajustes.plantillas.version');
+            Route::put('/ajustes/cuestionarios/{plantilla}', [AjustesController::class, 'actualizarPlantilla'])->name('ajustes.plantillas.update');
+            Route::post('/ajustes/cuestionarios/{plantilla}/suspender', [AjustesController::class, 'suspenderPlantilla'])->name('ajustes.plantillas.suspender');
+            Route::delete('/ajustes/cuestionarios/{plantilla}', [AjustesController::class, 'eliminarPlantilla'])->name('ajustes.plantillas.destroy');
         });
     });
 });
