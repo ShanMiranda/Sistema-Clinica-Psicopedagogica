@@ -73,4 +73,18 @@ class PacientePolicy
     {
         return $u->tienePermiso('evaluaciones.aplicar') && $this->verClinico($u, $p) && $p->estado_expediente === 'activo';
     }
+
+    /**
+     * Plan de intervención. Decisión de la clínica: lo consulta cualquier usuario de la clínica.
+     */
+    public function verPlanIntervencion(Usuario $u, Paciente $p): bool
+    {
+        return true;
+    }
+
+    /** Sube o sustituye el plan: coordinación y especialistas asignados con expediente activo. */
+    public function subirPlanIntervencion(Usuario $u, Paciente $p): bool
+    {
+        return $p->estado_expediente === 'activo' && ($u->esCoordinador() || $this->estaAsignado($u, $p));
+    }
 }
