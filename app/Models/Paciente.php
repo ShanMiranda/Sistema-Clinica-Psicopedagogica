@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Paciente extends Model
@@ -14,6 +15,7 @@ class Paciente extends Model
     use SoftDeletes;
 
     public const ESTADOS = ['activo' => 'Activo', 'suspendido' => 'Suspendido', 'baja' => 'Baja'];
+
 
     public const SEXOS = ['femenino' => 'Femenino', 'masculino' => 'Masculino'];
 
@@ -75,6 +77,17 @@ class Paciente extends Model
     public function evaluaciones(): HasMany
     {
         return $this->hasMany(Evaluacion::class, 'paciente_id');
+    }
+
+    /**Planes de intervención en PDF */
+    public function planesIntervencion(): HasMany
+    {
+        return $this->hasMany(PlanIntervencion::class)->latest('version');
+    }
+
+    public function planVigente(): HasOne
+    {
+        return $this->hasOne(PlanIntervencion::class)->where('vigente', true);
     }
 
     public function diagnosticos(): HasMany
