@@ -9,10 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Consola técnica (/sistema): solo la cuenta Root, con el segundo factor verificado en esta sesión
- * y sin superar el tiempo de inactividad configurado (15 min por omisión). Un Coordinador recibe 403.
- */
+
 class SoloRoot
 {
     public function handle(Request $request, Closure $next): Response

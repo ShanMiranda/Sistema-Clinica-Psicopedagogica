@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Configuración global (Root): si el registro público está cerrado, no se muestran ni aceptan solicitudes. */
+
 class RegistroAbierto
 {
     public function handle(Request $request, Closure $next): Response
