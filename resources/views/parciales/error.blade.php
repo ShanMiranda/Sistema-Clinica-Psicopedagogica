@@ -1,0 +1,1 @@
+@error($campo)<span class="error-campo" data-error-validacion="{{ $campo }}">{{ $message }}</span>@enderror
