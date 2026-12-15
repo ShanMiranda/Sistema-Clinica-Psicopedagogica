@@ -55,7 +55,7 @@
                             <td><x-estado :valor="$d->estado_revision" :etiquetas="\App\Models\DocumentoPersonal::ESTADOS_REVISION" />
                                 @if ($d->estado_revision === 'rechazado')<br><span class="texto-suave texto-peq">{{ $d->motivo_rechazo }}</span>@endif</td>
                             <td>@if ($d->trashed())<span class="estado estado-reagendada">Reemplazado</span>@elseif ($d->estado_revision === 'aprobado')<span class="estado estado-activa">Vigente</span>@else<span class="texto-suave">—</span>@endif</td>
-                            <td class="acciones fin"><a href="{{ route('documentos.show', $d->id) }}" target="_blank" rel="noopener" class="btn-texto">Ver</a><a href="{{ route('documentos.show', [$d->id, 'descargar' => 1]) }}" class="btn-texto">Descargar</a>
+                            <td class="acciones fin"><a href="{{ route('documentos.show', $d->id) }}" data-pdf-preview data-pdf-title="{{ $d->tipo_legible }}" class="btn-texto">Ver</a><a href="{{ route('documentos.show', [$d->id, 'descargar' => 1]) }}" class="btn-texto">Descargar</a>
                                 @if ($d->estado_revision === 'en_revision' && ! $d->trashed())
                                     @can('personal.documentos.gestionar')
                                         <form method="POST" action="{{ route('documentos.aprobar', $d) }}" data-confirmar="¿Aprobar este documento? Reemplazará al vigente del mismo tipo.">@csrf<button class="btn-texto" type="submit">Aprobar</button></form>
@@ -73,9 +73,16 @@
                 </table>
             </div>
             @if ($p)@can('personal.documentos.gestionar')
+            @php($expedienteActual = $p->expedienteDocumental())
             <form method="POST" action="{{ route('documentos.store', $usuario) }}" enctype="multipart/form-data" class="barra-busqueda" style="margin-top:14px">
                 @csrf
-                <select name="tipo" required aria-label="Tipo de documento">@foreach (config('clinica.documentos_requeridos') as $k => $t)<option value="{{ $k }}">{{ $t }}</option>@endforeach</select>
+                <select name="tipo" required aria-label="Tipo de documento">
+                    <option value="" disabled @selected(! old('tipo'))>Selecciona un apartado</option>
+                    @foreach (config('clinica.documentos_requeridos') as $k => $t)
+                        @php($bloqueado = $k !== 'constancia_curso' && ($expedienteActual[$k]['estado'] ?? null) === 'aprobado')
+                        <option value="{{ $k }}" @disabled($bloqueado) @selected(old('tipo') === $k && ! $bloqueado)>{{ $t }}{{ $bloqueado ? ' · Aprobado' : '' }}</option>
+                    @endforeach
+                </select>
                 <input type="file" name="archivo" accept="application/pdf" required aria-label="Archivo PDF" style="flex:1">
                 <button class="btn-suave" type="submit">Incorporar documento</button>
             </form>
@@ -86,7 +93,7 @@
                 <h3 style="margin-top:18px">Cursos declarados</h3>
                 <ul class="lista-limpia lista-items">
                     @foreach ($p->cursos as $c)<li><span>{{ $c->nombre }} <span class="texto-suave">· {{ $c->institucion ?? '—' }} · {{ $c->fecha_conclusion?->format('m/Y') ?? '—' }}</span></span>
-                        @if ($c->documento)<a href="{{ route('documentos.show', $c->documento_personal_id) }}" target="_blank" rel="noopener" class="btn-texto">Constancia</a>@endif</li>@endforeach
+                        @if ($c->documento)<a href="{{ route('documentos.show', $c->documento_personal_id) }}" data-pdf-preview data-pdf-title="Constancia: {{ $c->nombre }}" class="btn-texto">Constancia</a>@endif</li>@endforeach
                 </ul>
             @endif
         </section>

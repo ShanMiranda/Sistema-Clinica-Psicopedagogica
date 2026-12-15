@@ -34,9 +34,11 @@
                     <button type="button" data-vista="dia">Día</button>
                     @can('citas.disponibilidad')<button type="button" data-vista="disponibilidad">Disponibilidad</button>@endcan
                 </div>
-                <button type="button" class="redondo" id="calAnterior" aria-label="Anterior"><svg class="ico"><use href="#i-flecha-izq"/></svg></button>
-                <button type="button" class="btn-suave btn-peq" id="calHoy">Hoy</button>
-                <button type="button" class="redondo" id="calSiguiente" aria-label="Siguiente"><svg class="ico"><use href="#i-flecha-der"/></svg></button>
+                <div class="cal-periodo" role="group" aria-label="Navegación por fechas">
+                    <button type="button" class="redondo" id="calAnterior" aria-label="Anterior"><svg class="ico"><use href="#i-flecha-izq"/></svg></button>
+                    <button type="button" class="btn-suave btn-peq" id="calHoy">Hoy</button>
+                    <button type="button" class="redondo" id="calSiguiente" aria-label="Siguiente"><svg class="ico"><use href="#i-flecha-der"/></svg></button>
+                </div>
             </div>
         </div>
         <div class="cal-filtros">

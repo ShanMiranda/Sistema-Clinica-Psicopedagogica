@@ -158,7 +158,7 @@
         <div class="alerta alerta-info"><svg class="ico"><use href="#i-info"/></svg><div>
             <strong>Versión vigente: {{ $planVigente->version }}</strong> · cargada el {{ $planVigente->created_at->format('d/m/Y H:i') }} por {{ $planVigente->subidoPor?->nombre_corto ?? '—' }}.
             @if ($planVigente->nota)<br><span class="texto-peq">{{ $planVigente->nota }}</span>@endif
-            <br><a class="btn-texto" href="{{ route('planes.ver', [$paciente, $planVigente]) }}" target="_blank" rel="noopener">Ver PDF</a>
+            <br><a class="btn-texto" href="{{ route('planes.ver', [$paciente, $planVigente]) }}" data-pdf-preview data-pdf-title="Plan de intervención · Versión {{ $planVigente->version }}">Ver PDF</a>
             <a class="btn-texto" href="{{ route('planes.ver', [$paciente, $planVigente, 'descargar' => 1]) }}">Descargar</a>
         </div></div>
     @else
@@ -171,7 +171,7 @@
             @foreach ($planes as $v)
                 <li><div><strong>Versión {{ $v->version }}</strong> <span class="texto-suave texto-peq">· {{ $v->created_at->format('d/m/Y H:i') }} · {{ $v->subidoPor?->nombre_corto ?? '—' }}</span>
                     @if ($v->vigente)<span class="pildora">vigente</span>@else<span class="texto-suave texto-peq">Sustituida el {{ $v->reemplazado_en?->format('d/m/Y H:i') }}</span>@endif</div>
-                    <a class="btn-texto" href="{{ route('planes.ver', [$paciente, $v]) }}" target="_blank" rel="noopener">Ver PDF</a></li>
+                    <a class="btn-texto" href="{{ route('planes.ver', [$paciente, $v]) }}" data-pdf-preview data-pdf-title="Plan de intervención · Versión {{ $v->version }}">Ver PDF</a></li>
             @endforeach
         </ul>
     @endif

@@ -8,11 +8,15 @@
     <div class="alerta alerta-error" role="alert"><svg class="ico"><use href="#i-alerta"/></svg><div>{{ session('error') }}</div><button type="button" class="cerrar" data-cerrar-alerta aria-label="Cerrar">&times;</button></div>
 @endif
 @if ($errors->any())
-    <div class="alerta alerta-error" role="alert">
+    <div class="alerta alerta-error" role="alert" data-resumen-validacion>
         <svg class="ico"><use href="#i-alerta"/></svg>
         <div>
             <strong>Revisa la información capturada:</strong>
-            <ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+            <ul>
+                @foreach ($errors->messages() as $campo => $mensajes)
+                    @foreach ($mensajes as $e)<li data-validacion-campo="{{ $campo }}">{{ $e }}</li>@endforeach
+                @endforeach
+            </ul>
         </div>
     </div>
 @endif

@@ -312,7 +312,8 @@ textarea { min-height: 96px; resize: vertical; }
 select { appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237E5FA8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
 input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); border-color: var(--primario); }
 .con-error input, .con-error select, .con-error textarea, input.con-error { border-color: var(--peligro); }
-.error-campo { font-size: .78rem; font-weight: 600; color: var(--peligro); }
+.error-campo { display: block; margin-top: 4px; font-size: .78rem; font-weight: 600; color: var(--peligro); }
+[aria-invalid="true"] { border-color: var(--peligro) !important; }
 
 .opciones-pildora { display: flex; flex-wrap: wrap; gap: 8px; }
 .opciones-pildora label { cursor: pointer; }
@@ -350,7 +351,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); bo
 .barra-busqueda select { width: auto; min-width: 170px; }
 
 /* ------------------------------------------------------------------ Tablas */
-.tabla-contenedor { overflow-x: auto; border: 1px solid var(--borde); border-radius: 14px; }
+.tabla-contenedor { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; border: 1px solid var(--borde); border-radius: 14px; }
 .tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .tabla th {
     padding: 12px 14px;
@@ -416,10 +417,19 @@ dialog.modal {
 }
 dialog.modal.ancho { width: min(860px, 100% - 32px); }
 dialog.modal::backdrop { background: rgba(35, 30, 40, .42); }
+dialog.modal-pdf { width: min(1000px, calc(100vw - 32px)); height: min(88vh, 900px); max-height: calc(100vh - 32px); }
+dialog.modal-pdf[open] { display: flex; flex-direction: column; }
 .modal-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 20px 24px 14px; border-bottom: 1px solid var(--borde); border-top: 3px solid var(--primario); }
 .modal-cuerpo { padding: 20px 24px; overflow-y: auto; max-height: calc(100vh - 220px); }
 .modal-pie { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid var(--borde); }
 .modal-cerrar { width: 36px; height: 36px; border-radius: 10px; border: 0; background: var(--acento); color: var(--primario); font-size: 1.3rem; cursor: pointer; flex: none; }
+.modal-pdf .modal-cuerpo { flex: 1; min-height: 0; max-height: none; padding: 0; overflow: hidden; }
+.pdf-preview-cuerpo { display: flex; flex-direction: column; }
+.pdf-preview-controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--borde); }
+.pdf-preview-controles button { min-height: 40px; }
+.pdf-preview-pagina { display: flex; flex: 1; min-height: 0; justify-content: center; overflow: auto; padding: 12px; background: #ece9ed; }
+.pdf-preview-pagina p { align-self: center; margin: auto; padding: 20px; text-align: center; }
+.pdf-preview-pagina canvas { display: block; max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 12px rgba(35, 30, 40, .18); }
 
 /* ------------------------------------------------------------------ Barra flotante */
 .barra-rapida {
@@ -586,6 +596,7 @@ dialog.modal::backdrop { background: rgba(35, 30, 40, .42); }
     .identidad-barra { justify-content: space-between; }
 }
 @media (max-width: 600px) {
+    body { font-size: 16px; }
     .pagina { width: calc(100% - 16px); }
     .encabezado h1 { font-size: 1.3rem; }
     .encabezado-acciones { width: 100%; }
@@ -599,8 +610,19 @@ dialog.modal::backdrop { background: rgba(35, 30, 40, .42); }
     .tabla { font-size: .85rem; }
     .panel { padding: 16px; }
     dialog.modal { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; margin: 0; }
+    dialog.modal-pdf { height: 100dvh; }
     .modal-cuerpo { max-height: none; flex: 1; }
     .metricas { grid-template-columns: 1fr 1fr; }
     .rejilla-principal, .rejilla-lateral, .rejilla-3 { grid-template-columns: 1fr; }
     .avatar.grande { width: 96px; height: 96px; }
+    .barra-rapida { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-width: none; }
+    .barra-enlaces { flex: 1 1 0; min-width: 0; max-width: calc(100vw - 72px); }
+    .barra-enlaces a, .barra-enlaces button { width: auto; min-width: 72px; min-height: 60px; flex: 0 0 auto; padding-right: 6px; padding-left: 6px; }
+    .barra-enlaces small { max-width: none; font-size: .75rem; line-height: 1.15; white-space: nowrap; overflow: visible; text-overflow: clip; }
+    .barra-enlaces::after { content: ''; flex: 0 0 16px; }
+    .barra-enlaces { padding-bottom: 4px; scrollbar-color: var(--primario) var(--acento); scrollbar-width: thin; }
+    .barra-enlaces::-webkit-scrollbar { display: block; height: 4px; }
+    .barra-enlaces::-webkit-scrollbar-thumb { background: var(--primario); border-radius: 99px; }
+    .tabla th { font-size: .74rem; letter-spacing: .04em; }
+    .auditoria-detalle { min-width: 0; }
 }

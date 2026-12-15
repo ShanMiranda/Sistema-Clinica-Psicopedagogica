@@ -47,19 +47,20 @@
             <tbody>
             @forelse ($movimientos as $m)
                 @php($cambios = $E::cambios($m))
+                @php($justificacion = $E::esDetalleTecnico($m->justificacion) ? null : $m->justificacion)
+                @php($descripcion = $E::esDetalleTecnico($m->descripcion) ? 'Error técnico registrado' : $m->descripcion)
                 <tr>
                     <td class="texto-peq">{{ $m->created_at->format('d/m/Y H:i:s') }}</td>
                     <td>{{ $m->usuario?->nombre_corto ?? 'Sistema' }}</td>
                     <td class="texto-peq">{{ $m->rol?->nombre ?? '—' }}</td>
                     <td><span class="pildora">{{ $E::modulo($m->modulo) }}</span></td>
                     <td class="texto-peq">{{ $E::accion($m->accion) }}</td>
-                    <td>{{ $m->descripcion }}@if ($m->solicitud_autorizacion_id) <span class="pildora"><svg class="ico"><use href="#i-candado"/></svg>autorizada</span>@endif</td>
+                    <td>{{ $descripcion }}@if ($m->solicitud_autorizacion_id) <span class="pildora"><svg class="ico"><use href="#i-candado"/></svg>autorizada</span>@endif</td>
                     <td>
-                        {{-- Actualización 2026-12 (§ 3.7): «Ver» solo con cambios en lenguaje claro o con justificación. --}}
-                        @if ($cambios || $m->justificacion)
+                        @if ($cambios || $justificacion)
                         <details><summary class="btn-texto">Ver{{ $cambios ? ' ('.count($cambios).')' : '' }}</summary>
                             <div class="auditoria-detalle">
-                                @if ($m->justificacion)<p class="texto-peq"><strong>Justificación:</strong> {{ $m->justificacion }}</p>@endif
+                                @if ($justificacion)<p class="texto-peq"><strong>Justificación:</strong> {{ $justificacion }}</p>@endif
                                 @if ($cambios)
                                     <table class="tabla-cambios">
                                         <thead><tr><th>Campo</th><th>Antes</th><th>Después</th></tr></thead>

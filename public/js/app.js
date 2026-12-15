@@ -34,6 +34,178 @@
         return String(texto ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    /* ------------------------------------------------------------- Validación inmediata */
+    const erroresPorCampo = new WeakMap();
+    const erroresServidor = new WeakMap();
+    let siguienteIdError = 0;
+    const selectorCampos = 'input[name], select[name], textarea[name]';
+
+    function normalizarNombreCampo(nombre) {
+        return nombre.replace(/\[([^\]]*)\]/g, '.$1').replace(/\.$/, '');
+    }
+
+    function correspondeCampo(nombre, clave) {
+        const normalizado = normalizarNombreCampo(nombre);
+        return normalizado === clave || normalizado.startsWith(`${clave}.`) || clave.startsWith(`${normalizado}.`);
+    }
+
+    function buscarCampoConError(clave, origen) {
+        const campos = Array.from(document.querySelectorAll(selectorCampos))
+            .filter(campo => correspondeCampo(campo.name, clave));
+        if (!campos.length) return null;
+
+        const contenedor = origen?.closest('.panel, section, .login-tarjeta, .registro-tarjeta');
+        const cercanos = contenedor ? campos.filter(campo => contenedor.contains(campo)) : [];
+        return cercanos[0] || campos[0];
+    }
+
+    function asociarDescripcion(campo, nodo) {
+        if (!nodo.id) nodo.id = `error-validacion-${++siguienteIdError}`;
+        const ids = new Set((campo.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+        ids.add(nodo.id);
+        campo.setAttribute('aria-describedby', [...ids].join(' '));
+        campo.setAttribute('aria-invalid', 'true');
+    }
+
+    function mostrarErrorCampo(campo, mensaje, tipo, nodoExistente) {
+        let nodo = nodoExistente || erroresPorCampo.get(campo);
+        if (!nodo) {
+            nodo = document.createElement('span');
+            nodo.className = 'error-campo';
+        }
+        nodo.classList.add('error-campo');
+        nodo.dataset.validacionInline = 'true';
+        nodo.setAttribute('aria-live', 'polite');
+        nodo.textContent = mensaje;
+        const ancla = campo.closest('label') || campo;
+        if (nodo.previousElementSibling !== ancla) ancla.insertAdjacentElement('afterend', nodo);
+        erroresPorCampo.set(campo, nodo);
+        if (tipo === 'servidor') erroresServidor.set(campo, nodo);
+        asociarDescripcion(campo, nodo);
+    }
+
+    function limpiarErrorCampo(campo, limpiarResumen = false) {
+        const nodo = erroresPorCampo.get(campo);
+        if (nodo) {
+            const ids = (campo.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== nodo.id);
+            if (ids.length) campo.setAttribute('aria-describedby', ids.join(' '));
+            else campo.removeAttribute('aria-describedby');
+            nodo.remove();
+            erroresPorCampo.delete(campo);
+        }
+        erroresServidor.delete(campo);
+        campo.removeAttribute('aria-invalid');
+        const resumen = limpiarResumen ? document.querySelector('[data-resumen-validacion]') : null;
+        if (resumen && campo.name) {
+            resumen.querySelectorAll('[data-validacion-campo]').forEach(item => {
+                if (correspondeCampo(campo.name, item.dataset.validacionCampo)) item.remove();
+            });
+            if (!resumen.querySelector('[data-validacion-campo]')) resumen.remove();
+        }
+    }
+
+    function valorRequeridoInvalido(campo) {
+        if (!campo.required || campo.validity.valueMissing) return campo.required && campo.validity.valueMissing;
+        if (campo.type === 'checkbox') return !campo.checked;
+        if (campo.type === 'radio' || campo.type === 'file') return !campo.validity.valid;
+        if (campo instanceof HTMLSelectElement) return campo.multiple ? campo.selectedOptions.length === 0 : campo.value === '';
+        return typeof campo.value === 'string' && campo.value.trim() === '';
+    }
+
+    function campoInvalido(campo) {
+        return campo.willValidate && (valorRequeridoInvalido(campo) || !campo.validity.valid);
+    }
+
+    function mensajeValidacion(campo) {
+        const validez = campo.validity;
+        if (validez.customError) return campo.validationMessage;
+        if (valorRequeridoInvalido(campo)) {
+            if (campo.type === 'checkbox') return 'Marca esta casilla para continuar.';
+            if (campo.type === 'radio' || campo instanceof HTMLSelectElement) return 'Selecciona una opción.';
+            if (campo.type === 'file') return 'Selecciona un archivo.';
+            return 'Completa este campo.';
+        }
+        if (validez.typeMismatch) {
+            if (campo.type === 'email') return 'Escribe un correo electrónico válido.';
+            if (campo.type === 'url') return 'Escribe una dirección web válida.';
+            return 'El formato del valor no es válido.';
+        }
+        if (validez.patternMismatch) return campo.title || 'Revisa el formato indicado.';
+        if (validez.tooShort) return `Escribe al menos ${campo.minLength} caracteres.`;
+        if (validez.tooLong) return `Escribe como máximo ${campo.maxLength} caracteres.`;
+        if (validez.rangeUnderflow) return `El valor debe ser igual o mayor que ${campo.min}.`;
+        if (validez.rangeOverflow) return `El valor debe ser igual o menor que ${campo.max}.`;
+        if (validez.stepMismatch) return 'El valor no coincide con el incremento permitido.';
+        if (validez.badInput) return 'Escribe un valor válido.';
+        return campo.validationMessage || 'Revisa este campo.';
+    }
+
+    function actualizarErrorCampo(campo) {
+        if (!(campo instanceof HTMLElement) || !campo.willValidate) return;
+        if (!campoInvalido(campo)) {
+            limpiarErrorCampo(campo);
+            return;
+        }
+        mostrarErrorCampo(campo, mensajeValidacion(campo), 'cliente');
+    }
+
+    document.addEventListener('focusout', e => {
+        if (e.target.type !== 'file' && !erroresServidor.has(e.target)) actualizarErrorCampo(e.target);
+    });
+    document.addEventListener('input', e => {
+        const campo = e.target;
+        if (!(campo instanceof HTMLElement) || !campo.matches(selectorCampos)) return;
+        if (campo.type === 'file') {
+            const tieneErrorServidor = erroresServidor.has(campo);
+            if (tieneErrorServidor || !campoInvalido(campo)) limpiarErrorCampo(campo, tieneErrorServidor);
+            else actualizarErrorCampo(campo);
+            return;
+        }
+        if (erroresServidor.has(campo)) limpiarErrorCampo(campo, true);
+        actualizarErrorCampo(campo);
+    });
+    document.addEventListener('change', e => {
+        const campo = e.target;
+        if (!(campo instanceof HTMLElement) || !campo.matches(selectorCampos)) return;
+        if (campo.type === 'file') {
+            const tieneErrorServidor = erroresServidor.has(campo);
+            if (tieneErrorServidor || !campoInvalido(campo)) limpiarErrorCampo(campo, tieneErrorServidor);
+            else actualizarErrorCampo(campo);
+            return;
+        }
+        if (erroresServidor.has(campo)) limpiarErrorCampo(campo, true);
+        actualizarErrorCampo(campo);
+    });
+    document.addEventListener('invalid', e => {
+        actualizarErrorCampo(e.target);
+    }, true);
+
+    document.addEventListener('submit', e => {
+        const formulario = e.target;
+        if (!(formulario instanceof HTMLFormElement) || formulario.hasAttribute('data-validacion-especial') || e.submitter?.formNoValidate) return;
+        const invalidos = Array.from(formulario.elements)
+            .filter(campoInvalido);
+        if (!invalidos.length) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        invalidos.forEach(actualizarErrorCampo);
+        invalidos[0].focus();
+    }, true);
+
+    document.querySelectorAll('[data-error-validacion]').forEach(nodo => {
+        const campo = buscarCampoConError(nodo.dataset.errorValidacion, nodo);
+        if (campo) mostrarErrorCampo(campo, nodo.textContent.trim(), 'servidor', nodo);
+    });
+    document.querySelectorAll('[data-validacion-campo]').forEach(nodo => {
+        const campo = buscarCampoConError(nodo.dataset.validacionCampo, nodo);
+        if (!campo) return;
+        const mensaje = nodo.textContent.trim();
+        const existente = erroresServidor.get(campo);
+        if (!existente || existente.textContent !== mensaje) {
+            mostrarErrorCampo(campo, existente ? `${existente.textContent} ${mensaje}` : mensaje, 'servidor');
+        }
+    });
+
     function almacen(clave, valor) {
         try {
             if (valor === undefined) return localStorage.getItem(clave);
@@ -45,12 +217,24 @@
     const barra = document.getElementById('barraRapida');
     const alternar = document.getElementById('barraAlternar');
     if (barra && alternar) {
+        const enlaces = document.getElementById('barraEnlaces');
         const aplicar = contraida => {
             barra.classList.toggle('contraida', contraida);
             alternar.setAttribute('aria-expanded', String(!contraida));
             alternar.setAttribute('aria-label', contraida ? 'Mostrar barra de navegación' : 'Contraer barra de navegación');
         };
         aplicar(almacen('barraContraida') === '1');
+        const activo = enlaces?.querySelector('a.activo');
+        if (enlaces && activo && window.matchMedia('(max-width: 600px)').matches) {
+            const alinearActivo = () => requestAnimationFrame(() => {
+                const enlace = activo.getBoundingClientRect();
+                const contenedor = enlaces.getBoundingClientRect();
+                const inicio = enlaces.scrollLeft + enlace.left - contenedor.left - 8;
+                enlaces.scrollLeft = Math.max(0, Math.min(inicio, enlaces.scrollWidth - enlaces.clientWidth));
+            });
+            if (document.fonts) document.fonts.ready.then(alinearActivo);
+            else alinearActivo();
+        }
         alternar.addEventListener('click', () => {
             const contraida = !barra.classList.contains('contraida');
             aplicar(contraida);

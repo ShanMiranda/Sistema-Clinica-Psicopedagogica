@@ -40,7 +40,7 @@
             <ul class="lista-limpia lista-items">
                 @forelse ($solicitud->documentos as $d)
                     <li><span><svg class="ico"><use href="#i-documento"/></svg> <strong>{{ $d->tipo_legible }}</strong> <span class="texto-suave texto-peq">· {{ $d->nombre_original }}</span></span>
-                        <a href="{{ route('documentos.show', $d->id) }}" target="_blank" rel="noopener" class="btn-suave btn-peq">Abrir PDF</a></li>
+                        <a href="{{ route('documentos.show', $d->id) }}" data-pdf-preview data-pdf-title="{{ $d->tipo_legible }}" class="btn-suave btn-peq">Abrir PDF</a></li>
                 @empty
                     <li class="texto-suave">Esta solicitud no tiene documentos adjuntos.</li>
                 @endforelse

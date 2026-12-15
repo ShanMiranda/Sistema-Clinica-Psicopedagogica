@@ -28,13 +28,13 @@
 
         @if ($yo->perfil)
         <section class="panel">
-            <div class="panel-cabecera"><div><p class="etiqueta">Fotografía</p><h3>Foto de perfil</h3><p>JPG o PNG, de 200 × 200 a 4000 × 4000 píxeles, máximo 2 MB. Se quitan los datos ocultos de la imagen (como la ubicación).</p></div></div>
+            <div class="panel-cabecera"><div><p class="etiqueta">Fotografía</p><h3>Foto de perfil</h3></div></div>
             <form method="POST" action="{{ route('perfil.foto.guardar') }}" enctype="multipart/form-data" class="formulario">
                 @csrf
                 <div class="campo"><label for="foto">Nueva fotografía</label><input type="file" id="foto" name="foto" accept="image/jpeg,image/png" required data-vista-previa="fotoPrevia">@include('parciales.error', ['campo' => 'foto'])</div>
                 <div id="fotoPrevia" class="vista-previa-foto"></div>
                 <div class="acciones">
-                    <button class="btn-suave" type="submit">Cambiar fotografía</button>
+                    <button class="btn-suave" type="submit">{{ $yo->perfil->foto_ruta ? 'Cambiar fotografía' : 'Subir fotografía' }}</button>
                 </div>
             </form>
             @if ($yo->perfil->foto_ruta)
@@ -132,11 +132,18 @@
 
         @if ($yo->perfil)
         <section class="panel" id="expediente">
-            <div class="panel-cabecera"><div><p class="etiqueta">Expediente</p><h2>Mis documentos</h2><p>Envía en PDF (máximo 5 MB) los documentos que te falten o necesites actualizar. La coordinación los revisará; solo ella puede abrir los archivos.</p></div></div>
+            <div class="panel-cabecera"><div><p class="etiqueta">Expediente</p><h2>Mis documentos</h2><p>Envía en PDF (máximo 5 MB) los documentos que te falten o hayan sido rechazados. Cada apartado requiere un archivo distinto; los documentos aprobados ya no se pueden volver a cargar.</p></div></div>
             @include('parciales.expediente-documental', ['perfil' => $yo->perfil])
+            @php($expedienteActual = $yo->perfil->expedienteDocumental())
             <form method="POST" action="{{ route('perfil.documentos.store') }}" enctype="multipart/form-data" class="barra-busqueda" style="margin-top:14px">
                 @csrf
-                <select name="tipo" required aria-label="Tipo de documento">@foreach (config('clinica.documentos_requeridos') as $k => $t)<option value="{{ $k }}" @selected(old('tipo') === $k)>{{ $t }}</option>@endforeach</select>
+                <select name="tipo" required aria-label="Tipo de documento">
+                    <option value="" disabled @selected(! old('tipo'))>Selecciona un apartado</option>
+                    @foreach (config('clinica.documentos_requeridos') as $k => $t)
+                        @php($bloqueado = $k !== 'constancia_curso' && ($expedienteActual[$k]['estado'] ?? null) === 'aprobado')
+                        <option value="{{ $k }}" @disabled($bloqueado) @selected(old('tipo') === $k && ! $bloqueado)>{{ $t }}{{ $bloqueado ? ' · Aprobado' : '' }}</option>
+                    @endforeach
+                </select>
                 <input type="file" name="archivo" accept="application/pdf" required aria-label="Archivo PDF" style="flex:1">
                 <button class="btn-suave" type="submit">Enviar para revisión</button>
             </form>
