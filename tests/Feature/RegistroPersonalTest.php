@@ -26,6 +26,53 @@ class RegistroPersonalTest extends TestCase
         $this->assertNotNull($u->perfil->cursos()->first()->documento_personal_id);
     }
 
+    public function test_la_matricula_es_obligatoria_en_el_registro(): void
+    {
+        $this->post('/registro', $this->datosRegistro(['matricula' => '']))
+            ->assertSessionHasErrors('matricula');
+    }
+
+    public function test_egresado_se_guarda_como_profesional_y_sin_semestre(): void
+    {
+        Storage::fake('local');
+        $datos = $this->datosRegistro([
+            'situacion_academica' => 'egresado',
+            'semestre' => '',
+            'tipo_perfil' => 'profesional',
+        ]);
+
+        $this->post('/registro', $datos)->assertRedirect(route('registro.enviado'));
+
+        $perfil = Usuario::where('correo', 'mariana@prueba.mx')->firstOrFail()->perfil;
+        $this->assertSame('profesional', $perfil->tipo_perfil);
+        $this->assertNull($perfil->semestre);
+    }
+
+    public function test_el_semestre_debe_ser_del_uno_al_ocho_si_esta_cursando(): void
+    {
+        $this->post('/registro', $this->datosRegistro(['semestre' => 9]))
+            ->assertSessionHasErrors('semestre');
+    }
+
+    public function test_egresado_no_puede_enviar_un_semestre(): void
+    {
+        $this->post('/registro', $this->datosRegistro([
+            'situacion_academica' => 'egresado',
+            'tipo_perfil' => 'profesional',
+        ]))->assertSessionHasErrors('semestre');
+    }
+
+    public function test_el_registro_no_acepta_un_mismo_pdf_en_dos_apartados(): void
+    {
+        Storage::fake('local');
+        $datos = $this->datosRegistro();
+        $datos['documentos']['curp'] = $this->pdf('ine.pdf');
+
+        $this->post('/registro', $datos)->assertSessionHasErrors('documentos.curp');
+        $this->assertDatabaseMissing('usuarios', ['correo' => 'mariana@prueba.mx']);
+        $this->assertSame(0, DocumentoPersonal::count());
+    }
+
     public function test_rechaza_documentos_que_no_son_pdf_aunque_tengan_extension_pdf(): void
     {
         Storage::fake('local');

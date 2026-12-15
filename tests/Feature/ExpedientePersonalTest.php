@@ -32,22 +32,37 @@ class ExpedientePersonalTest extends TestCase
     }
 
     #[Test]
-    public function aprobar_reemplaza_al_documento_vigente_del_mismo_tipo(): void
+    public function un_documento_aprobado_bloquea_nuevas_cargas_en_su_apartado(): void
     {
         Storage::fake('local');
         $coord = $this->usuario(['coordinador']);
         $terapeuta = $this->usuario(['terapeuta']);
-        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), ['tipo' => 'ine', 'archivo' => $this->pdf('ine-viejo.pdf')]);
-        $viejo = DocumentoPersonal::firstOrFail();
-        $this->assertSame('aprobado', $viejo->estado_revision);
+        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), ['tipo' => 'ine', 'archivo' => $this->pdf('ine-aprobado.pdf')])
+            ->assertRedirect()->assertSessionHasNoErrors();
 
-        $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), ['tipo' => 'ine', 'archivo' => $this->pdf('ine-nuevo.pdf')]);
-        $nuevo = DocumentoPersonal::latest('id')->first();
-        $this->actingAs($coord)->post(route('documentos.aprobar', $nuevo))->assertRedirect()->assertSessionHasNoErrors();
+        $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), ['tipo' => 'ine', 'archivo' => $this->pdf('ine-nuevo.pdf')])
+            ->assertSessionHasErrors('archivo');
+        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), ['tipo' => 'ine', 'archivo' => $this->pdf('ine-otro.pdf')])
+            ->assertSessionHasErrors('archivo');
 
-        $this->assertSoftDeleted($viejo);
-        $this->assertSame('aprobado', $nuevo->fresh()->estado_revision);
-        $this->assertDatabaseHas('notificaciones', ['usuario_id' => $terapeuta->id, 'tipo' => 'documento.aprobado']);
+        $this->assertSame(1, DocumentoPersonal::count());
+        $this->actingAs($terapeuta)->get(route('perfil.show'))->assertOk()->assertSee('value="ine" disabled', false);
+        $this->actingAs($coord)->get(route('personal.show', $terapeuta))->assertOk()->assertSee('value="ine" disabled', false);
+    }
+
+    #[Test]
+    public function el_mismo_pdf_no_se_acepta_en_dos_apartados(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $terapeuta = $this->usuario(['terapeuta']);
+        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), ['tipo' => 'ine', 'archivo' => $this->pdf('mismo.pdf')])
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), ['tipo' => 'curp', 'archivo' => $this->pdf('mismo.pdf')])
+            ->assertSessionHasErrors('archivo');
+
+        $this->assertSame(1, DocumentoPersonal::count());
     }
 
     #[Test]
@@ -64,6 +79,11 @@ class ExpedientePersonalTest extends TestCase
 
         $this->assertSame('rechazado', $doc->fresh()->estado_revision);
         $this->actingAs($terapeuta)->get(route('perfil.show'))->assertOk()->assertSee('El archivo está ilegible');
+
+        $this->post(route('perfil.documentos.store'), ['tipo' => 'cv', 'archivo' => $this->pdf()])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSoftDeleted($doc);
+        $this->assertSame('en_revision', DocumentoPersonal::latest('id')->firstOrFail()->estado_revision);
     }
 
     #[Test]
@@ -178,8 +198,8 @@ class ExpedientePersonalTest extends TestCase
         $this->assertNotEmpty(Storage::disk('local')->allFiles(RegistroTemporal::CARPETA));
         $this->get('/registro')->assertOk()->assertSee('Conservado de tu envío anterior');
 
+        // Re-seleccionar archivos conservados no debe agregar copias de las constancias.
         $datos = $this->datosRegistro();
-        unset($datos['documentos']);
         $this->post('/registro', $datos)->assertRedirect(route('registro.enviado'));
 
         $this->assertSame(7, DocumentoPersonal::count());

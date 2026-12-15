@@ -70,6 +70,7 @@ class PerfilActualizacionTest extends TestCase
         $this->assertNotNull($primera);
         Storage::disk('local')->assertExists($primera);
         $this->assertSame([300, 300], array_slice(getimagesize(Storage::disk('local')->path($primera)), 0, 2));
+        $this->actingAs($t)->get(route('perfil.show'))->assertSee('Cambiar fotografía')->assertDontSee('Subir fotografía');
 
         $this->actingAs($t)->post(route('perfil.foto.guardar'), ['foto' => UploadedFile::fake()->image('otra.png', 250, 260)])->assertSessionHasNoErrors();
         $segunda = $t->perfil->fresh()->foto_ruta;
@@ -103,6 +104,8 @@ class PerfilActualizacionTest extends TestCase
         $html = $this->actingAs($t)->get(route('perfil.show'))->assertOk()->getContent();
 
         $this->assertStringContainsString('Foto de perfil', $html);
+        $this->assertStringContainsString('Subir fotografía', $html);
+        $this->assertStringNotContainsString('Cambiar fotografía', $html);
         $this->assertLessThan(strpos($html, 'Mis documentos'), strpos($html, 'Contraseñas'), 'Seguridad va en la columna izquierda.');
         $this->assertLessThan(strpos($html, 'Mis documentos'), strpos($html, 'Contacto'), 'Contacto va en la columna izquierda.');
         $this->assertStringContainsString('name="campos[sexo]"', $html);
