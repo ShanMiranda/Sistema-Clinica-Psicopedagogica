@@ -174,11 +174,49 @@ class EtiquetasAuditoria
         $despues = $m->valores_nuevos ?? [];
         $claves = array_values(array_unique(array_merge(array_keys($antes), array_keys($despues))));
 
-        return array_map(fn ($k) => [
-            'campo' => self::campo($k),
-            'antes' => array_key_exists($k, $antes) ? self::valor($k, $antes[$k], $m->modulo) : null,
-            'despues' => array_key_exists($k, $despues) ? self::valor($k, $despues[$k], $m->modulo) : null,
-        ], $claves);
+        return array_values(array_filter(array_map(function ($k) use ($antes, $despues, $m) {
+            if (self::esCampoTecnico($k)
+                || (array_key_exists($k, $antes) && self::esValorTecnico($antes[$k]))
+                || (array_key_exists($k, $despues) && self::esValorTecnico($despues[$k]))) {
+                return null;
+            }
+
+            return [
+                'campo' => self::campo($k),
+                'antes' => array_key_exists($k, $antes) ? self::valor($k, $antes[$k], $m->modulo) : null,
+                'despues' => array_key_exists($k, $despues) ? self::valor($k, $despues[$k], $m->modulo) : null,
+            ];
+        }, $claves)));
+    }
+
+    public static function esDetalleTecnico(?string $valor): bool
+    {
+        if (! $valor) {
+            return false;
+        }
+
+        return str_contains($valor, '<?php')
+            || str_contains($valor, '->')
+            || str_contains($valor, '::')
+            || str_contains($valor, '=>')
+            || preg_match('/(?:SQLSTATE|PDOException|Stack trace|Illuminate\\\\|Symfony\\\\|App\\\\Models\\\\|App\\\\Services\\\\)/i', $valor) === 1
+            || preg_match('/\b(?:SELECT\s+.+\s+FROM|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|ALTER\s+TABLE|DROP\s+TABLE)\b/i', $valor) === 1
+            || preg_match('/(?:[A-Z]:\\\\|\/(?:var|home|srv|workspace)\/)[^\s]*/i', $valor) === 1
+            || (in_array(substr(ltrim($valor), 0, 1), ['{', '['], true) && json_decode($valor) !== null);
+    }
+
+    private static function esCampoTecnico(string $campo): bool
+    {
+        return preg_match('/(?:^|_)(?:auditable|bytes|class|connection|exception|file|hash|ip|line|password|payload|path|query|route|secret|sql|stack|token|trace|user_agent)(?:_|$)/i', $campo) === 1;
+    }
+
+    private static function esValorTecnico(mixed $valor): bool
+    {
+        if (is_array($valor)) {
+            return ! array_is_list($valor) || (bool) array_filter($valor, 'is_array');
+        }
+
+        return is_string($valor) && self::esDetalleTecnico($valor);
     }
 
     public static function valor(string $campo, mixed $v, ?string $modulo = null): string

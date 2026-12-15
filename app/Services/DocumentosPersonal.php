@@ -21,7 +21,10 @@ class DocumentosPersonal
     public function incorporar(PerfilPersonal $perfil, string $tipo, UploadedFile $archivo, Usuario $coordinador): DocumentoPersonal
     {
         return DB::transaction(function () use ($perfil, $tipo, $archivo, $coordinador) {
-            $this->retirarAnteriores($tipo, $perfil->id);
+            PerfilPersonal::whereKey($perfil->id)->lockForUpdate()->firstOrFail();
+            $this->exigirApartadoDisponible($perfil, $tipo);
+            $this->exigirPdfUnico($perfil, $tipo, $archivo);
+            $this->retirarRechazados($perfil, $tipo);
             $doc = $this->crear($perfil, $tipo, $archivo, $coordinador, [
                 'estado_revision' => 'aprobado', 'revisado_por' => $coordinador->id, 'revisado_en' => now(),
             ]);
@@ -33,11 +36,11 @@ class DocumentosPersonal
 
     public function cargarPropio(PerfilPersonal $perfil, string $tipo, UploadedFile $archivo, Usuario $colaborador): DocumentoPersonal
     {
-        if ($tipo !== 'constancia_curso' && $perfil->documentos()->where('tipo', $tipo)->where('estado_revision', 'en_revision')->exists()) {
-            throw ValidationException::withMessages(['archivo' => 'Ya enviaste este documento y está en revisión. Espera la respuesta de la coordinación.']);
-        }
-
         return DB::transaction(function () use ($perfil, $tipo, $archivo, $colaborador) {
+            PerfilPersonal::whereKey($perfil->id)->lockForUpdate()->firstOrFail();
+            $this->exigirApartadoDisponible($perfil, $tipo);
+            $this->exigirPdfUnico($perfil, $tipo, $archivo);
+            $this->retirarRechazados($perfil, $tipo);
             $doc = $this->crear($perfil, $tipo, $archivo, $colaborador, ['estado_revision' => 'en_revision']);
             Auditoria::registrar('cargar_documento', 'personal', "{$colaborador->nombre_completo} envió su documento {$doc->tipo_legible} para revisión", $doc);
             Notificador::enviar(Notificador::conPermiso('personal.documentos.gestionar'), 'documento.revision', 'Documento por revisar',
@@ -78,6 +81,60 @@ class DocumentosPersonal
             Archivos::guardar($archivo, "personal/{$perfil->id}/documentos", ['application/pdf'])
             + ['tipo' => $tipo, 'subido_por' => $actor->id] + $estado
         );
+    }
+
+    private function exigirApartadoDisponible(PerfilPersonal $perfil, string $tipo): void
+    {
+        if ($tipo === 'constancia_curso') {
+            return;
+        }
+
+        $etiqueta = config('clinica.documentos_requeridos')[$tipo] ?? $tipo;
+        if ($perfil->documentos()->where('tipo', $tipo)->where('estado_revision', 'aprobado')->exists()) {
+            throw ValidationException::withMessages([
+                'archivo' => "El apartado «{$etiqueta}» ya tiene un documento aprobado y no admite otra carga.",
+            ]);
+        }
+
+        if ($perfil->documentos()->where('tipo', $tipo)->where('estado_revision', 'en_revision')->exists()) {
+            throw ValidationException::withMessages([
+                'archivo' => "El apartado «{$etiqueta}» ya tiene un documento en revisión. Espera la respuesta de coordinación.",
+            ]);
+        }
+    }
+
+    private function exigirPdfUnico(PerfilPersonal $perfil, string $tipo, UploadedFile $archivo): void
+    {
+        $huella = Archivos::huella($archivo);
+        $anterior = DocumentoPersonal::withTrashed()
+            ->where('perfil_personal_id', $perfil->id)
+            ->where('sha256', $huella)
+            ->where('tipo', '<>', $tipo)
+            ->first();
+
+        if ($anterior) {
+            $apartado = config('clinica.documentos_requeridos')[$anterior->tipo] ?? $anterior->tipo;
+            throw ValidationException::withMessages([
+                'archivo' => "Este PDF ya está registrado en «{$apartado}». Cada apartado debe tener un archivo distinto.",
+            ]);
+        }
+
+        if ($tipo === 'constancia_curso' && $perfil->documentos()
+            ->where('tipo', $tipo)
+            ->where('sha256', $huella)
+            ->whereIn('estado_revision', ['aprobado', 'en_revision'])
+            ->exists()) {
+            throw ValidationException::withMessages([
+                'archivo' => 'Esta constancia ya está registrada en el expediente.',
+            ]);
+        }
+    }
+
+    private function retirarRechazados(PerfilPersonal $perfil, string $tipo): void
+    {
+        if ($tipo !== 'constancia_curso') {
+            $perfil->documentos()->where('tipo', $tipo)->where('estado_revision', 'rechazado')->delete();
+        }
     }
 
     /** Un documento aprobado sustituye al aprobado anterior del mismo tipo (excepto constancias), que se conserva como histórico. */

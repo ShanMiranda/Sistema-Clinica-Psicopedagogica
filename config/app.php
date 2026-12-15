@@ -6,7 +6,7 @@ return [
     'name' => env('APP_NAME', 'Clínica Jean Piaget'),
 
     // Versión de CSS/JS para invalidar la caché del navegador al actualizar.
-    'version_recursos' => '1.0.0',
+    'version_recursos' => '1.0.36',
 
     'env' => env('APP_ENV', 'production'),
 

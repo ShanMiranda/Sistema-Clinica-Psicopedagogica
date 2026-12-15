@@ -32,7 +32,8 @@ class OperacionController extends Controller
             $r = $respaldos->crear('consola web');
             $v = $respaldos->verificar($r['nombre']);
         } catch (\Throwable $e) {
-            Auditoria::registrar('crear_respaldo', 'sistema', 'Falló el respaldo manual: '.Str::limit($e->getMessage(), 200), null, null, null, null, null, null, 'fallo');
+            report($e);
+            Auditoria::registrar('crear_respaldo', 'sistema', 'Falló la creación del respaldo manual por un error técnico', null, null, null, null, null, null, 'fallo');
 
             return back()->with('error', 'No se pudo crear el respaldo: '.Str::limit($e->getMessage(), 200));
         }

@@ -24,6 +24,7 @@ class RegistroPersonal
     {
         $rol = Rol::where('clave', $datos['rol_solicitado'])->firstOrFail();
         abort_unless(in_array($rol->clave, config('clinica.roles_registrables'), true), 422);
+        $this->exigirDocumentosDistintos($documentos);
 
         return DB::transaction(function () use ($datos, $documentos, $foto, $rol) {
             $usuario = Usuario::where('correo', $datos['correo'])->lockForUpdate()->first();
@@ -101,6 +102,31 @@ class RegistroPersonal
 
             return $solicitud;
         });
+    }
+
+    private function exigirDocumentosDistintos(array $documentos): void
+    {
+        $huellas = [];
+
+        foreach ($documentos as $tipo => $archivos) {
+            foreach (is_array($archivos) ? $archivos : [$archivos] as $archivo) {
+                if (! $archivo instanceof UploadedFile) {
+                    throw ValidationException::withMessages([
+                        "documentos.$tipo" => 'Adjunta un archivo PDF válido para este apartado.',
+                    ]);
+                }
+
+                $huella = Archivos::huella($archivo);
+                if (isset($huellas[$huella])) {
+                    $anterior = config('clinica.documentos_requeridos')[$huellas[$huella]] ?? $huellas[$huella];
+                    throw ValidationException::withMessages([
+                        "documentos.$tipo" => "Este PDF ya se seleccionó en «{$anterior}». Adjunta un archivo distinto.",
+                    ]);
+                }
+
+                $huellas[$huella] = $tipo;
+            }
+        }
     }
 
     /** Aprueba la solicitud, activa la cuenta y asigna los roles elegidos por el coordinador. */
