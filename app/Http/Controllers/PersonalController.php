@@ -131,12 +131,12 @@ class PersonalController extends Controller
         $clavesAntes = $usuario->roles()->pluck('clave')->all();
         $clavesDespues = Rol::whereIn('id', $ids)->pluck('clave')->all();
         $cambiaCoordinador = ConfirmacionCoordinador::cambiaCoordinador($clavesAntes, $clavesDespues);
-        if ($cambiaCoordinador) {
-            ConfirmacionCoordinador::exigir($request->user(), $datos['contrasena_seguridad'] ?? null);
-        }
         $coordinador = Rol::where('clave', 'coordinador')->value('id');
         if ($usuario->esCoordinador() && ! in_array($coordinador, $ids) && $this->esUltimoCoordinador($usuario)) {
             throw ValidationException::withMessages(['roles' => 'No puedes retirar el rol de Coordinador al último coordinador activo.']);
+        }
+        if ($cambiaCoordinador) {
+            ConfirmacionCoordinador::exigir($request->user(), $datos['contrasena_seguridad'] ?? null);
         }
 
         DB::transaction(function () use ($usuario, $ids, $request, $cambiaCoordinador) {

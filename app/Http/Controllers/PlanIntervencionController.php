@@ -13,6 +13,17 @@ use Illuminate\Support\Facades\Storage;
 
 class PlanIntervencionController extends Controller
 {
+    private function notaFrase(?string $nota): ?string
+    {
+        $nota = trim((string) $nota);
+        if ($nota === '') {
+            return null;
+        }
+        $primero = mb_strtoupper(mb_substr($nota, 0, 1, 'UTF-8'), 'UTF-8');
+
+        return $primero.mb_strtolower(mb_substr($nota, 1, null, 'UTF-8'), 'UTF-8');
+    }
+
     public function store(Request $request, Paciente $paciente)
     {
         $this->authorize('subirPlanIntervencion', $paciente);
@@ -37,7 +48,7 @@ class PlanIntervencionController extends Controller
                 $anterior?->update(['vigente' => false, 'reemplazado_en' => now()]);
                 $plan = PlanIntervencion::create($archivo + [
                     'paciente_id' => $paciente->id, 'version' => $version, 'subido_por' => $request->user()->id,
-                    'vigente' => true, 'nota' => $request->input('nota'),
+                    'vigente' => true, 'nota' => $this->notaFrase($request->input('nota')),
                 ]);
             });
         } catch (\Throwable $e) {

@@ -95,7 +95,7 @@
                     <span class="ayuda">Selecciona el puesto que solicitas. La coordinación confirmará los roles definitivos al aprobar tu solicitud.</span>
                 </div>
                 <div class="campo"><label for="licenciatura" class="requerido">Licenciatura</label><input id="licenciatura" name="licenciatura" value="{{ old('licenciatura') }}" placeholder="Nombre de tu licenciatura" required maxlength="120">@include('parciales.error', ['campo' => 'licenciatura'])</div>
-                <div class="campo"><label for="matricula" class="requerido">Matrícula</label><input id="matricula" name="matricula" value="{{ old('matricula') }}" placeholder="Ej. MAT-2026-001" required maxlength="15">@include('parciales.error', ['campo' => 'matricula'])</div>
+                <div class="campo"><label for="matricula" class="requerido">Matrícula</label><input id="matricula" name="matricula" value="{{ old('matricula') }}" placeholder="Ej. MAT2026001" required maxlength="20" pattern="[A-Za-z0-9]{1,20}" title="Solo letras y números, máximo 20 caracteres">@include('parciales.error', ['campo' => 'matricula'])</div>
                 <div class="campo"><label for="situacion_academica" class="requerido">Situación académica</label><select id="situacion_academica" name="situacion_academica" required>
                     <option value="">Selecciona una opción</option>
                     <option value="cursando" @selected(old('situacion_academica') === 'cursando')>Cursando</option>

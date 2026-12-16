@@ -80,7 +80,7 @@ abstract class TestCase extends BaseTestCase
             'fecha_nacimiento' => '1998-04-12', 'sexo' => 'femenino', 'curp' => 'GOSM980412MDFMLR06', 'telefono' => '551234567',
             'correo' => 'mariana@prueba.mx', 'direccion' => 'Calle 1, CDMX', 'contrasena' => 'Clave2026segura', 'contrasena_confirmation' => 'Clave2026segura',
             'contactos' => [['nombre' => 'Rosa', 'apellido_paterno' => 'Salas', 'parentesco' => 'Madre', 'telefono' => '559876543']],
-            'licenciatura' => 'Psicopedagogía', 'matricula' => 'MAT-2026-001', 'situacion_academica' => 'cursando',
+            'licenciatura' => 'Psicopedagogía', 'matricula' => 'MAT2026001', 'situacion_academica' => 'cursando',
             'modalidad' => 'vespertino', 'tipo_perfil' => 'practicante', 'semestre' => 8,
             'areas' => [$this->area(), $this->area(1)], 'cursos' => [['nombre' => 'Lectoescritura', 'institucion' => 'UNAM']], 'aviso_privacidad' => '1',
             'documentos' => [

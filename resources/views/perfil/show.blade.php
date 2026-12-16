@@ -12,9 +12,8 @@
     </x-encabezado>
 @endsection
 @section('contenido')
-<div class="rejilla rejilla-lateral">
-    {{-- Columna izquierda: identidad, fotografía, contacto, contactos de emergencia y seguridad --}}
-    <div>
+<div class="rejilla rejilla-lateral perfil-layout">
+    <aside class="perfil-columna perfil-columna-resumen">
         <section class="panel" style="text-align:center">
             <div class="avatar grande" style="margin:6px auto 14px">
                 @if ($yo->perfil?->foto_ruta)<img src="{{ route('perfil.foto', $yo) }}" alt="Tu fotografía de perfil">@else{{ $yo->iniciales }}@endif
@@ -56,8 +55,6 @@
             </form>
         </section>
 
-        @include('parciales.contactos-emergencia', ['usuario' => $yo])
-
         <section class="panel">
             <div class="panel-cabecera"><div><p class="etiqueta">Seguridad</p><h2>Contraseñas</h2></div></div>
             <div class="acciones">
@@ -68,10 +65,9 @@
                 @endif
             </div>
         </section>
-    </div>
+    </aside>
 
-    {{-- Columna derecha: datos registrados, corrección y documentos. --}}
-    <div>
+    <main class="perfil-columna perfil-columna-datos">
         <section class="panel">
             <div class="panel-cabecera"><div><p class="etiqueta">Información personal</p><h2>Datos registrados</h2><p>Los datos personales y profesionales se corrigen con autorización de la coordinación.</p></div></div>
             @php($p = $yo->perfil)
@@ -150,7 +146,8 @@
             @include('parciales.error', ['campo' => 'archivo'])
         </section>
         @endif
-    </div>
+        @include('parciales.contactos-emergencia', ['usuario' => $yo])
+    </main>
 </div>
 
 @if ($citas)

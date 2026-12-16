@@ -11,7 +11,7 @@
         <h2 class="grupo-titulo">{{ isset($s['supervision']) ? 'Coordinación' : 'Agenda de la clínica' }}</h2>
     @endif
     @isset($s['supervision'])
-        <div class="metricas">
+        <div class="metricas" aria-label="Mi agenda">
             <x-metrica rotulo="Especialistas activos" :valor="$s['supervision']['terapeutas_activos']" detalle="Ver equipo" :href="route('personal.index')" />
             <x-metrica rotulo="Pacientes registrados" :valor="$s['supervision']['pacientes']" detalle="Ver directorio" :href="route('pacientes.index')" />
             <x-metrica rotulo="Solicitudes pendientes" :valor="$s['supervision']['solicitudes']" detalle="Revisar solicitudes" :href="route('solicitudes.index')" :tono="$s['supervision']['solicitudes'] ? 'aviso' : null" />
@@ -121,7 +121,7 @@
 
     {{-- ======================= Mi práctica clínica ======================= --}}
     @isset($s['clinico'])
-        <h2 class="grupo-titulo">Mi práctica clínica</h2>
+        <h2 class="grupo-titulo" @if ($yo->esCoordinador()) aria-label="Mi práctica clínica" @endif>Mi práctica clínica</h2>
         <div class="metricas">
             <x-metrica rotulo="Mis citas de hoy" :valor="$s['clinico']['hoy']->count()" detalle="Ver mi calendario" :href="route('calendario', ['ambito' => 'mias'])" />
             @if (! is_null($s['clinico']['pacientes']))

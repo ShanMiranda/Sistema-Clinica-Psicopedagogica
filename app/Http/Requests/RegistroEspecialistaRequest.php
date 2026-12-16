@@ -59,7 +59,7 @@ class RegistroEspecialistaRequest extends FormRequest
             'contactos.*.parentesco' => ['required_with:contactos.*.nombre', 'nullable', 'string', 'max:40'],
 
             'licenciatura' => ['required', 'string', 'max:120'],
-            'matricula' => ['required', 'string', 'max:15'],
+            'matricula' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9]{1,20}$/'],
             'situacion_academica' => ['required', 'in:cursando,egresado'],
             'semestre' => ['nullable', 'required_if:situacion_academica,cursando', 'prohibited_if:situacion_academica,egresado', 'integer', 'between:1,8'],
             'modalidad' => ['required', 'in:matutino,vespertino'],
@@ -98,6 +98,8 @@ class RegistroEspecialistaRequest extends FormRequest
             'areas.required' => 'Selecciona al menos un área de interés.',
             'contactos.0.nombre.required' => 'Registra al menos un contacto de emergencia.',
             'aviso_privacidad.accepted' => 'Debes aceptar el uso de tus datos para el proceso de registro.',
+            'matricula.regex' => 'La matrícula debe contener solo letras y números, sin espacios ni caracteres especiales.',
+            'matricula.max' => 'La matrícula no puede tener más de 20 caracteres.',
         ];
     }
 

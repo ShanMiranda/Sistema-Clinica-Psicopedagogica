@@ -47,7 +47,7 @@
             <tbody>
             @forelse ($movimientos as $m)
                 @php($cambios = $E::cambios($m))
-                @php($justificacion = $E::esDetalleTecnico($m->justificacion) ? null : $m->justificacion)
+                @php($justificacion = $E::esDetalleTecnico($m->justificacion) ? null : $E::justificacion($m->justificacion))
                 @php($descripcion = $E::esDetalleTecnico($m->descripcion) ? 'Error técnico registrado' : $m->descripcion)
                 <tr>
                     <td class="texto-peq">{{ $m->created_at->format('d/m/Y H:i:s') }}</td>

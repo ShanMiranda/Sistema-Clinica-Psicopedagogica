@@ -43,7 +43,7 @@
         </div>
         <div class="cal-filtros">
             <select id="filtroAmbito" aria-label="Calendario">
-                <option value="general">Calendario general</option>
+                @if ($puedeVerGeneral)<option value="general">Calendario general</option>@endif
                 @if ($esClinico)<option value="mias">Mi calendario</option>@endif
             </select>
             <select id="filtroEspecialista" aria-label="Especialista">

@@ -110,6 +110,8 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
         Route::post('/personal/{usuario}/documentos', [DocumentoPersonalController::class, 'store'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.store');
         Route::post('/documentos/{documento}/aprobar', [DocumentoPersonalController::class, 'aprobar'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.aprobar');
         Route::post('/documentos/{documento}/rechazar', [DocumentoPersonalController::class, 'rechazar'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.rechazar');
+        Route::post('/documentos/aprobar-masivo', [DocumentoPersonalController::class, 'aprobarMasivo'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.aprobar_masivo');
+        Route::post('/documentos/rechazar-masivo', [DocumentoPersonalController::class, 'rechazarMasivo'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.rechazar_masivo');
     });
     Route::get('/documentos/{documento}', [DocumentoPersonalController::class, 'show'])->name('documentos.show');
 
@@ -150,7 +152,7 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
     Route::put('/cuestionarios/{cuestionario}', [CuestionarioController::class, 'update'])->name('cuestionarios.update');
 
     // Calendario y citas
-    Route::middleware('permiso:calendario.general')->group(function () {
+    Route::middleware('permiso:calendario.general|calendario.personal')->group(function () {
         Route::get('/calendario', CalendarioController::class)->name('calendario');
         Route::get('/api/calendario/citas', [CalendarioApiController::class, 'citas'])->name('api.citas');
         Route::get('/api/calendario/citas/{cita}', [CalendarioApiController::class, 'cita'])->name('api.cita');

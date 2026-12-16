@@ -91,7 +91,7 @@
 .disp { display: grid; grid-template-columns: 210px 1fr; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
 .disp-fila { display: contents; }
 .disp-nombre { padding: 10px 12px; font-size: .85rem; font-weight: 600; border-top: 1px solid var(--borde); background: #FDFBFE; }
-.disp-linea { position: relative; border-top: 1px solid var(--borde); border-left: 1px solid var(--borde); min-height: 42px; background-image: repeating-linear-gradient(to right, transparent 0 calc(100% / 14 - 1px), var(--borde) calc(100% / 14 - 1px) calc(100% / 14)); }
+.disp-linea { position: relative; border-top: 1px solid var(--borde); border-left: 1px solid var(--borde); min-height: 42px; cursor: copy; background-image: repeating-linear-gradient(to right, transparent 0 calc(100% / 14 - 1px), var(--borde) calc(100% / 14 - 1px) calc(100% / 14)); }
 .disp-bloque { position: absolute; top: 6px; bottom: 6px; border-radius: 6px; background: var(--primario); color: #fff; font-size: .68rem; padding: 2px 5px; overflow: hidden; white-space: nowrap; }
 .disp-bloque.co { background: var(--secundario); color: var(--texto); }
 .disp-escala { display: contents; }

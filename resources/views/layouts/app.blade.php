@@ -28,10 +28,12 @@
             <button class="btn-suave btn-peq" id="pdfAnterior" type="button" disabled>‹ Anterior</button>
             <span id="pdfContador" aria-live="polite">—</span>
             <button class="btn-suave btn-peq" id="pdfSiguiente" type="button" disabled>Siguiente ›</button>
+            <a class="btn-suave btn-peq" id="pdfDescargar" href="#" download hidden>Descargar</a>
         </div>
         <div class="pdf-preview-pagina" id="pdfPagina" aria-live="polite">
             <p id="pdfEstado" role="status">Selecciona un documento PDF.</p>
             <canvas id="pdfCanvas" role="img" aria-label="Página del documento PDF" hidden></canvas>
+            <iframe id="pdfFrame" title="Vista previa del documento PDF" hidden></iframe>
         </div>
     </div>
 </dialog>

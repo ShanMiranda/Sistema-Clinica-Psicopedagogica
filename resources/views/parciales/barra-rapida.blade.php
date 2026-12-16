@@ -5,7 +5,7 @@
     $grupos = [
         'Operación' => [
             ['ruta' => 'panel', 'icono' => 'casa', 'texto' => 'Inicio', 'permisos' => ['panel.ver'], 'activo' => 'panel'],
-            ['ruta' => 'calendario', 'icono' => 'calendario', 'texto' => 'Calendario', 'permisos' => ['calendario.general'], 'activo' => 'calendario*'],
+            ['ruta' => 'calendario', 'icono' => 'calendario', 'texto' => 'Calendario', 'permisos' => ['calendario.general', 'calendario.personal'], 'activo' => 'calendario*'],
             ['ruta' => 'pacientes.index', 'icono' => 'pacientes', 'texto' => 'Pacientes', 'permisos' => ['pacientes.ver_todos', 'pacientes.ver_asignados', 'expediente_clinico.ver_participacion'], 'activo' => 'pacientes.*'],
             ['ruta' => 'reportes.index', 'icono' => 'reporte', 'texto' => 'Reportes', 'permisos' => ['bitacora_administrativa.ver', 'reportes.mensual'], 'activo' => 'reportes.*'],
             ['ruta' => 'pruebas.index', 'icono' => 'pruebas', 'texto' => 'Pruebas', 'permisos' => ['evaluaciones.catalogo', 'evaluaciones.aplicar'], 'activo' => 'pruebas.*'],

@@ -32,9 +32,23 @@ class RegistroPersonalTest extends TestCase
             ->assertSessionHasErrors('matricula');
     }
 
-    public function test_la_matricula_rechaza_mas_de_15_caracteres(): void
+    public function test_la_matricula_rechaza_mas_de_20_caracteres(): void
     {
-        $this->post('/registro', $this->datosRegistro(['matricula' => 'MAT-2026-0000011']))
+        $this->post('/registro', $this->datosRegistro(['matricula' => 'A12345678901234567890']))
+            ->assertSessionHasErrors('matricula');
+    }
+
+    public function test_la_matricula_acepta_20_caracteres_alfanumericos(): void
+    {
+        $this->post('/registro', $this->datosRegistro(['matricula' => 'A1234567890123456789']))
+            ->assertRedirect(route('registro.enviado'));
+    }
+
+    public function test_la_matricula_rechaza_espacios_y_caracteres_especiales(): void
+    {
+        $this->post('/registro', $this->datosRegistro(['matricula' => 'ABC-123']))
+            ->assertSessionHasErrors('matricula');
+        $this->post('/registro', $this->datosRegistro(['matricula' => 'ABC 123']))
             ->assertSessionHasErrors('matricula');
     }
 

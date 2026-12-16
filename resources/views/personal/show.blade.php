@@ -44,10 +44,11 @@
             @if ($p)@include('parciales.expediente-documental', ['perfil' => $p])@endif
             <div class="tabla-contenedor">
                 <table class="tabla">
-                    <thead><tr><th>Documento</th><th>Archivo</th><th>Tamaño</th><th>Cargado</th><th>Revisión</th><th>Vigencia</th><th></th></tr></thead>
+                    <thead><tr><th><input type="checkbox" id="documentosSeleccionarTodos" aria-label="Seleccionar todos los documentos visibles"></th><th>Documento</th><th>Archivo</th><th>Tamaño</th><th>Cargado</th><th>Revisión</th><th>Vigencia</th><th></th></tr></thead>
                     <tbody>
                     @forelse ($documentos as $d)
                         <tr>
+                            <td>@if ($d->estado_revision === 'en_revision' && ! $d->trashed())<input type="checkbox" name="documento_masivo" value="{{ $d->id }}" class="documento-seleccion" aria-label="Seleccionar {{ $d->tipo_legible }}">@endif</td>
                             <td><strong>{{ $d->tipo_legible }}</strong></td>
                             <td class="texto-peq">{{ $d->nombre_original }}</td>
                             <td class="texto-peq">{{ number_format($d->tamano_bytes / 1024, 0) }} KB</td>
@@ -67,11 +68,30 @@
                                 @endif</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="vacio">No hay documentos cargados.</td></tr>
+                        <tr><td colspan="8" class="vacio">No hay documentos cargados.</td></tr>
                     @endforelse
                     </tbody>
                 </table>
             </div>
+            @can('personal.documentos.gestionar')
+            <div class="acciones" style="margin-top:12px">
+                <span class="texto-suave texto-peq" id="documentosSeleccionados">0 documentos seleccionados</span>
+                <form method="POST" action="{{ route('documentos.aprobar_masivo') }}" id="formAprobarMasivo" data-confirmar-masivo="documentos">
+                    @csrf
+                    <div id="idsAprobarMasivo"></div>
+                    <button class="btn-suave btn-peq" type="submit" disabled>Aprobar seleccionados</button>
+                </form>
+                <details class="desplegable-en-linea">
+                    <summary class="btn-peligro btn-peq">Rechazar seleccionados</summary>
+                    <form method="POST" action="{{ route('documentos.rechazar_masivo') }}" class="formulario" style="min-width:280px" data-confirmar-masivo="documentos">
+                        @csrf
+                        <div id="idsRechazarMasivo"></div>
+                        <div class="campo"><label for="motivo_masivo">Motivo del rechazo</label><input id="motivo_masivo" name="motivo" minlength="5" maxlength="500" required></div>
+                        <button class="btn-peligro btn-peq" type="submit" disabled>Aplicar rechazo masivo</button>
+                    </form>
+                </details>
+            </div>
+            @endcan
             @if ($p)@can('personal.documentos.gestionar')
             @php($expedienteActual = $p->expedienteDocumental())
             <form method="POST" action="{{ route('documentos.store', $usuario) }}" enctype="multipart/form-data" class="barra-busqueda" style="margin-top:14px">
@@ -84,7 +104,8 @@
                     @endforeach
                 </select>
                 <input type="file" name="archivo" accept="application/pdf" required aria-label="Archivo PDF" style="flex:1">
-                <button class="btn-suave" type="submit">Incorporar documento</button>
+                <label class="casilla"><input type="checkbox" name="reemplazar" value="1"><span>Reemplazar vigente</span></label>
+                <button class="btn-suave" type="submit" data-confirmar-envio="¿Reemplazar el documento vigente del apartado seleccionado? Se conservará el archivo anterior como histórico.">Incorporar documento</button>
             </form>
             @endcan @endif
             @include('parciales.error', ['campo' => 'archivo'])

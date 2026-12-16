@@ -32,7 +32,7 @@
         especialista: document.getElementById('filtroEspecialista'),
         area: document.getElementById('filtroArea'),
     };
-    filtros.ambito.value = cfg.ambito || 'general';
+    filtros.ambito.value = cfg.ambito || (filtros.ambito.querySelector('option[value="general"]') ? 'general' : 'mias');
 
     /* ---------------------------------------------------------------- Fechas */
     /** Convierte un instante (ISO o milisegundos) en una fecha «de pared» con la hora de la clínica. */
@@ -155,7 +155,7 @@
             let filas = `<div class="disp-nombre" style="background:var(--acento);border-top:0">Especialista</div><div class="disp-horas">${[...Array(HORA_FIN_BASE - HORA_INICIO_BASE)].map((_, i) => `<span>${HORA_INICIO_BASE + i}:00</span>`).join('')}</div>`;
             r.especialistas.forEach(e => {
                 const bloques = e.bloques.map(b => `<span class="disp-bloque ${b.papel === 'Co-terapeuta' ? 'co' : ''}" style="left:${pos(b.inicio)}%;width:${pos(b.fin) - pos(b.inicio)}%" title="${escapar(`${b.inicio}–${b.fin} · ${b.paciente} · ${b.papel}`)}">${escapar(b.inicio)} ${escapar(b.paciente)}</span>`).join('');
-                filas += `<div class="disp-nombre">${escapar(e.nombre)}<br><span class="texto-suave texto-peq">${e.bloques.length ? `${e.bloques.length} cita(s)` : 'Libre todo el día'}</span></div><div class="disp-linea">${bloques}</div>`;
+                filas += `<div class="disp-nombre">${escapar(e.nombre)}<br><span class="texto-suave texto-peq">${e.bloques.length ? `${e.bloques.length} cita(s)` : 'Libre todo el día'}</span></div><div class="disp-linea" data-especialista="${e.id}">${bloques}</div>`;
             });
             vista.innerHTML = r.especialistas.length ? `<div class="disp">${filas}</div>` : '<div class="vacio-bloque">No hay especialistas activos.</div>';
             aviso.textContent = 'Bloques morados: responsable · rosas: co-terapeuta. Los espacios vacíos están disponibles.';
@@ -185,6 +185,22 @@
     vista.addEventListener('click', e => {
         const ev = e.target.closest('[data-cita]');
         if (ev) { e.stopPropagation(); return abrirCita(ev.dataset.cita); }
+        if (e.target.closest('.disp-bloque')) {
+            aviso.textContent = 'Ese bloque ya está ocupado. Selecciona un espacio disponible.';
+            return;
+        }
+        const linea = e.target.closest('.disp-linea');
+        if (linea && formulario) {
+            const box = linea.getBoundingClientRect();
+            const porcentaje = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
+            const minutosDesdeInicio = Math.floor((porcentaje * (HORA_FIN_BASE - HORA_INICIO_BASE) * 60) / Number(cfg.intervalo)) * Number(cfg.intervalo);
+            const total = HORA_INICIO_BASE * 60 + minutosDesdeInicio;
+            const hora = `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+            abrirAgendar(iso(estado.fecha), hora);
+            formulario.responsable_id.value = linea.dataset.especialista;
+            formulario.responsable_id.dispatchEvent(new Event('change'));
+            return;
+        }
         const dia = e.target.closest('[data-dia]');
         if (dia && estado.vista === 'mes') {
             estado.fecha = new Date(dia.dataset.dia + 'T00:00:00');
@@ -198,6 +214,13 @@
             const y = e.clientY - col.getBoundingClientRect().top;
             const minutos = Math.floor((y / ALTO_HORA) * 60 / Number(cfg.intervalo)) * Number(cfg.intervalo);
             const h = (estado.horaInicio ?? HORA_INICIO_BASE) + Math.floor(minutos / 60), m = minutos % 60;
+            const inicio = new Date(`${col.dataset.dia}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);
+            const fin = new Date(inicio.getTime() + Number(cfg.duracion) * 60000);
+            const ocupada = estado.citas.find(c => inicio < c.finD && fin > c.inicioD);
+            if (ocupada) {
+                aviso.textContent = `Ese horario está ocupado por ${ocupada.paciente}. Selecciona otro bloque disponible.`;
+                return;
+            }
             abrirAgendar(col.dataset.dia, `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
         }
     });

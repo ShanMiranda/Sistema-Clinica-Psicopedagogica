@@ -68,7 +68,11 @@ class OperacionController extends Controller
             'root_inactividad_minutos' => ['required', 'integer', 'between:5,60'],
         ]);
         $d['registro_publico_activo'] = (bool) $d['registro_publico_activo'];
-        $d['aviso_global'] = trim((string) ($d['aviso_global'] ?? ''));
+        $aviso = trim((string) ($d['aviso_global'] ?? ''));
+        if ($aviso !== '') {
+            $aviso = mb_strtoupper(mb_substr($aviso, 0, 1, 'UTF-8'), 'UTF-8').mb_strtolower(mb_substr($aviso, 1, null, 'UTF-8'), 'UTF-8');
+        }
+        $d['aviso_global'] = $aviso;
         foreach ($d as $clave => $valor) {
             $conf = Configuracion::firstOrNew(['clave' => $clave]);
             $antes = $conf->valor;

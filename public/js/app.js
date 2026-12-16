@@ -38,13 +38,6 @@
     const nombresExcluidos = /(?:correo|email|contrasena|password|curp|matricula|codigo|folio|telefono|celular|codigo_postal)/i;
     document.querySelectorAll('input:not([type]), input[type="text"], textarea').forEach(campo => {
         if (!nombresExcluidos.test(`${campo.name} ${campo.id}`) && !campo.maxLength) campo.maxLength = 250;
-        if (/(?:nombre|apellido|direccion|dirección|domicilio|descripcion|descripción|observacion|observación|antecedentes|licenciatura|institucion|escuela)/i.test(`${campo.name} ${campo.id}`)) {
-            campo.addEventListener('blur', () => {
-                campo.value = campo.value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-MX')
-                    .replace(/(^|[\s\-\'’])([\p{L}])/gu, (_, separador, letra) =>
-                        separador + letra.toLocaleUpperCase('es-MX'));
-            });
-        }
     });
     document.querySelectorAll('input[type="tel"], input[name*="telefono"], input[name*="celular"]').forEach(campo => {
         campo.maxLength = 9;
@@ -55,7 +48,15 @@
         });
     });
     document.querySelectorAll('input[name*="codigo"], input[name*="matricula"]').forEach(campo => {
-        campo.maxLength = campo.name.includes('matricula') ? 15 : 14;
+        campo.maxLength = campo.name.includes('matricula') ? 20 : 14;
+        if (campo.name.includes('matricula')) {
+            campo.pattern = '[A-Za-z0-9]{1,20}';
+            campo.inputMode = 'text';
+            campo.title = 'Solo letras y números, máximo 20 caracteres';
+            campo.addEventListener('input', () => {
+                campo.value = campo.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+            });
+        }
         if (campo.name.includes('codigo')) {
             campo.inputMode = 'numeric';
             campo.pattern = '\\d{1,14}';
@@ -68,7 +69,7 @@
         if (campo.type === 'email' || nombre.includes('correo')) campo.placeholder = 'Ej. usuario@correo.com';
         else if (nombre.includes('telefono') || nombre.includes('celular')) campo.placeholder = 'Ej. 551234567';
         else if (nombre.includes('curp')) campo.placeholder = 'Ej. PEHJ000101HDFRNN09';
-        else if (nombre.includes('matricula')) campo.placeholder = 'Ej. MAT-2026-001';
+        else if (nombre.includes('matricula')) campo.placeholder = 'Ej. MAT2026001';
         else if (nombre.includes('apellido')) campo.placeholder = 'Ej. Pérez Hernández';
         else if (nombre.includes('nombre')) campo.placeholder = 'Ej. Juan Carlos';
         else if (nombre.includes('direccion') || nombre.includes('domicilio')) campo.placeholder = 'Ej. Calle Principal 123, Colonia Centro';
@@ -299,6 +300,30 @@
         sel.addEventListener('change', () => sel.form.submit());
     });
 
+    /* ------------------------------------------------------------- Selección masiva documental */
+    const documentosSeleccion = Array.from(document.querySelectorAll('.documento-seleccion'));
+    const seleccionarTodos = document.getElementById('documentosSeleccionarTodos');
+    function actualizarSeleccionDocumentos() {
+        const seleccionados = documentosSeleccion.filter(campo => campo.checked);
+        const contador = document.getElementById('documentosSeleccionados');
+        if (contador) contador.textContent = `${seleccionados.length} documento${seleccionados.length === 1 ? '' : 's'} seleccionado${seleccionados.length === 1 ? '' : 's'}`;
+        ['idsAprobarMasivo', 'idsRechazarMasivo'].forEach(id => {
+            const destino = document.getElementById(id);
+            if (!destino) return;
+            destino.innerHTML = seleccionados.map(campo => `<input type="hidden" name="documentos[]" value="${campo.value}">`).join('');
+        });
+        document.querySelectorAll('[data-confirmar-masivo] button[type="submit"], [data-confirmar-masivo] button').forEach(boton => {
+            boton.disabled = seleccionados.length === 0;
+        });
+        if (seleccionarTodos) seleccionarTodos.checked = documentosSeleccion.length > 0 && seleccionados.length === documentosSeleccion.length;
+    }
+    documentosSeleccion.forEach(campo => campo.addEventListener('change', actualizarSeleccionDocumentos));
+    seleccionarTodos?.addEventListener('change', () => {
+        documentosSeleccion.forEach(campo => campo.checked = seleccionarTodos.checked);
+        actualizarSeleccionDocumentos();
+    });
+    actualizarSeleccionDocumentos();
+
     // Cerrar modales al hacer clic en el fondo.
     document.addEventListener('click', e => {
         if (e.target instanceof HTMLDialogElement && e.target.classList.contains('modal')) {
@@ -332,13 +357,30 @@
     document.addEventListener('submit', async e => {
         const form = e.target;
         if (e.defaultPrevented) return;
+        if (form.dataset.confirmarMasivo && !form.dataset.confirmado) {
+            const ids = form.querySelectorAll('input[name="documentos[]"]');
+            if (!ids.length) {
+                e.preventDefault();
+                return;
+            }
+            e.preventDefault();
+            const accion = form.action.includes('rechazar-masivo') ? 'rechazar' : 'aprobar';
+            if (await confirmar(`¿Confirmas que deseas ${accion} ${ids.length} documento${ids.length === 1 ? '' : 's'} seleccionado${ids.length === 1 ? '' : 's'}?`)) {
+                form.dataset.confirmado = '1';
+                form.requestSubmit(e.submitter || undefined);
+            }
+            return;
+        }
         // La confirmación puede declararse en el formulario (data-confirmar) o en el botón que lo envía
         // (data-confirmar-envio), útil cuando un formulario tiene varias acciones y solo una es definitiva.
         const boton = e.submitter;
-        const mensaje = form.dataset.confirmar
+        let mensaje = form.dataset.confirmar
             || (boton && boton.hasAttribute('data-confirmar-envio')
                 ? (boton.dataset.confirmarEnvio || `¿Confirmas «${boton.textContent.trim()}»? Esta acción no se puede deshacer desde esta pantalla.`)
                 : '');
+        if (boton?.hasAttribute('data-confirmar-envio') && form.querySelector('[name="reemplazar"]') && !form.querySelector('[name="reemplazar"]').checked) {
+            mensaje = '';
+        }
         if (mensaje && !form.dataset.confirmado) {
             e.preventDefault();
             if (await confirmar(mensaje)) {

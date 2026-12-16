@@ -30,11 +30,11 @@ Solicitudes de personal, perfiles, roles y permisos, pacientes y tutores, expedi
 | 2026-12-15 | Validaciones generales | `app/Support/Normalizacion.php`, middleware web, `public/js/app.js` | Normalización server-side y validación inmediata de teléfonos, matrículas y campos de texto. | Estandarizar datos y evitar formatos inválidos. | Datos legibles y límites aplicados en cliente y servidor. |
 | 2026-12-15 | Ajustes y sesiones | AjustesController, AppServiceProvider, configuración de sesión | Duración configurable entre 30 y 60 minutos. | Cumplir el rango operativo permitido. | Valores fuera del rango son rechazados y la sesión usa el valor válido persistido. |
 | 2026-12-15 | Calendario | Agenda, CitaController, vista y pruebas | Citas limitadas a dos años de anticipación y validación de empalmes existente reforzada. | Evitar agendamientos excesivos y conservar integridad de horarios. | Fechas posteriores al límite son rechazadas en frontend y backend. |
-| 2026-12-15 | Registro y pruebas | RegistroEspecialistaRequest, PersonalRequest, PruebaController | Matrículas a 15 caracteres, teléfonos a menos de 10 dígitos y códigos de pruebas a menos de 15 dígitos. | Aplicar límites definidos sin alterar resultados clínicos. | Los valores excedidos o con caracteres no permitidos son rechazados. |
+| 2026-12-15 | Mi perfil y documentos | PerfilPersonal, DocumentoPersonal, DocumentosPersonal, vistas de perfil/personal y PDF preview | Matrículas alfanuméricas de máximo 20 caracteres, reemplazo controlado de documentos, duplicados por SHA-256 y autorización masiva. | Completar el módulo Mi perfil y gestión documental sin exponer archivos privados. | Matrículas válidas se aceptan, documentos vigentes pueden sustituirse con confirmación y documentos seleccionados se aprueban o rechazan desde backend. |
 
 ## F. Validaciones implementadas
 - Teléfonos: menos de 10 dígitos, máximo 9.
-- Matrículas: máximo 15 caracteres.
+- Matrículas: máximo 20 caracteres alfanuméricos, sin espacios ni símbolos.
 - Códigos de pruebas: menos de 15 dígitos, máximo 14.
 - Campos de texto libre sin límite específico: máximo 250 caracteres en el navegador; reglas específicas pueden establecer límites mayores para datos clínicos.
 - CURP: normalización y validación estructural/local, incluyendo fecha, sexo y dígito verificador; no existe integración oficial inventada.
@@ -42,6 +42,14 @@ Solicitudes de personal, perfiles, roles y permisos, pacientes y tutores, expedi
 
 ## G. Gestión documental
 Los documentos personales usan almacenamiento privado, reglas MIME reales y hashes SHA-256. Los documentos aprobados deben conservarse y solo pueden reemplazarse mediante el proceso autorizado correspondiente. La visualización PDF se maneja con controles de privacidad y permisos en el servidor.
+
+### Gestión ampliada de Mi perfil
+- Las matrículas aceptan letras y números alfanuméricos, sin espacios ni símbolos, con máximo 20 caracteres.
+- La distribución usa dos columnas en escritorio ancho y cambia a una sola columna por debajo de 1200 px, evitando secciones superpuestas en tablets y teléfonos.
+- Los documentos PDF se sirven desde almacenamiento privado y solo pueden visualizarse o descargarse con autorización.
+- Los documentos idénticos se reconocen por SHA-256, incluso si cambian de nombre.
+- Un documento aprobado puede sustituirse desde Personal mediante reemplazo confirmado; el anterior queda conservado con borrado lógico.
+- La coordinación puede seleccionar varios documentos pendientes, aprobarlos o rechazarlos masivamente y recibir el resultado por operación.
 
 ## H. Calendario y permisos
 El calendario verifica disponibilidad en backend y usa transacciones y restricciones PostgreSQL para evitar empalmes. Coordinación y administrativo conservan las operaciones permitidas por sus permisos; especialistas están limitados por las policies y permisos asignados. Una cita no puede programarse con más de dos años de anticipación.
@@ -261,7 +269,7 @@ document.querySelectorAll('input[type="tel"], input[name*="telefono"], input[nam
 Agregado el límite automático de matrículas y códigos:
 ```javascript
 document.querySelectorAll('input[name*="codigo"], input[name*="matricula"]').forEach(campo => {
-    campo.maxLength = campo.name.includes('matricula') ? 15 : 10;
+    campo.maxLength = campo.name.includes('matricula') ? 20 : 14;
     if (campo.name.includes('codigo')) {
         campo.inputMode = 'numeric';
         campo.pattern = '\\d{1,14}';

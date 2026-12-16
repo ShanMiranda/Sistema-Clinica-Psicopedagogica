@@ -141,11 +141,28 @@ class CitasTest extends TestCase
         $this->post(route('citas.reagendar', $c->fresh()), [])->assertSessionHasErrors();
     }
 
-    public function test_terapeutas_consultan_el_calendario_general_pero_no_agendan(): void
+    public function test_terapeutas_solo_consultan_su_calendario_personal_y_no_agendan(): void
     {
         $t = $this->usuario(['titular']);
-        $this->actingAs($t)->get('/calendario')->assertOk();
-        $this->getJson(route('api.citas', ['desde' => now()->startOfMonth()->toIso8601String(), 'hasta' => now()->endOfMonth()->toIso8601String()]))->assertOk();
-        $this->getJson(route('api.disponibilidad', ['inicio' => now()->toIso8601String(), 'fin' => now()->addHour()->toIso8601String()]))->assertForbidden();
+        $admin = $this->usuario(['administrativo']);
+        $otra = $this->usuario(['terapeuta']);
+        $paciente = $this->paciente($admin);
+        $this->cita($admin, $paciente, $t);
+        $this->cita($admin, $this->paciente($admin), $otra);
+
+        $this->actingAs($t)->get('/calendario')->assertOk()->assertSee('Mi calendario')->assertDontSee('Calendario general');
+
+        $rango = [
+            'desde' => now()->startOfMonth()->toIso8601String(),
+            'hasta' => now()->endOfMonth()->toIso8601String(),
+        ];
+        $personal = $this->getJson(route('api.citas', $rango + ['ambito' => 'mias']))->assertOk()->json('citas');
+        $this->assertCount(1, $personal);
+
+        $this->getJson(route('api.citas', $rango + ['ambito' => 'general']))->assertForbidden();
+        $this->getJson(route('api.disponibilidad', [
+            'inicio' => now()->toIso8601String(),
+            'fin' => now()->addHour()->toIso8601String(),
+        ]))->assertForbidden();
     }
 }

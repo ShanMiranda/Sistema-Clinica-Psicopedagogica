@@ -18,6 +18,7 @@ class CalendarioController extends Controller
             'especialistas' => $agenda->especialistas(),
             'puedeAgendar' => $yo->tienePermiso('citas.agendar'),
             'esClinico' => $yo->tienePracticaClinica(),
+            'puedeVerGeneral' => $yo->tienePermiso('calendario.general'),
             'config' => [
                 'duracion' => (int) Configuracion::valor('duracion_sesion_minutos', 60),
                 'intervalo' => (int) Configuracion::valor('intervalo_calendario_minutos', 15),

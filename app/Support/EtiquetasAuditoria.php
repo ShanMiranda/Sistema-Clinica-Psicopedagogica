@@ -109,6 +109,7 @@ class EtiquetasAuditoria
         'solicitar_autorizacion' => 'Solicitar autorización',
         'solicitar_registro' => 'Solicitar registro',
         'suspender' => 'Suspender',
+        'sustituir_documento' => 'Sustituir documento',
     ];
 
     /** Acciones del módulo de accesos que se muestran en la pestaña «Accesos». */
@@ -162,6 +163,18 @@ class EtiquetasAuditoria
     public static function campo(string $clave): string
     {
         return self::CAMPOS[$clave] ?? self::legible($clave);
+    }
+
+    public static function justificacion(?string $valor): ?string
+    {
+        if (! $valor) {
+            return null;
+        }
+
+        $valor = trim(preg_replace('/\s+/u', ' ', $valor));
+        $primero = mb_strtoupper(mb_substr($valor, 0, 1, 'UTF-8'), 'UTF-8');
+
+        return $primero.mb_strtolower(mb_substr($valor, 1, null, 'UTF-8'), 'UTF-8');
     }
 
 

@@ -239,6 +239,14 @@ class Autorizaciones
         RateLimiter::clear($llave);
     }
 
+    private function justificacionFrase(string $justificacion): string
+    {
+        $justificacion = trim(preg_replace('/\s+/u', ' ', $justificacion));
+        $primero = mb_strtoupper(mb_substr($justificacion, 0, 1, 'UTF-8'), 'UTF-8');
+
+        return $primero.mb_strtolower(mb_substr($justificacion, 1, null, 'UTF-8'), 'UTF-8');
+    }
+
     private function crear(string $clave, array $carga, string $justificacion, Usuario $actor, string $canal, array $extra): SolicitudAutorizacion
     {
         $operacion = $this->operacion($clave);
@@ -252,7 +260,7 @@ class Autorizaciones
             'carga' => $carga,
             'carga_hash' => $this->hash($carga),
             'valores_actuales' => $operacion->valoresActuales($carga),
-            'justificacion' => $justificacion,
+            'justificacion' => $this->justificacionFrase($justificacion),
             'canal' => $canal,
             'solicitada_por' => $actor->id,
             'rol_solicitante_id' => $actor->rolActivo()?->id,

@@ -17,7 +17,7 @@ class NormalizacionCambiosTest extends TestCase
             'correo' => 'USUARIO@CORREO.COM',
             'curp' => 'pehj000101mdfrnn09',
             'contrasena' => 'ClaveOriginal1',
-            'matricula' => 'MAT-2026-001',
+            'matricula' => 'MAT2026001',
         ]);
 
         $this->assertSame('María Jose', $datos['nombre']);
@@ -25,7 +25,7 @@ class NormalizacionCambiosTest extends TestCase
         $this->assertSame('USUARIO@CORREO.COM', $datos['correo']);
         $this->assertSame('pehj000101mdfrnn09', $datos['curp']);
         $this->assertSame('ClaveOriginal1', $datos['contrasena']);
-        $this->assertSame('MAT-2026-001', $datos['matricula']);
+        $this->assertSame('MAT2026001', $datos['matricula']);
     }
 
     public function test_codigo_de_prueba_rechaza_15_digitos(): void

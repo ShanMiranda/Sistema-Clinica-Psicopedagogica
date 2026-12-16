@@ -23,10 +23,15 @@ class CalendarioApiController extends Controller
         $hasta = Carbon::parse($datos['hasta']);
         abort_if($desde->diffInDays($hasta) > 62, 422, 'El rango máximo es de dos meses.');
         $yo = $request->user();
+        $puedeVerGeneral = $yo->tienePermiso('calendario.general');
+        $ambito = $datos['ambito'] ?? ($puedeVerGeneral ? 'general' : 'mias');
+        if (! $puedeVerGeneral && $ambito !== 'mias') {
+            abort(403, 'Solo puedes consultar tu calendario personal.');
+        }
 
         $citas = Cita::with('paciente:id,folio,nombre,apellido_paterno,apellido_materno', 'participantes.usuario.perfil', 'area', 'asistencia', 'bitacora:id,cita_id,estado')
             ->enRango($desde, $hasta)
-            ->when(($datos['ambito'] ?? 'general') === 'mias', fn ($q) => $q->deUsuario($yo->id))
+            ->when($ambito === 'mias' || ! $puedeVerGeneral, fn ($q) => $q->deUsuario($yo->id))
             ->when($datos['especialista'] ?? null, fn ($q, $id) => $q->deUsuario((int) $id))
             ->when($datos['area'] ?? null, fn ($q, $a) => $q->where('area_clinica_id', $a))
             ->when($datos['estado'] ?? null, fn ($q, $e) => $q->where('estado', $e), fn ($q) => $q->where('estado', '<>', 'reagendada'))

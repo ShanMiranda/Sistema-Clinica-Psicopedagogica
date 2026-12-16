@@ -44,6 +44,7 @@ return [
         'evaluaciones.catalogo' => ['clinico', 'Administrar el catálogo de pruebas'],
 
         'calendario.general' => ['citas', 'Consultar el calendario general'],
+        'calendario.personal' => ['citas', 'Consultar únicamente el calendario personal'],
         'citas.disponibilidad' => ['citas', 'Consultar disponibilidad de especialistas'],
         'citas.agendar' => ['citas', 'Agendar citas'],
         'citas.reagendar' => ['citas', 'Reagendar y modificar citas'],
@@ -119,7 +120,7 @@ return [
             'permisos' => [
                 'panel.ver', 'pacientes.ver_asignados', 'pacientes.crear', 'pacientes.editar',
                 'expediente_clinico.ver_asignados', 'cuestionario.registrar',
-                'bitacora.registrar', 'bitacora.observar', 'evaluaciones.aplicar', 'calendario.general',
+                'bitacora.registrar', 'bitacora.observar', 'evaluaciones.aplicar', 'calendario.personal',
             ],
         ],
         'terapeuta' => [
@@ -130,7 +131,7 @@ return [
             'permisos' => [
                 'panel.ver', 'pacientes.ver_asignados', 'pacientes.crear', 'pacientes.editar',
                 'expediente_clinico.ver_asignados', 'cuestionario.registrar',
-                'bitacora.registrar', 'bitacora.observar', 'evaluaciones.aplicar', 'calendario.general',
+                'bitacora.registrar', 'bitacora.observar', 'evaluaciones.aplicar', 'calendario.personal',
             ],
         ],
         'co_terapeuta' => [
@@ -139,7 +140,7 @@ return [
             'es_clinico' => true,
             'prioridad' => 50,
             'permisos' => [
-                'panel.ver', 'expediente_clinico.ver_participacion', 'bitacora.observar', 'calendario.general',
+                'panel.ver', 'expediente_clinico.ver_participacion', 'bitacora.observar', 'calendario.personal',
             ],
         ],
     ],

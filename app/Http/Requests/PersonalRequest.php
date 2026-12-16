@@ -49,7 +49,7 @@ class PersonalRequest extends FormRequest
             'telefono' => ['nullable', 'regex:/^\d{1,9}$/'],
             'direccion' => ['nullable', 'string', 'max:500'],
             'licenciatura' => ['nullable', 'string', 'max:120'],
-            'matricula' => ['nullable', 'string', 'max:15'],
+            'matricula' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9]{1,20}$/'],
             'semestre' => ['nullable', 'integer', 'between:1,14'],
             'modalidad' => ['nullable', Rule::in(['matutino', 'vespertino'])],
             'tipo_perfil' => ['nullable', Rule::in(['profesional', 'practicante'])],
@@ -62,6 +62,9 @@ class PersonalRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'correo.prohibited' => 'El correo se modifica desde «Datos críticos» con autorización.'];
+            'correo.prohibited' => 'El correo se modifica desde «Datos críticos» con autorización.',
+            'matricula.regex' => 'La matrícula debe contener solo letras y números, sin espacios ni caracteres especiales.',
+            'matricula.max' => 'La matrícula no puede tener más de 20 caracteres.',
+        ];
     }
 }

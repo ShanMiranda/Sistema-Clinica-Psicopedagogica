@@ -112,6 +112,44 @@ class ExpedientePersonalTest extends TestCase
         $this->assertSame(7, DocumentoPersonal::where('estado_revision', 'aprobado')->count());
     }
 
+    #[Test]
+    public function la_coordinacion_puede_reemplazar_un_documento_aprobado(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $terapeuta = $this->usuario(['terapeuta']);
+
+        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), ['tipo' => 'ine', 'archivo' => $this->pdf('ine-v1.pdf')])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), [
+            'tipo' => 'ine', 'archivo' => $this->pdf('ine-v2.pdf'), 'reemplazar' => 1,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(2, DocumentoPersonal::withTrashed()->count());
+        $this->assertSame(1, DocumentoPersonal::where('estado_revision', 'aprobado')->count());
+        $this->assertSame(2, DocumentoPersonal::withTrashed()->where('estado_revision', 'aprobado')->count());
+    }
+
+    #[Test]
+    public function autorizacion_masiva_aprueba_o_rechaza_documentos_visibles(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $terapeuta = $this->usuario(['terapeuta']);
+        $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), ['tipo' => 'ine', 'archivo' => $this->pdf('ine.pdf')]);
+        $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), ['tipo' => 'cv', 'archivo' => $this->pdf('cv.pdf')]);
+        $ids = DocumentoPersonal::pluck('id')->all();
+
+        $this->actingAs($coord)->post(route('documentos.aprobar_masivo'), ['documentos' => array_slice($ids, 0, 1)])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->actingAs($coord)->post(route('documentos.rechazar_masivo'), [
+            'documentos' => array_slice($ids, 1), 'motivo' => 'El archivo no cumple con la legibilidad requerida.',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('documentos_personal', ['id' => $ids[0], 'estado_revision' => 'aprobado']);
+        $this->assertDatabaseHas('documentos_personal', ['id' => $ids[1], 'estado_revision' => 'rechazado']);
+    }
+
     // --- Contactos de emergencia
 
     #[Test]

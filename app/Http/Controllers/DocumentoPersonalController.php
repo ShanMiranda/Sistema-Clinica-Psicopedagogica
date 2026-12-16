@@ -26,8 +26,9 @@ class DocumentoPersonalController extends Controller
     public function store(Request $request, Usuario $usuario, DocumentosPersonal $documentos)
     {
         $datos = $this->validarArchivo($request);
+        $reemplazar = $request->boolean('reemplazar');
         abort_unless($usuario->perfil, 404);
-        $documentos->incorporar($usuario->perfil, $datos['tipo'], $request->file('archivo'), $request->user());
+        $documentos->incorporar($usuario->perfil, $datos['tipo'], $request->file('archivo'), $request->user(), $reemplazar);
 
         return back()->with('exito', 'Documento incorporado al expediente.');
     }
@@ -56,6 +57,34 @@ class DocumentoPersonalController extends Controller
         $documentos->rechazar($documento, $motivo, $request->user());
 
         return back()->with('exito', 'Documento rechazado. Se notificó al colaborador.');
+    }
+
+    public function aprobarMasivo(Request $request, DocumentosPersonal $documentos)
+    {
+        $datos = $request->validate([
+            'documentos' => ['required', 'array', 'min:1'],
+            'documentos.*' => ['integer', 'exists:documentos_personal,id'],
+        ], ['documentos.required' => 'Selecciona al menos un documento.', 'documentos.min' => 'Selecciona al menos un documento.']);
+        $resultado = $documentos->aprobarMasivo($datos['documentos'], $request->user());
+
+        return back()->with('exito', "Se aprobaron {$resultado['aprobados']} documento(s)."
+            .($resultado['omitidos'] ? ' Algunos documentos ya no podían procesarse.' : ''));
+    }
+
+    public function rechazarMasivo(Request $request, DocumentosPersonal $documentos)
+    {
+        $datos = $request->validate([
+            'documentos' => ['required', 'array', 'min:1'],
+            'documentos.*' => ['integer', 'exists:documentos_personal,id'],
+            'motivo' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'documentos.required' => 'Selecciona al menos un documento.',
+            'motivo.required' => 'Indica el motivo del rechazo masivo.',
+        ]);
+        $resultado = $documentos->rechazarMasivo($datos['documentos'], $datos['motivo'], $request->user());
+
+        return back()->with('exito', "Se rechazaron {$resultado['rechazados']} documento(s)."
+            .($resultado['omitidos'] ? ' Algunos documentos ya no podían procesarse.' : ''));
     }
 
     private function validarArchivo(Request $request): array
