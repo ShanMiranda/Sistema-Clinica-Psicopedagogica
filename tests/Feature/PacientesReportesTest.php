@@ -38,6 +38,48 @@ class PacientesReportesTest extends TestCase
         $this->actingAs($admin)->post(route('pacientes.store'), $this->datos(['tutores' => []]))->assertSessionHasErrors('tutores');
     }
 
+    public function test_paciente_debe_tener_entre_tres_meses_y_setenta_anos(): void
+    {
+        $admin = $this->usuario(['administrativo']);
+        $this->actingAs($admin);
+
+        foreach ([
+            today()->subYearsNoOverflow(70)->toDateString(),
+            today()->subMonthsNoOverflow(3)->toDateString(),
+        ] as $i => $fecha) {
+            $this->post(route('pacientes.store'), $this->datos([
+                'nombre' => 'Paciente limite '.$i,
+                'fecha_nacimiento' => $fecha,
+            ]))->assertSessionHasNoErrors();
+        }
+
+        $this->post(route('pacientes.store'), $this->datos([
+            'nombre' => 'Paciente demasiado mayor',
+            'fecha_nacimiento' => today()->subYearsNoOverflow(70)->subDay()->toDateString(),
+        ]))->assertSessionHasErrors('fecha_nacimiento');
+
+        $this->post(route('pacientes.store'), $this->datos([
+            'nombre' => 'Paciente demasiado pequeno',
+            'fecha_nacimiento' => today()->subMonthsNoOverflow(3)->addDay()->toDateString(),
+        ]))->assertSessionHasErrors('fecha_nacimiento');
+    }
+
+    public function test_la_correcion_autorizada_tambien_respeta_el_rango_de_edad(): void
+    {
+        $admin = $this->usuario(['administrativo']);
+        $paciente = $this->paciente($admin);
+
+        $this->actingAs($admin)->post(route('pacientes.identidad', $paciente), [
+            'campos' => [
+                'nombre' => $paciente->nombre,
+                'apellido_paterno' => $paciente->apellido_paterno,
+                'apellido_materno' => $paciente->apellido_materno,
+                'fecha_nacimiento' => today()->subYearsNoOverflow(70)->subDay()->toDateString(),
+                'curp' => null,
+            ],
+        ])->assertSessionHasErrors('campos.fecha_nacimiento');
+    }
+
     public function test_terapeuta_que_registra_queda_asignado(): void
     {
         $t = $this->usuario(['terapeuta']);

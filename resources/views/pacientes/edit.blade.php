@@ -27,7 +27,7 @@
         <div class="campo"><label for="i_nombre" class="requerido">Nombre(s)</label><input id="i_nombre" name="campos[nombre]" value="{{ old('campos.nombre', $paciente->nombre) }}" required></div>
         <div class="campo"><label for="i_paterno" class="requerido">Apellido paterno</label><input id="i_paterno" name="campos[apellido_paterno]" value="{{ old('campos.apellido_paterno', $paciente->apellido_paterno) }}" required></div>
         <div class="campo"><label for="i_materno">Apellido materno</label><input id="i_materno" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $paciente->apellido_materno) }}"></div>
-        <div class="campo"><label for="i_nac" class="requerido">Fecha de nacimiento</label><input type="date" id="i_nac" name="campos[fecha_nacimiento]" value="{{ old('campos.fecha_nacimiento', $paciente->fecha_nacimiento->toDateString()) }}" required></div>
+        <div class="campo"><label for="i_nac" class="requerido">Fecha de nacimiento</label><input type="date" id="i_nac" name="campos[fecha_nacimiento]" value="{{ old('campos.fecha_nacimiento', $paciente->fecha_nacimiento->toDateString()) }}" required min="{{ today()->subYearsNoOverflow(70)->toDateString() }}" max="{{ today()->subMonthsNoOverflow(3)->toDateString() }}"><span class="ayuda">Edad permitida: 3 meses a 70 años.</span>@include('parciales.error', ['campo' => 'campos.fecha_nacimiento'])</div>
         <div class="campo"><label for="i_curp">CURP</label><input id="i_curp" name="campos[curp]" value="{{ old('campos.curp', $paciente->curp) }}" maxlength="18"></div>
         @include('parciales.autorizacion')
         <button class="btn-suave" type="submit">Solicitar / aplicar cambio</button>

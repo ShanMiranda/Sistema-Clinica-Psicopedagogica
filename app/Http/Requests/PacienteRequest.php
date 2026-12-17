@@ -34,6 +34,24 @@ class PacienteRequest extends FormRequest
         ];
     }
 
+    public static function reglasFechaNacimiento(): array
+    {
+        return [
+            'required',
+            'date',
+            'after_or_equal:'.today()->subYearsNoOverflow(70)->toDateString(),
+            'before_or_equal:'.today()->subMonthsNoOverflow(3)->toDateString(),
+        ];
+    }
+
+    public static function mensajesFechaNacimiento(string $campo = 'fecha_nacimiento'): array
+    {
+        return [
+            "{$campo}.after_or_equal" => 'El paciente no puede tener más de 70 años.',
+            "{$campo}.before_or_equal" => 'El paciente debe tener al menos 3 meses de edad.',
+        ];
+    }
+
     public function rules(): array
     {
         $tel = 'regex:/^[0-9 +()-]{8,20}$/';
@@ -42,7 +60,7 @@ class PacienteRequest extends FormRequest
             'nombre' => ['required', 'string', 'max:80'],
             'apellido_paterno' => ['required', 'string', 'max:80'],
             'apellido_materno' => ['nullable', 'string', 'max:80'],
-            'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today', 'after:1920-01-01'],
+            'fecha_nacimiento' => self::reglasFechaNacimiento(),
             'curp' => ['nullable', new Curp($this->input('fecha_nacimiento'), $this->input('sexo')), 'unique:pacientes,curp'],
             'confirmar_no_duplicado' => ['nullable', 'boolean'],
             'tutores' => ['nullable', 'array', 'max:4'],
@@ -63,7 +81,7 @@ class PacienteRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return self::mensajesFechaNacimiento() + [
             'curp.regex' => 'La CURP no tiene un formato válido.',
             'curp.unique' => 'Ya existe un paciente registrado con esta CURP.',
             'tutores.*.apellido_paterno.required_with' => 'Captura el apellido paterno del tutor.',
