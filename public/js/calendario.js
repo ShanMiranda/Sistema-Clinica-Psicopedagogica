@@ -221,7 +221,6 @@
                 ${fila('Co-terapeuta', escapar(c.coterapeuta || (c.requiere_coterapeuta ? 'Requerido, sin asignar' : 'No requiere')))}
                 ${fila('Estado', `<span class="estado estado-${escapar(c.situacion || c.estado)}">${escapar(c.estado_texto)}</span>`)}
                 ${fila('Asistencia', c.asistencia === 'asistio' ? 'Asistió' : c.asistencia === 'no_asistio' ? 'No asistió' : 'Sin registrar')}
-                ${fila('Bitácora', c.bitacora === 'registrada' ? 'Registrada' : c.bitacora === 'borrador' ? 'Borrador' : 'Pendiente')}
                 ${c.observaciones ? fila('Observaciones', escapar(c.observaciones)) : ''}
                 ${fila('Agendó', escapar(c.agendada_por || '—'))}
             </dl>`;
@@ -232,7 +231,6 @@
                 if (a.asistio) botones += `<button type="button" class="btn" data-asistencia="1" data-id="${c.id}">Asistió</button>`;
                 if (a.no_asistio) botones += `<button type="button" class="btn-borde" data-asistencia="0" data-id="${c.id}">No asistió</button>`;
             }
-            if (a.bitacora) botones += `<a class="btn-suave" href="${escapar(c.url_bitacora)}">Bitácora</a>`;
             if (a.expediente) botones += `<a class="btn-borde" href="${escapar(c.url_expediente)}">Expediente</a>`;
             botones += `<a class="btn" href="${escapar(c.url)}">${a.reagendar || a.cancelar || a.editar ? 'Gestionar cita' : 'Ver detalle'}</a>`;
             document.getElementById('citaAcciones').innerHTML = botones;

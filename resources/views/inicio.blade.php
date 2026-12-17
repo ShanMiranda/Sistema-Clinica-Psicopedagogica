@@ -12,7 +12,7 @@
 
     <section class="inicio-cuerpo">
         <div class="inicio-tarjeta">
-            <div><strong>Acompañamiento psicopedagógico</strong>Expedientes, citas e intervenciones en un solo lugar.</div>
+            <div><strong>Gestión psicopedagógica</strong>Expedientes, citas y personal en un solo lugar.</div>
         </div>
         <div class="circulo" aria-label="Acceso a la plataforma">
             @php($posiciones = [[30, 12], [64, 9], [88, 33], [88, 66], [65, 91], [33, 91], [10, 66], [10, 34]])
@@ -24,7 +24,7 @@
             </div>
         </div>
         <div class="inicio-tarjeta">
-            <div><strong>Evaluación y seguimiento</strong>Bitácoras clínicas, historial y reportes del equipo.</div>
+            <div><strong>Atención organizada</strong>Agenda, pacientes y reportes para el equipo.</div>
         </div>
     </section>
 

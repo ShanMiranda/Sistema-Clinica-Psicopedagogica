@@ -6,9 +6,6 @@
     <x-encabezado :titulo="$cita->paciente->nombre_completo" etiqueta="Cita #{{ $cita->id }} · {{ $cita->etiquetaSituacion() }}"
         :descripcion="ucfirst($cita->inicia_en->translatedFormat('l j \d\e F \d\e Y')).' · '.$cita->inicia_en->format('H:i').'–'.$cita->termina_en->format('H:i')">
         <a href="{{ route('calendario') }}" class="btn-borde">‹ Calendario</a>
-        @if ($yo->can('registrarBitacora', $cita) || $yo->can('verBitacora', $cita))
-            <a href="{{ route('bitacoras.show', $cita) }}" class="btn"><svg class="ico"><use href="#i-bitacora"/></svg>Bitácora</a>
-        @endif
     </x-encabezado>
 @endsection
 @section('contenido')
@@ -30,7 +27,6 @@
                 <dt>Terapeuta responsable</dt><dd>{{ $resp?->usuario->nombre_completo ?? '—' }}</dd>
                 <dt>Co-terapeuta</dt><dd>{{ $co?->usuario->nombre_completo ?? ($cita->requiere_coterapeuta ? 'Requerido · sin asignar' : 'No requiere') }}</dd>
                 <dt>Asistencia</dt><dd>@if ($cita->asistencia){{ $cita->asistencia->asistio ? 'Asistió' : 'No asistió' }} <span class="texto-suave texto-peq">· registró {{ $cita->asistencia->registrador->nombre_corto }} {{ $cita->asistencia->registrada_en->format('d/m H:i') }}</span>@else Sin registrar @endif</dd>
-                <dt>Bitácora clínica</dt><dd>{{ $cita->bitacora?->estaRegistrada() ? 'Registrada' : ($cita->bitacora ? 'Borrador' : 'Pendiente') }}</dd>
                 <dt>Observaciones administrativas</dt><dd style="font-weight:400">{{ $cita->observaciones_administrativas ?? '—' }}</dd>
                 @if ($cita->motivo_cancelacion)<dt>Motivo de cancelación</dt><dd style="font-weight:400">{{ $cita->motivo_cancelacion }}</dd>@endif
                 <dt>Agendó</dt><dd>{{ $cita->agendador->nombre_completo }} · {{ $cita->created_at->format('d/m/Y H:i') }}</dd>
@@ -56,7 +52,7 @@
             @if ($cita->inicia_en->isToday() || $cita->inicia_en->isPast())
             @php($desdeInasistencia = $cita->inicia_en->copy()->addMinutes(\App\Models\Cita::TOLERANCIA_INASISTENCIA_MINUTOS))
             <section class="panel">
-                <div class="panel-cabecera"><div><p class="etiqueta">Asistencia</p><h3>Asistencia del paciente</h3><p>Se distingue de la finalización: la cita se completa al registrar la bitácora.</p></div></div>
+                <div class="panel-cabecera"><div><p class="etiqueta">Asistencia</p><h3>Asistencia del paciente</h3><p>Registra si el paciente asistió a la cita.</p></div></div>
                 @if ($cita->situacion() === 'sin_asistencia')
                     <div class="alerta alerta-aviso"><svg class="ico"><use href="#i-alerta"/></svg><div>El horario de la cita ya terminó y la asistencia no se registró. Puedes registrarla ahora; quedará marcada en la auditoría como registro posterior al horario.</div></div>
                 @endif
@@ -106,12 +102,6 @@
         </section>
         @endif
 
-        @if ($cita->observaciones->isNotEmpty())
-        <section class="panel">
-            <div class="panel-cabecera"><div><p class="etiqueta">Sesión</p><h3>Observaciones de participantes</h3></div></div>
-            <p class="texto-suave texto-peq">Visibles en la bitácora para el personal clínico autorizado ({{ $cita->observaciones->count() }}).</p>
-        </section>
-        @endif
     </aside>
 </div>
 

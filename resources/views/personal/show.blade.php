@@ -11,7 +11,6 @@
     <x-metrica rotulo="Estado de la cuenta" :valor="\App\Models\Usuario::ESTADOS[$usuario->estado]" :detalle="$usuario->motivo_estado" :tono="$usuario->estado === 'activa' ? 'exito' : 'peligro'" />
     <x-metrica rotulo="Pacientes asignados" :valor="$estadisticas['pacientes']" />
     <x-metrica rotulo="Citas este mes" :valor="$estadisticas['citas_mes']" />
-    <x-metrica rotulo="Bitácoras registradas" :valor="$estadisticas['bitacoras']" />
 </div>
 
 <div class="rejilla rejilla-principal">

@@ -24,7 +24,7 @@
         <div class="metricas">
             <x-metrica rotulo="Citas de hoy" :valor="$s['agenda']['citas_hoy']->count()" detalle="Abrir calendario" :href="route('calendario')" />
             <x-metrica rotulo="Pendientes de hoy" :valor="$s['agenda']['pendientes']" detalle="Programadas sin asistencia" tono="aviso" />
-            <x-metrica rotulo="Atendidas hoy" :valor="$s['agenda']['completadas']" detalle="Con bitácora registrada" tono="exito" />
+            <x-metrica rotulo="Atendidas hoy" :valor="$s['agenda']['completadas']" detalle="Sesiones completadas" tono="exito" />
             <x-metrica rotulo="Inasistencias hoy" :valor="$s['agenda']['inasistencias']" detalle="Pacientes que no asistieron" tono="peligro" />
             @if (! is_null($s['agenda']['sin_asistencia']))
                 <x-metrica rotulo="Asistencias sin registrar" :valor="$s['agenda']['sin_asistencia']->count()" detalle="Citas ya terminadas" :tono="$s['agenda']['sin_asistencia']->isNotEmpty() ? 'peligro' : 'exito'" />
@@ -130,15 +130,11 @@
             @if ($s['clinico']['sin_asistencia'])
                 <x-metrica rotulo="Asistencias sin registrar" :valor="$s['clinico']['sin_asistencia']" detalle="De citas en que soy responsable" tono="peligro" />
             @endif
-            @can('bitacora.registrar')
-                <x-metrica rotulo="Bitácoras pendientes" :valor="$s['clinico']['pendientes_bitacora']->count()" detalle="Sesiones sin cerrar" :tono="$s['clinico']['pendientes_bitacora']->count() ? 'aviso' : 'exito'" />
-                <x-metrica rotulo="Sesiones registradas" :valor="$s['clinico']['sesiones_registradas']" detalle="Historial de seguimiento" />
-            @endcan
         </div>
 
         <div class="rejilla rejilla-2">
             <section class="panel">
-                <div class="panel-cabecera"><div><p class="etiqueta">Intervenciones</p><h2>Mis sesiones de hoy</h2></div>
+                <div class="panel-cabecera"><div><p class="etiqueta">Agenda</p><h2>Mis sesiones de hoy</h2></div>
                     <a href="{{ route('calendario', ['ambito' => 'mias']) }}" class="btn-suave btn-peq">Calendario personal</a></div>
                 <ul class="lista-limpia lista-items">
                     @forelse ($s['clinico']['hoy'] as $c)
@@ -149,11 +145,7 @@
                             </div>
                             <div class="acciones">
                                 <x-estado :valor="$c->situacion()" :etiquetas="\App\Models\Cita::SITUACIONES" />
-                                @if ($yo->can('registrarBitacora', $c) && $c->inicia_en->isPast() && ! $c->bitacora?->estaRegistrada())
-                                    <a href="{{ route('bitacoras.show', $c) }}" class="btn btn-peq">Bitácora</a>
-                                @else
-                                    <a href="{{ route('citas.show', $c) }}" class="btn-texto">Ver</a>
-                                @endif
+                                <a href="{{ route('citas.show', $c) }}" class="btn-texto">Ver</a>
                             </div>
                         </li>
                     @empty
@@ -162,21 +154,8 @@
                 </ul>
             </section>
 
-            @can('bitacora.registrar')
             <section class="panel">
-                <div class="panel-cabecera"><div><p class="etiqueta">Seguimiento</p><h2>Bitácoras pendientes de registrar</h2><p>Sesiones ya iniciadas sin bitácora registrada.</p></div></div>
-                <ul class="lista-limpia lista-items">
-                    @forelse ($s['clinico']['pendientes_bitacora'] as $c)
-                        <li><div>{{ $c->paciente->nombre_completo }}<div class="texto-suave texto-peq">{{ $c->inicia_en->translatedFormat('l d/m H:i') }} · {{ $c->etiquetaSituacion() }} · {{ $c->bitacora ? 'Borrador guardado' : 'Sin iniciar' }}</div></div>
-                            <a href="{{ route('bitacoras.show', $c) }}" class="btn btn-peq">Registrar</a></li>
-                    @empty
-                        <li class="texto-suave">¡Todo al día! No tienes bitácoras pendientes.</li>
-                    @endforelse
-                </ul>
-            </section>
-            @else
-            <section class="panel">
-                <div class="panel-cabecera"><div><p class="etiqueta">Agenda</p><h2>Próximas intervenciones</h2></div></div>
+                <div class="panel-cabecera"><div><p class="etiqueta">Agenda</p><h2>Próximas citas</h2></div></div>
                 <ul class="lista-limpia lista-items">
                     @forelse ($s['clinico']['proximas'] as $c)
                         <li><a href="{{ route('citas.show', $c) }}">{{ $c->paciente->nombre_completo }}</a><span class="texto-suave texto-peq">{{ $c->inicia_en->translatedFormat('D d/m H:i') }}</span></li>
@@ -185,27 +164,8 @@
                     @endforelse
                 </ul>
             </section>
-            @endcan
         </div>
 
-        @can('bitacora.registrar')
-        <section class="panel">
-            <div class="panel-cabecera"><div><p class="etiqueta">Agenda</p><h2>Próximas intervenciones</h2></div></div>
-            <div class="tabla-contenedor">
-                <table class="tabla">
-                    <thead><tr><th>Fecha</th><th>Paciente</th><th>Módulo</th><th>Mi papel</th><th></th></tr></thead>
-                    <tbody>
-                    @forelse ($s['clinico']['proximas'] as $c)
-                        <tr><td>{{ $c->inicia_en->translatedFormat('D d/m/Y H:i') }}</td><td>{{ $c->paciente->nombre_completo }}</td><td>{{ $c->area->nombre }}</td>
-                            <td>{{ $c->idResponsable() === $yo->id ? 'Responsable' : 'Co-terapeuta' }}</td><td><a href="{{ route('citas.show', $c) }}" class="btn-texto">Ver</a></td></tr>
-                    @empty
-                        <tr><td colspan="5" class="vacio">Sin próximas intervenciones.</td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </section>
-        @endcan
     @endisset
 
     {{-- ======================= Actividad y notificaciones ======================= --}}
