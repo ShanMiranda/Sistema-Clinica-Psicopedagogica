@@ -82,7 +82,7 @@
                 <div class="campo"><label for="e_resp">Responsable</label><select id="e_resp" name="responsable_id">@foreach ($especialistas->filter->puedeSerResponsable() as $e)<option value="{{ $e->id }}" @selected($e->id === $resp?->usuario_id)>{{ $e->nombre_completo }}</option>@endforeach</select>@include('parciales.error', ['campo' => 'responsable_id'])</div>
                 <label class="casilla"><input type="checkbox" name="requiere_coterapeuta" value="1" @checked($cita->requiere_coterapeuta)><span>Requiere co-terapeuta</span></label>
                 <div class="campo"><label for="e_co">Co-terapeuta</label><select id="e_co" name="coterapeuta_id"><option value="">Sin co-terapeuta</option>@foreach ($especialistas as $e)<option value="{{ $e->id }}" @selected($e->id === $co?->usuario_id)>{{ $e->nombre_completo }}</option>@endforeach</select>@include('parciales.error', ['campo' => 'coterapeuta_id'])</div>
-                <div class="campo"><label for="e_obs">Observaciones administrativas</label><textarea id="e_obs" name="observaciones_administrativas" style="min-height:70px">{{ $cita->observaciones_administrativas }}</textarea></div>
+                <div class="campo"><label for="e_obs">Observaciones administrativas</label><textarea id="e_obs" name="observaciones_administrativas" placeholder="Información administrativa, sin datos clínicos" style="min-height:70px">{{ $cita->observaciones_administrativas }}</textarea></div>
                 <button class="btn-suave" type="submit">Guardar cambios</button>
             </form>
         </section>
@@ -132,7 +132,7 @@
     <form method="POST" action="{{ route('citas.cancelar', $cita) }}">
         @csrf
         <div class="modal-cabecera"><div><p class="etiqueta">Cancelación</p><h2>Cancelar cita</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
-        <div class="modal-cuerpo formulario"><div class="campo"><label for="c_motivo" class="requerido">Motivo</label><textarea id="c_motivo" name="motivo" required minlength="5"></textarea></div></div>
+        <div class="modal-cuerpo formulario"><div class="campo"><label for="c_motivo" class="requerido">Motivo</label><textarea id="c_motivo" name="motivo" placeholder="Motivo breve de la cancelación" required minlength="5"></textarea></div></div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Volver</button><button class="btn-peligro" type="submit">Cancelar cita</button></div>
     </form>
 </dialog>

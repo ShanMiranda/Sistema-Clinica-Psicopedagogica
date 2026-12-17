@@ -77,7 +77,7 @@
                                         <form method="POST" action="{{ route('documentos.aprobar', $d) }}" data-confirmar="¿Aprobar este documento? Reemplazará al vigente del mismo tipo.">@csrf<button class="btn-texto" type="submit">Aprobar</button></form>
                                         <details class="desplegable-en-linea"><summary class="btn-texto">Rechazar</summary>
                                             <form method="POST" action="{{ route('documentos.rechazar', $d) }}" class="formulario">@csrf
-                                                <div class="campo"><label for="motivo-{{ $d->id }}">Motivo del rechazo</label><input id="motivo-{{ $d->id }}" name="motivo" required minlength="5" maxlength="500"></div>
+                                                <div class="campo"><label for="motivo-{{ $d->id }}">Motivo del rechazo</label><input id="motivo-{{ $d->id }}" name="motivo" placeholder="Indica qué debe corregirse" required minlength="5" maxlength="500"></div>
                                                 <button class="btn-peligro btn-peq" type="submit">Rechazar documento</button></form></details>
                                     @endcan
                                 @endif</td>
@@ -176,7 +176,7 @@
         <div class="modal-cabecera"><div><p class="etiqueta">RN07 · Baja laboral</p><h2>Suspender cuenta</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <p>La persona no podrá iniciar sesión y sus sesiones abiertas se cerrarán de inmediato. Se notificará a la coordinación y, si tiene citas futuras, a administración.</p>
-            <div class="campo"><label for="motivo_susp" class="requerido">Motivo</label><textarea id="motivo_susp" name="motivo" required minlength="5"></textarea></div>
+            <div class="campo"><label for="motivo_susp" class="requerido">Motivo</label><textarea id="motivo_susp" name="motivo" placeholder="Explica brevemente el motivo de la suspensión" required minlength="5"></textarea></div>
         </div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn-peligro" type="submit">Suspender</button></div>
     </form>
@@ -197,7 +197,7 @@
         <div class="modal-cabecera"><div><p class="etiqueta">Acceso</p><h2>Contraseña temporal</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <p class="texto-suave">La persona deberá cambiarla al iniciar sesión. Sus sesiones abiertas se cerrarán.</p>
-            <div class="campo"><label for="temporal" class="requerido">Contraseña temporal</label><input type="text" id="temporal" name="temporal" required minlength="10" autocomplete="off"></div>
+            <div class="campo"><label for="temporal" class="requerido">Contraseña temporal</label><input type="text" id="temporal" name="temporal" placeholder="Mínimo 10 caracteres" required minlength="10" autocomplete="off"></div>
         </div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn" type="submit">Asignar</button></div>
     </form>
@@ -209,11 +209,11 @@
         <div class="modal-cabecera"><div><p class="etiqueta">Operación crítica</p><h2>Modificar datos críticos</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <div class="campos">
-                <div class="campo"><label for="i_correo" class="requerido">Correo de acceso</label><input type="email" id="i_correo" name="campos[correo]" value="{{ old('campos.correo', $usuario->correo) }}" required></div>
-                <div class="campo"><label for="i_curp">CURP</label><input id="i_curp" name="campos[curp]" value="{{ old('campos.curp', $p?->curp) }}" maxlength="18"></div>
-                <div class="campo"><label for="i_nombre" class="requerido">Nombre(s)</label><input id="i_nombre" name="campos[nombre]" value="{{ old('campos.nombre', $p?->nombre) }}" required></div>
-                <div class="campo"><label for="i_paterno" class="requerido">Apellido paterno</label><input id="i_paterno" name="campos[apellido_paterno]" value="{{ old('campos.apellido_paterno', $p?->apellido_paterno) }}" required></div>
-                <div class="campo"><label for="i_materno">Apellido materno</label><input id="i_materno" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $p?->apellido_materno) }}"></div>
+                <div class="campo"><label for="i_correo" class="requerido">Correo de acceso</label><input type="email" id="i_correo" name="campos[correo]" value="{{ old('campos.correo', $usuario->correo) }}" placeholder="correo@ejemplo.com" required></div>
+                <div class="campo"><label for="i_curp">CURP</label><input id="i_curp" name="campos[curp]" value="{{ old('campos.curp', $p?->curp) }}" placeholder="18 caracteres" maxlength="18"></div>
+                <div class="campo"><label for="i_nombre" class="requerido">Nombre(s)</label><input id="i_nombre" name="campos[nombre]" value="{{ old('campos.nombre', $p?->nombre) }}" placeholder="Nombre(s) del colaborador" required></div>
+                <div class="campo"><label for="i_paterno" class="requerido">Apellido paterno</label><input id="i_paterno" name="campos[apellido_paterno]" value="{{ old('campos.apellido_paterno', $p?->apellido_paterno) }}" placeholder="Apellido paterno" required></div>
+                <div class="campo"><label for="i_materno">Apellido materno</label><input id="i_materno" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $p?->apellido_materno) }}" placeholder="Apellido materno"></div>
                 <div class="campo"><label for="i_nac">Fecha de nacimiento</label><input type="date" id="i_nac" name="campos[fecha_nacimiento]" value="{{ old('campos.fecha_nacimiento', $p?->fecha_nacimiento?->toDateString()) }}"></div>
             </div>
             @include('parciales.autorizacion', ['prefijo' => 'ident'])

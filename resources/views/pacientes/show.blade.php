@@ -108,10 +108,11 @@
                             <label class="casilla" style="margin-top:8px"><input type="checkbox" name="confirmar_compartido" value="1"><span>Confirmo que el cambio aplica para todos los expedientes</span></label></div></div>
                     @endif
                     <div class="campos">
+                        @php($placeholders = ['nombre' => 'Nombre(s) del tutor', 'apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno', 'telefono_celular' => '10 dígitos', 'telefono_casa' => '10 dígitos', 'correo' => 'correo@ejemplo.com', 'direccion' => 'Calle, número y colonia', 'contacto_adicional' => 'Nombre y teléfono alternativo'])
                         @foreach (['nombre' => 'Nombre(s)', 'apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno', 'telefono_celular' => 'Teléfono celular', 'telefono_casa' => 'Teléfono de casa', 'correo' => 'Correo', 'direccion' => 'Dirección', 'contacto_adicional' => 'Contacto adicional'] as $c => $l)
-                            <div class="campo"><label @class(['requerido' => in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular'])])>{{ $l }}</label><input name="{{ $c }}" value="{{ $t?->{$c} }}" @required(in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular']))></div>
+                            <div class="campo"><label @class(['requerido' => in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular'])])>{{ $l }}</label><input name="{{ $c }}" value="{{ $t?->{$c} }}" placeholder="{{ $placeholders[$c] }}" @required(in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular']))></div>
                         @endforeach
-                        <div class="campo"><label class="requerido">Parentesco</label><input name="parentesco" value="{{ $t?->pivot->parentesco }}" required list="parentescosT"></div>
+                        <div class="campo"><label class="requerido">Parentesco</label><input name="parentesco" value="{{ $t?->pivot->parentesco }}" placeholder="Ej. Madre o tutor legal" required list="parentescosT"></div>
                     </div>
                     <div class="acciones" style="margin-top:12px">
                         <label class="casilla"><input type="hidden" name="es_principal" value="0"><input type="checkbox" name="es_principal" value="1" @checked($t?->pivot->es_principal)><span>Tutor principal</span></label>
@@ -135,7 +136,7 @@
                 </div>
                 @include('parciales.error', ['campo' => 'tutor_id'])
                 <div class="campos">
-                    <div class="campo"><label for="parentescoV" class="requerido">Parentesco con {{ $paciente->nombre }}</label><input id="parentescoV" name="parentesco" required list="parentescosT" maxlength="40"></div>
+                    <div class="campo"><label for="parentescoV" class="requerido">Parentesco con {{ $paciente->nombre }}</label><input id="parentescoV" name="parentesco" placeholder="Ej. Madre o tutor legal" required list="parentescosT" maxlength="40"></div>
                 </div>
                 <div class="acciones" style="margin-top:12px">
                     <label class="casilla"><input type="hidden" name="es_principal" value="0"><input type="checkbox" name="es_principal" value="1"><span>Tutor principal</span></label>
@@ -182,7 +183,7 @@
         <div class="modal-cabecera"><div><p class="etiqueta">Operación crítica</p><h2>Estado del expediente</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <div class="campo"><label for="estado_exp" class="requerido">Nuevo estado</label><select id="estado_exp" name="estado" required>@foreach (\App\Models\Paciente::ESTADOS as $k => $t)<option value="{{ $k }}" @selected($k !== $paciente->estado_expediente && $k === 'suspendido')>{{ $t }}</option>@endforeach</select></div>
-            <div class="campo"><label for="motivo_exp" class="requerido">Motivo</label><textarea id="motivo_exp" name="motivo" required minlength="5"></textarea></div>
+            <div class="campo"><label for="motivo_exp" class="requerido">Motivo</label><textarea id="motivo_exp" name="motivo" placeholder="Explica brevemente el motivo del cambio" required minlength="5"></textarea></div>
             @include('parciales.autorizacion', ['prefijo' => 'estado'])
         </div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn" type="submit">Aplicar</button></div>

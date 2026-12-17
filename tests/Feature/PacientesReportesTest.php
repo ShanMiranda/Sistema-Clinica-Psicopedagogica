@@ -15,6 +15,17 @@ class PacientesReportesTest extends TestCase
         ], $extra);
     }
 
+    public function test_formulario_de_paciente_muestra_placeholders_de_identidad_y_tutores(): void
+    {
+        $admin = $this->usuario(['administrativo']);
+
+        $this->actingAs($admin)->get(route('pacientes.create'))->assertOk()
+            ->assertSee('placeholder="Nombre(s) del paciente"', false)
+            ->assertSee('placeholder="18 caracteres (opcional)"', false)
+            ->assertSee('placeholder="10 dígitos"', false)
+            ->assertSee('placeholder="Ej. Madre o tutor legal"', false);
+    }
+
     public function test_registro_con_folio_tutor_y_deteccion_de_duplicados(): void
     {
         $admin = $this->usuario(['administrativo']);
