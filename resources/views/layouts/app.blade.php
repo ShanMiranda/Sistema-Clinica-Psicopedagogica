@@ -46,13 +46,11 @@
     </div>
     <div class="modal-cuerpo pdf-preview-cuerpo">
         <div class="pdf-preview-controles">
-            <button class="btn-suave btn-peq" id="pdfAnterior" type="button" disabled>‹ Anterior</button>
-            <span id="pdfContador" aria-live="polite">—</span>
-            <button class="btn-suave btn-peq" id="pdfSiguiente" type="button" disabled>Siguiente ›</button>
+            <p class="texto-suave texto-peq">Si la vista no aparece, descarga el archivo para abrirlo.</p>
+            <a class="btn-suave btn-peq" id="pdfDescargar">Descargar PDF</a>
         </div>
-        <div class="pdf-preview-pagina" id="pdfPagina" aria-live="polite">
-            <p id="pdfEstado" role="status">Selecciona un documento PDF.</p>
-            <canvas id="pdfCanvas" role="img" aria-label="Página del documento PDF" hidden></canvas>
+        <div class="pdf-preview-pagina">
+            <iframe id="pdfMarco" title="Vista previa del documento PDF" src="about:blank"></iframe>
         </div>
     </div>
 </dialog>
