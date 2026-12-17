@@ -64,7 +64,7 @@ class RecuperacionYDosFactoresTest extends TestCase
     {
         $t = app(DosFactores::class);
         $coord = $this->usuario(['coordinador'], ['correo' => 'coord@prueba.mx']);
-        $this->actingAs($coord)->get(route('perfil.dos_factores'))->assertOk()->assertSee('Paso 1');
+        $this->actingAs($coord)->get(route('perfil.dos_factores'))->assertOk()->assertSee('Paso 1')->assertSee('placeholder="000000"', false);
         $secreto = session('dos_factores.propuesto');
 
         $this->post(route('perfil.dos_factores.activar'), ['codigo' => '000000', 'contrasena' => self::CLAVE])->assertSessionHasErrors('codigo');

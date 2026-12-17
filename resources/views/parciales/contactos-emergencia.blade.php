@@ -11,7 +11,7 @@
             <summary><strong>{{ $c->nombre_completo }}</strong> <span class="texto-suave">· {{ $c->parentesco }} · {{ $c->telefono }}</span></summary>
             <form method="POST" action="{{ route('contactos.update', $c) }}" class="formulario" style="margin-top:12px">
                 @csrf @method('PUT')
-                @include('parciales.contacto-campos', ['prefijo' => '', 'valores' => $c, 'id' => 'c'.$c->id])
+                @include('parciales.contacto-campos', ['prefijo' => '', 'valores' => $c, 'id' => 'c'.$c->id, 'mostrarPlaceholders' => true])
                 <div class="acciones"><button class="btn-suave btn-peq" type="submit">Guardar cambios</button></div>
             </form>
             @if ($contactos->count() > 1)
@@ -28,7 +28,7 @@
             <summary class="btn-texto">Agregar contacto de emergencia</summary>
             <form method="POST" action="{{ route('contactos.store', $usuario) }}" class="formulario" style="margin-top:12px">
                 @csrf
-                @include('parciales.contacto-campos', ['prefijo' => '', 'valores' => null, 'id' => 'nuevo'])
+                @include('parciales.contacto-campos', ['prefijo' => '', 'valores' => null, 'id' => 'nuevo', 'mostrarPlaceholders' => true])
                 <div class="acciones"><button class="btn-suave btn-peq" type="submit">Agregar contacto</button></div>
             </form>
         </details>

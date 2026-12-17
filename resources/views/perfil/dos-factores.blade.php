@@ -27,7 +27,7 @@
         <div class="panel-cabecera"><div><p class="etiqueta">Paso 2</p><h2>Confirma con un código</h2></div></div>
         <form method="POST" action="{{ route('perfil.dos_factores.activar') }}" class="formulario">
             @csrf
-            <div class="campo"><label for="codigo" class="requerido">Código de 6 dígitos</label><input id="codigo" name="codigo" required inputmode="numeric" autocomplete="one-time-code" maxlength="6">@include('parciales.error', ['campo' => 'codigo'])</div>
+            <div class="campo"><label for="codigo" class="requerido">Código de 6 dígitos</label><input id="codigo" name="codigo" placeholder="000000" required inputmode="numeric" autocomplete="one-time-code" maxlength="6">@include('parciales.error', ['campo' => 'codigo'])</div>
             <div class="campo"><label for="contrasena" class="requerido">Tu contraseña de acceso</label><input type="password" id="contrasena" name="contrasena" required autocomplete="current-password">@include('parciales.error', ['campo' => 'contrasena'])</div>
             <button class="btn" type="submit">Activar verificación en dos pasos</button>
         </form>
@@ -44,7 +44,7 @@
         <div class="panel-cabecera"><div><p class="etiqueta">Cambios</p><h2>Confirma con tu contraseña y un código</h2></div></div>
         <form method="POST" class="formulario">
             @csrf
-            <div class="campo"><label for="codigo" class="requerido">Código actual (o de recuperación para desactivar)</label><input id="codigo" name="codigo" required autocomplete="one-time-code" maxlength="20">@include('parciales.error', ['campo' => 'codigo'])</div>
+            <div class="campo"><label for="codigo" class="requerido">Código actual (o de recuperación para desactivar)</label><input id="codigo" name="codigo" placeholder="Código de la aplicación o de recuperación" required autocomplete="one-time-code" maxlength="20">@include('parciales.error', ['campo' => 'codigo'])</div>
             <div class="campo"><label for="contrasena" class="requerido">Tu contraseña de acceso</label><input type="password" id="contrasena" name="contrasena" required autocomplete="current-password">@include('parciales.error', ['campo' => 'contrasena'])</div>
             <div class="acciones">
                 <button class="btn-suave" type="submit" formaction="{{ route('perfil.dos_factores.codigos') }}">Generar códigos nuevos</button>
