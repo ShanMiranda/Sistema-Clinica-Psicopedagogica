@@ -306,7 +306,15 @@
             if (!f.hora_inicio.value) return;
             const [h, m] = f.hora_inicio.value.split(':').map(Number);
             const fin = h * 60 + m + Number(cfg.duracion);
-            f.hora_fin.value = `${String(Math.floor(fin / 60) % 24).padStart(2, '0')}:${String(fin % 60).padStart(2, '0')}`;
+            const error = f.querySelector('[data-error="hora_fin"]');
+            if (fin >= 24 * 60) {
+                f.hora_fin.value = '';
+                error.textContent = 'La cita debe terminar el mismo día.';
+                pintarDispo('ocupado', error.textContent);
+                return;
+            }
+            error.textContent = '';
+            f.hora_fin.value = `${String(Math.floor(fin / 60)).padStart(2, '0')}:${String(fin % 60).padStart(2, '0')}`;
         });
         ['fecha', 'hora_inicio', 'hora_fin', 'responsable_id', 'coterapeuta_id'].forEach(n => f[n].addEventListener('change', revisarDisponibilidad));
 

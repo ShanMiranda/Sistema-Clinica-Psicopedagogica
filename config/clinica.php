@@ -163,7 +163,6 @@ return [
     ],
 
     'configuraciones' => [
-        'duracion_sesion_minutos' => [60, 'Duración predeterminada de una sesión (minutos)'],
         'intervalo_calendario_minutos' => [15, 'Intervalo para elegir la hora de las citas (minutos)'],
         'horas_correccion_bitacora' => [48, 'Plazo para corregir una bitácora sin autorización (horas)'],
         // Sin efecto práctico (la autorización presencial se usa en el acto); no se muestra en Ajustes.

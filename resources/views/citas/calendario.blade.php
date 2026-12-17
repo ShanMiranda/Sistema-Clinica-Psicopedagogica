@@ -93,10 +93,10 @@
                     @foreach ($especialistas->filter->puedeSerResponsable() as $e)<option value="{{ $e->id }}">{{ $e->nombre_completo }}</option>@endforeach</select>
                 <span class="error-campo" data-error="responsable_id"></span>
             </div>
-            <div class="campo"><label for="agFecha" class="requerido">Fecha</label><input type="date" id="agFecha" name="fecha" required min="{{ today()->toDateString() }}"><span class="error-campo" data-error="fecha"></span></div>
+            <div class="campo"><label for="agFecha" class="requerido">Fecha</label><input type="date" id="agFecha" name="fecha" required min="{{ today()->toDateString() }}" max="{{ today()->addMonthsNoOverflow(3)->toDateString() }}"><span class="error-campo" data-error="fecha"></span></div>
             <div class="campos">
                 <div class="campo"><label for="agInicio" class="requerido">Inicio</label><input type="time" id="agInicio" name="hora_inicio" required step="{{ $config['intervalo'] * 60 }}"></div>
-                <div class="campo"><label for="agFin" class="requerido">Término</label><input type="time" id="agFin" name="hora_fin" required step="{{ $config['intervalo'] * 60 }}"><span class="error-campo" data-error="hora_fin"></span></div>
+                <div class="campo"><label for="agFin" class="requerido">Término (60 minutos)</label><input type="time" id="agFin" name="hora_fin" required step="{{ $config['intervalo'] * 60 }}" readonly><span class="error-campo" data-error="hora_fin"></span></div>
             </div>
             <label class="casilla"><input type="checkbox" id="agRequiereCo" name="requiere_coterapeuta" value="1"><span>Requiere co-terapeuta</span></label>
             <div class="campo oculto" id="campoCo">
