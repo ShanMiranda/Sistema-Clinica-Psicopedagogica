@@ -87,6 +87,31 @@ class PacientesReportesTest extends TestCase
         $this->assertDatabaseHas('terapeuta_paciente', ['usuario_id' => $t->id, 'origen' => 'registro']);
     }
 
+    public function test_terapeuta_no_puede_registrarse_a_si_mismo_como_paciente(): void
+    {
+        $terapeuta = $this->usuario(['terapeuta'], ['nombre' => 'Mariana']);
+        $terapeuta->perfil->forceFill([
+            'apellido_paterno' => 'Gomez',
+            'apellido_materno' => 'Salas',
+            'fecha_nacimiento' => '1998-04-12',
+            'curp' => 'GOSM980412MDFMLR06',
+        ])->save();
+        $datos = $this->datos([
+            'nombre' => 'Mariana',
+            'apellido_paterno' => 'Gomez',
+            'apellido_materno' => 'Salas',
+            'fecha_nacimiento' => '1998-04-12',
+            'sexo' => 'femenino',
+            'curp' => 'GOSM980412MDFMLR06',
+        ]);
+
+        $this->actingAs($terapeuta)->post(route('pacientes.store'), $datos)->assertSessionHasErrors('nombre');
+
+        $datos['curp'] = null;
+        $this->post(route('pacientes.store'), $datos)->assertSessionHasErrors('nombre');
+        $this->assertSame(0, Paciente::count());
+    }
+
     public function test_reporte_mensual_pdf_solo_del_mes_y_sin_datos_clinicos(): void
     {
         $admin = $this->usuario(['administrativo']);
