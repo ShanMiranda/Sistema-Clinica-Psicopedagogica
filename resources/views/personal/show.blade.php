@@ -69,8 +69,9 @@
                             <td class="texto-peq">{{ number_format($d->tamano_bytes / 1024, 0) }} KB</td>
                             <td class="texto-peq">{{ $d->created_at->format('d/m/Y') }}@if ($d->subido_por === $usuario->id)<br>por el colaborador @endif</td>
                             <td><x-estado :valor="$d->estado_revision" :etiquetas="\App\Models\DocumentoPersonal::ESTADOS_REVISION" />
-                                @if ($d->estado_revision === 'rechazado')<br><span class="texto-suave texto-peq">{{ $d->motivo_rechazo }}</span>@endif</td>
-                            <td>@if ($d->trashed())<span class="estado estado-reagendada">Reemplazado</span>@elseif ($d->estado_revision === 'aprobado')<span class="estado estado-activa">Vigente</span>@else<span class="texto-suave">—</span>@endif</td>
+                                @if ($d->aprobacion_cancelada)<br><span class="texto-suave texto-peq">Motivo de cancelación: {{ $d->motivo_cancelacion }}</span>
+                                @elseif ($d->estado_revision === 'rechazado')<br><span class="texto-suave texto-peq">{{ $d->motivo_rechazo }}</span>@endif</td>
+                            <td>@if ($d->aprobacion_cancelada)<span class="estado estado-reagendada">Aprobación cancelada</span>@elseif ($d->trashed())<span class="estado estado-reagendada">Reemplazado</span>@elseif ($d->estado_revision === 'aprobado')<span class="estado estado-activa">Vigente</span>@else<span class="texto-suave">—</span>@endif</td>
                             <td class="acciones fin"><a href="{{ route('documentos.show', $d->id) }}" data-pdf-preview data-pdf-title="{{ $d->tipo_legible }}" class="btn-texto">Ver</a><a href="{{ route('documentos.show', [$d->id, 'descargar' => 1]) }}" class="btn-texto">Descargar</a>
                                 @if ($d->estado_revision === 'en_revision' && ! $d->trashed())
                                     @can('personal.documentos.gestionar')
@@ -79,6 +80,13 @@
                                             <form method="POST" action="{{ route('documentos.rechazar', $d) }}" class="formulario">@csrf
                                                 <div class="campo"><label for="motivo-{{ $d->id }}">Motivo del rechazo</label><input id="motivo-{{ $d->id }}" name="motivo" placeholder="Indica qué debe corregirse" required minlength="5" maxlength="500"></div>
                                                 <button class="btn-peligro btn-peq" type="submit">Rechazar documento</button></form></details>
+                                    @endcan
+                                @elseif ($d->estado_revision === 'aprobado' && ! $d->trashed())
+                                    @can('personal.documentos.gestionar')
+                                        <details class="desplegable-en-linea"><summary class="btn-texto">Cancelar aprobación</summary>
+                                            <form method="POST" action="{{ route('documentos.cancelar-aprobacion', $d) }}" class="formulario" data-confirmar="¿Cancelar la aprobación? El PDF se conservará en el historial.">@csrf
+                                                <div class="campo"><label for="motivo-cancelar-{{ $d->id }}">Motivo de cancelación</label><input id="motivo-cancelar-{{ $d->id }}" name="motivo" placeholder="Indica por qué se cancela" required minlength="5" maxlength="500"></div>
+                                                <button class="btn-peligro btn-peq" type="submit">Cancelar aprobación</button></form></details>
                                     @endcan
                                 @endif</td>
                         </tr>

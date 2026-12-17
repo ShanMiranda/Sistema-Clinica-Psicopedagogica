@@ -106,6 +106,51 @@ class DocumentosPersonal
         });
     }
 
+    public function cancelarAprobacion(DocumentoPersonal $doc, string $motivo, Usuario $coordinador): void
+    {
+        DB::transaction(function () use ($doc, $motivo, $coordinador) {
+            $perfil = PerfilPersonal::whereKey($doc->perfil_personal_id)->lockForUpdate()->firstOrFail();
+            $doc = DocumentoPersonal::where('perfil_personal_id', $perfil->id)->whereKey($doc->id)->lockForUpdate()->firstOrFail();
+
+            if ($doc->estado_revision !== 'aprobado') {
+                throw ValidationException::withMessages([
+                    'documento' => 'Solo se puede cancelar la aprobación de un documento aprobado y vigente.',
+                ]);
+            }
+
+            $antes = [
+                'estado_revision' => $doc->estado_revision,
+                'revisado_por' => $doc->revisado_por,
+                'revisado_en' => $doc->revisado_en,
+                'motivo_rechazo' => $doc->motivo_rechazo,
+                'deleted_at' => $doc->deleted_at,
+            ];
+            $doc->forceFill(['motivo_rechazo' => DocumentoPersonal::PREFIJO_MOTIVO_CANCELACION.$motivo])->save();
+            $doc->delete();
+
+            $despues = [
+                'estado_revision' => $doc->estado_revision,
+                'revisado_por' => $doc->revisado_por,
+                'revisado_en' => $doc->revisado_en,
+                'deleted_at' => $doc->deleted_at,
+                'motivo_rechazo' => $doc->motivo_rechazo,
+            ];
+            Auditoria::registrar(
+                'cancelar_aprobacion_documento',
+                'personal',
+                "Aprobación del documento {$doc->tipo_legible} de {$perfil->usuario->nombre_completo} cancelada",
+                $doc,
+                $antes,
+                $despues,
+                $motivo,
+                actor: $coordinador,
+            );
+            Notificador::enviar($perfil->usuario, 'documento.aprobacion_cancelada', 'Aprobación cancelada',
+                "La coordinación canceló la aprobación de tu documento «{$doc->tipo_legible}». Motivo: {$motivo}",
+                route('perfil.show').'#expediente', $doc);
+        });
+    }
+
     private function crear(PerfilPersonal $perfil, string $tipo, UploadedFile $archivo, Usuario $actor, array $estado): DocumentoPersonal
     {
         return $perfil->documentos()->create(

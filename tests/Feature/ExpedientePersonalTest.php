@@ -130,6 +130,62 @@ class ExpedientePersonalTest extends TestCase
     }
 
     #[Test]
+    public function cancelar_aprobacion_conserva_pdf_historial_y_permite_otra_carga(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $terapeuta = $this->usuario(['terapeuta']);
+        $this->actingAs($coord)->post(route('documentos.store', $terapeuta), [
+            'tipo' => 'ine', 'archivo' => $this->pdf('ine-aprobado.pdf'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $doc = DocumentoPersonal::firstOrFail();
+        $id = $doc->id;
+        $ruta = $doc->ruta;
+        $revisadoPor = $doc->revisado_por;
+        $revisadoEn = $doc->revisado_en->toISOString();
+        $motivo = 'La aprobación se asignó por error';
+
+        $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), [
+            'tipo' => 'curp', 'archivo' => $this->pdf('curp-en-revision.pdf'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $pendiente = DocumentoPersonal::where('tipo', 'curp')->firstOrFail();
+        $this->actingAs($coord)->post(route('documentos.cancelar-aprobacion', $pendiente), ['motivo' => $motivo])
+            ->assertSessionHasErrors('documento');
+        $this->assertSame('en_revision', $pendiente->fresh()->estado_revision);
+
+        $this->actingAs($terapeuta)->post(route('documentos.cancelar-aprobacion', $doc), ['motivo' => $motivo])->assertForbidden();
+        $this->actingAs($coord)->post(route('documentos.cancelar-aprobacion', $doc), ['motivo' => ''])->assertSessionHasErrors('motivo');
+        $this->post(route('documentos.cancelar-aprobacion', $doc), ['motivo' => $motivo])
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $cancelado = DocumentoPersonal::withTrashed()->findOrFail($id);
+        $this->assertSoftDeleted($cancelado);
+        $this->assertTrue($cancelado->aprobacion_cancelada);
+        $this->assertSame($motivo, $cancelado->motivo_cancelacion);
+        $this->assertSame('aprobado', $cancelado->estado_revision);
+        $this->assertSame($revisadoPor, $cancelado->revisado_por);
+        $this->assertSame($revisadoEn, $cancelado->revisado_en->toISOString());
+        $this->assertTrue(Storage::disk('local')->exists($ruta));
+        $this->assertDatabaseHas('auditoria_movimientos', [
+            'accion' => 'cancelar_aprobacion_documento', 'auditable_id' => $id, 'justificacion' => $motivo,
+        ]);
+        $this->assertDatabaseHas('notificaciones', [
+            'usuario_id' => $terapeuta->id, 'tipo' => 'documento.aprobacion_cancelada',
+        ]);
+        $this->actingAs($coord)->get(route('personal.show', $terapeuta))
+            ->assertOk()->assertSee('Aprobación cancelada')->assertSee($motivo);
+
+        $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), [
+            'tipo' => 'ine', 'archivo' => $this->pdf('ine-nuevo.pdf'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSoftDeleted($cancelado);
+        $this->assertDatabaseHas('documentos_personal', [
+            'perfil_personal_id' => $terapeuta->perfil->id, 'tipo' => 'ine', 'estado_revision' => 'en_revision', 'deleted_at' => null,
+        ]);
+    }
+
+    #[Test]
     public function el_expediente_indica_los_documentos_pendientes(): void
     {
         Storage::fake('local');

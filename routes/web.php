@@ -111,6 +111,7 @@ Route::middleware(['auth', 'cuenta.activa', 'clinica'])->group(function () {
         Route::post('/personal/{usuario}/documentos/aprobar-lote', [DocumentoPersonalController::class, 'aprobarLote'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.aprobar-lote');
         Route::post('/documentos/{documento}/aprobar', [DocumentoPersonalController::class, 'aprobar'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.aprobar');
         Route::post('/documentos/{documento}/rechazar', [DocumentoPersonalController::class, 'rechazar'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.rechazar');
+        Route::post('/documentos/{documento}/cancelar-aprobacion', [DocumentoPersonalController::class, 'cancelarAprobacion'])->middleware('permiso:personal.documentos.gestionar')->name('documentos.cancelar-aprobacion');
     });
     Route::get('/documentos/{documento}', [DocumentoPersonalController::class, 'show'])->name('documentos.show');
 
