@@ -52,14 +52,45 @@ class DocumentosPersonal
 
     public function aprobar(DocumentoPersonal $doc, Usuario $coordinador): void
     {
-        $this->exigirEnRevision($doc);
         DB::transaction(function () use ($doc, $coordinador) {
-            $this->retirarAnteriores($doc->tipo, $doc->perfil_personal_id); // primero se retira el vigente: solo puede haber uno aprobado por tipo
-            $doc->forceFill(['estado_revision' => 'aprobado', 'revisado_por' => $coordinador->id, 'revisado_en' => now(), 'motivo_rechazo' => null])->save();
-            Auditoria::registrar('aprobar_documento', 'personal', "Documento {$doc->tipo_legible} de {$doc->perfil->usuario->nombre_completo} aprobado", $doc,
-                ['estado_revision' => 'en_revision'], ['estado_revision' => 'aprobado']);
-            Notificador::enviar($doc->perfil->usuario, 'documento.aprobado', 'Documento aprobado',
-                "La coordinación aprobó tu documento «{$doc->tipo_legible}».", route('perfil.show').'#expediente', $doc);
+            $perfil = PerfilPersonal::whereKey($doc->perfil_personal_id)->lockForUpdate()->firstOrFail();
+            $doc = DocumentoPersonal::where('perfil_personal_id', $perfil->id)->whereKey($doc->id)->lockForUpdate()->firstOrFail();
+            $this->aprobarEnTransaccion($doc, $coordinador);
+        });
+    }
+
+    public function aprobarLote(PerfilPersonal $perfil, array $ids, Usuario $coordinador): int
+    {
+        return DB::transaction(function () use ($perfil, $ids, $coordinador) {
+            PerfilPersonal::whereKey($perfil->id)->lockForUpdate()->firstOrFail();
+            $documentos = DocumentoPersonal::where('perfil_personal_id', $perfil->id)
+                ->whereKey(array_map('intval', $ids))->lockForUpdate()->get();
+
+            if ($documentos->count() !== count($ids)) {
+                throw ValidationException::withMessages([
+                    'documentos' => 'Selecciona documentos vigentes de este expediente.',
+                ]);
+            }
+
+            if ($documentos->contains(fn ($doc) => $doc->estado_revision !== 'en_revision')) {
+                throw ValidationException::withMessages([
+                    'documentos' => 'Solo se pueden aprobar documentos que sigan en revisión.',
+                ]);
+            }
+
+            $tipoDuplicado = $documentos->filter(fn ($doc) => $doc->tipo !== 'constancia_curso')
+                ->groupBy('tipo')->first(fn ($grupo) => $grupo->count() > 1);
+            if ($tipoDuplicado) {
+                throw ValidationException::withMessages([
+                    'documentos' => 'Selecciona como máximo un documento de cada apartado, excepto constancias de cursos.',
+                ]);
+            }
+
+            foreach ($documentos as $doc) {
+                $this->aprobarEnTransaccion($doc, $coordinador);
+            }
+
+            return $documentos->count();
         });
     }
 
@@ -135,6 +166,22 @@ class DocumentosPersonal
         if ($tipo !== 'constancia_curso') {
             $perfil->documentos()->where('tipo', $tipo)->where('estado_revision', 'rechazado')->delete();
         }
+    }
+
+    private function aprobarEnTransaccion(DocumentoPersonal $doc, Usuario $coordinador): void
+    {
+        $this->exigirEnRevision($doc);
+        $this->retirarAnteriores($doc->tipo, $doc->perfil_personal_id);
+        $doc->forceFill([
+            'estado_revision' => 'aprobado',
+            'revisado_por' => $coordinador->id,
+            'revisado_en' => now(),
+            'motivo_rechazo' => null,
+        ])->save();
+        Auditoria::registrar('aprobar_documento', 'personal', "Documento {$doc->tipo_legible} de {$doc->perfil->usuario->nombre_completo} aprobado", $doc,
+            ['estado_revision' => 'en_revision'], ['estado_revision' => 'aprobado']);
+        Notificador::enviar($doc->perfil->usuario, 'documento.aprobado', 'Documento aprobado',
+            "La coordinación aprobó tu documento «{$doc->tipo_legible}».", route('perfil.show').'#expediente', $doc);
     }
 
     /** Un documento aprobado sustituye al aprobado anterior del mismo tipo (excepto constancias), que se conserva como histórico. */

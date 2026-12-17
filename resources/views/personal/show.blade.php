@@ -41,13 +41,30 @@
         <section class="panel" id="expediente">
             <div class="panel-cabecera"><div><p class="etiqueta">Confidencial · solo coordinación</p><h2>Expediente documental</h2><p>Cada consulta queda registrada en la auditoría. El colaborador puede enviar sus documentos pendientes desde «Mi perfil»; aquí se aprueban o rechazan.</p></div></div>
             @if ($p)@include('parciales.expediente-documental', ['perfil' => $p])@endif
+            @if ($documentos->contains(fn ($d) => $d->estado_revision === 'en_revision' && ! $d->trashed()))
+                @can('personal.documentos.gestionar')
+                    <form id="aprobar-documentos" method="POST" action="{{ route('documentos.aprobar-lote', $usuario) }}" class="acciones fin" style="margin:14px 0" data-confirmar="Se aprobarán únicamente los PDF seleccionados.">
+                        @csrf
+                        <span class="texto-suave texto-peq">Selecciona uno o varios PDF en revisión.</span>
+                        @include('parciales.error', ['campo' => 'documentos'])
+                        <button class="btn" type="submit">Aprobar seleccionados</button>
+                    </form>
+                @endcan
+            @endif
             <div class="tabla-contenedor">
                 <table class="tabla">
                     <thead><tr><th>Documento</th><th>Archivo</th><th>Tamaño</th><th>Cargado</th><th>Revisión</th><th>Vigencia</th><th></th></tr></thead>
                     <tbody>
                     @forelse ($documentos as $d)
                         <tr>
-                            <td><strong>{{ $d->tipo_legible }}</strong></td>
+                            <td>
+                                @if ($d->estado_revision === 'en_revision' && ! $d->trashed())
+                                    @can('personal.documentos.gestionar')
+                                        <input type="checkbox" name="documentos[]" value="{{ $d->id }}" form="aprobar-documentos" aria-label="Seleccionar {{ $d->tipo_legible }} para aprobación">
+                                    @endcan
+                                @endif
+                                <strong>{{ $d->tipo_legible }}</strong>
+                            </td>
                             <td class="texto-peq">{{ $d->nombre_original }}</td>
                             <td class="texto-peq">{{ number_format($d->tamano_bytes / 1024, 0) }} KB</td>
                             <td class="texto-peq">{{ $d->created_at->format('d/m/Y') }}@if ($d->subido_por === $usuario->id)<br>por el colaborador @endif</td>

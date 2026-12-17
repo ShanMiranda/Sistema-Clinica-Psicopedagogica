@@ -51,6 +51,49 @@ class ExpedientePersonalTest extends TestCase
     }
 
     #[Test]
+    public function coordinacion_aprueba_varios_documentos_en_lote(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $terapeuta = $this->usuario(['terapeuta']);
+
+        foreach (['ine', 'curp'] as $tipo) {
+            $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), [
+                'tipo' => $tipo,
+                'archivo' => $this->pdf("{$tipo}.pdf"),
+            ])->assertRedirect()->assertSessionHasNoErrors();
+        }
+
+        $ids = DocumentoPersonal::where('perfil_personal_id', $terapeuta->perfil->id)->pluck('id')->all();
+        $this->actingAs($coord)->get(route('personal.show', $terapeuta))
+            ->assertOk()->assertSee('Aprobar seleccionados');
+
+        $this->post(route('documentos.aprobar-lote', $terapeuta), ['documentos' => $ids])
+            ->assertRedirect(route('personal.show', $terapeuta).'#expediente')
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(2, DocumentoPersonal::whereIn('id', $ids)->where('estado_revision', 'aprobado')->count());
+    }
+
+    #[Test]
+    public function la_aprobacion_masiva_se_limita_al_expediente_y_a_coordinacion(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador']);
+        $terapeuta = $this->usuario(['terapeuta']);
+        $otro = $this->usuario(['terapeuta']);
+        $this->actingAs($terapeuta)->post(route('perfil.documentos.store'), ['tipo' => 'ine', 'archivo' => $this->pdf()]);
+        $documento = DocumentoPersonal::firstOrFail();
+
+        $this->actingAs($terapeuta)->post(route('documentos.aprobar-lote', $terapeuta), ['documentos' => [$documento->id]])
+            ->assertForbidden();
+        $this->actingAs($coord)->post(route('documentos.aprobar-lote', $otro), ['documentos' => [$documento->id]])
+            ->assertSessionHasErrors('documentos');
+
+        $this->assertSame('en_revision', $documento->fresh()->estado_revision);
+    }
+
+    #[Test]
     public function el_mismo_pdf_no_se_acepta_en_dos_apartados(): void
     {
         Storage::fake('local');
