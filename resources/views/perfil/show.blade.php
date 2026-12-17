@@ -13,7 +13,7 @@
 @endsection
 @section('contenido')
 <div class="rejilla rejilla-lateral">
-    {{-- Columna izquierda: identidad, fotografía, contacto, contactos de emergencia y seguridad --}}
+    {{-- Columna izquierda: identidad, fotografía y contacto --}}
     <div>
         <section class="panel" style="text-align:center">
             <div class="avatar grande" style="margin:6px auto 14px">
@@ -56,21 +56,9 @@
             </form>
         </section>
 
-        @include('parciales.contactos-emergencia', ['usuario' => $yo])
-
-        <section class="panel">
-            <div class="panel-cabecera"><div><p class="etiqueta">Seguridad</p><h2>Contraseñas</h2></div></div>
-            <div class="acciones">
-                <a href="{{ route('cuenta.contrasena') }}" class="btn-suave">Cambiar contraseña de acceso</a>
-                @if ($yo->esCoordinador())
-                    <a href="{{ route('cuenta.seguridad') }}" class="btn-suave">Cambiar contraseña de seguridad</a>
-                    <a href="{{ route('perfil.dos_factores') }}" class="btn-suave">Verificación en dos pasos: {{ $yo->tieneDosFactores() ? 'activa' : 'inactiva' }}</a>
-                @endif
-            </div>
-        </section>
     </div>
 
-    {{-- Columna derecha: datos registrados, corrección y documentos. --}}
+    {{-- Columna derecha: datos registrados, expediente y apartados complementarios. --}}
     <div>
         <section class="panel">
             <div class="panel-cabecera"><div><p class="etiqueta">Información personal</p><h2>Datos registrados</h2><p>Los datos personales y profesionales se corrigen con autorización de la coordinación.</p></div></div>
@@ -150,6 +138,21 @@
             @include('parciales.error', ['campo' => 'archivo'])
         </section>
         @endif
+
+        <div class="rejilla rejilla-2">
+            @include('parciales.contactos-emergencia', ['usuario' => $yo])
+
+            <section class="panel">
+                <div class="panel-cabecera"><div><p class="etiqueta">Seguridad</p><h2>Contraseñas</h2></div></div>
+                <div class="acciones">
+                    <a href="{{ route('cuenta.contrasena') }}" class="btn-suave">Cambiar contraseña de acceso</a>
+                    @if ($yo->esCoordinador())
+                        <a href="{{ route('cuenta.seguridad') }}" class="btn-suave">Cambiar contraseña de seguridad</a>
+                        <a href="{{ route('perfil.dos_factores') }}" class="btn-suave">Verificación en dos pasos: {{ $yo->tieneDosFactores() ? 'activa' : 'inactiva' }}</a>
+                    @endif
+                </div>
+            </section>
+        </div>
     </div>
 </div>
 
