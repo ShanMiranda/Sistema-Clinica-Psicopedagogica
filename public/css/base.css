@@ -439,16 +439,17 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
     z-index: 30;
     display: flex;
     align-items: center;
-    padding: 8px;
+    padding: 9px;
     background: var(--superficie);
     border: 1px solid var(--borde);
     border-radius: 18px;
     box-shadow: 0 12px 30px var(--sombra);
+    backdrop-filter: blur(12px);
     max-width: calc(100vw - 24px);
 }
 .barra-enlaces {
     display: flex;
-    gap: 2px;
+    gap: 3px;
     margin-right: 6px;
     overflow-x: auto;
     max-width: 1120px;
@@ -470,11 +471,12 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
     font: inherit;
     text-decoration: none;
     cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
 }
 .barra-enlaces .icono {
     display: grid;
     place-items: center;
-    width: 30px; height: 30px;
+    width: 32px; height: 32px;
     border-radius: 9px;
     color: var(--primario);
     background: var(--acento);
@@ -482,6 +484,8 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
 .barra-enlaces small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .66rem; font-weight: 700; text-align: center; line-height: 1.1; }
 .barra-enlaces a:hover, .barra-enlaces button:hover, .barra-enlaces a.activo { background: var(--acento); color: var(--primario-hover); }
 .barra-enlaces a.activo .icono, .barra-enlaces a:hover .icono { background: var(--primario); color: #fff; }
+.barra-enlaces a:hover, .barra-enlaces button:hover { transform: translateY(-2px); }
+.barra-enlaces a:focus-visible, .barra-enlaces button:focus-visible, .barra-alternar:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
 .barra-grupo { display: flex; gap: 2px; flex: none; }
 .barra-separador { width: 1px; align-self: stretch; margin: 6px 4px; background: var(--borde); flex: none; }
 .barra-alternar {

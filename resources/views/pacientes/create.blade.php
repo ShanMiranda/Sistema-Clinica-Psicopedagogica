@@ -1,7 +1,7 @@
 @extends('layouts.app', ['tituloPagina' => 'Nuevo paciente'])
 @section('encabezado')
     <x-encabezado titulo="Registro de paciente" etiqueta="Pacientes · Nuevo expediente" descripcion="Datos del paciente y de sus tutores responsables. El folio se asigna automáticamente.">
-        <a href="{{ route('pacientes.index') }}" class="btn-borde">‹ Directorio</a>
+        <a href="{{ route('pacientes.index') }}" class="btn-borde" data-regresar>‹ Directorio</a>
     </x-encabezado>
 @endsection
 @section('contenido')
@@ -48,7 +48,7 @@
         <datalist id="parentescos"><option>Madre</option><option>Padre</option><option>Abuela</option><option>Abuelo</option><option>Tía</option><option>Tío</option><option>Tutor legal</option></datalist>
     </section>
 
-    <div class="acciones fin"><a href="{{ route('pacientes.index') }}" class="btn-borde">Cancelar</a><button class="btn" type="submit">Registrar paciente</button></div>
+    <div class="acciones fin"><a href="{{ route('pacientes.index') }}" class="btn-borde" data-regresar>Cancelar</a><button class="btn" type="submit">Registrar paciente</button></div>
 </form>
 @endsection
 @push('scripts')<script src="{{ asset('js/pacientes.js') }}?v={{ config('app.version_recursos') }}"></script>@endpush

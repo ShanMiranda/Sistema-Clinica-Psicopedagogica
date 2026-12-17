@@ -5,7 +5,7 @@
 @section('encabezado')
     <x-encabezado :titulo="$cita->paciente->nombre_completo" etiqueta="Cita #{{ $cita->id }} · {{ $cita->etiquetaSituacion() }}"
         :descripcion="ucfirst($cita->inicia_en->translatedFormat('l j \d\e F \d\e Y')).' · '.$cita->inicia_en->format('H:i').'–'.$cita->termina_en->format('H:i')">
-        <a href="{{ route('calendario') }}" class="btn-borde">‹ Calendario</a>
+        <a href="{{ route('calendario') }}" class="btn-borde" data-regresar>‹ Calendario</a>
     </x-encabezado>
 @endsection
 @section('contenido')

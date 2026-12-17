@@ -2,7 +2,7 @@
 @section('encabezado')
     <x-encabezado :titulo="$usuario ? 'Editar perfil' : 'Alta directa de colaborador'" etiqueta="Personal"
         :descripcion="$usuario ? $usuario->nombre_completo.' · los datos críticos se modifican desde el expediente con autorización.' : 'La persona deberá cambiar la contraseña temporal en su primer acceso.'">
-        <a href="{{ $usuario ? route('personal.show', $usuario) : route('personal.index') }}" class="btn-borde">‹ Volver</a>
+        <a href="{{ $usuario ? route('personal.show', $usuario) : route('personal.index') }}" class="btn-borde" data-regresar>‹ Volver</a>
     </x-encabezado>
 @endsection
 @section('contenido')

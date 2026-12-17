@@ -2,10 +2,11 @@
 
 @section('encabezado')
     <x-encabezado titulo="Hola, {{ $yo->perfil?->nombre ?? 'bienvenido' }}" etiqueta="Clínica Jean Piaget · Panel principal"
-        descripcion="{{ ucfirst(now()->translatedFormat('l j \d\e F \d\e Y')) }} · Resumen de acuerdo con tus roles: {{ $yo->roles->sortBy('prioridad')->pluck('nombre')->implode(', ') }}." />
+        descripcion="{{ ucfirst(now()->translatedFormat('l j \d\e F \d\e Y')) }} · Resumen del rol activo: {{ $rolActivo?->nombre ?? 'Sin rol' }}." />
 @endsection
 
 @section('contenido')
+    @php($puedeRegistrarAsistencia = $yo->tienePermisoEnRol('citas.asistencia') || ($rolActivo?->es_clinico && $yo->tienePermisoEnRol('bitacora.registrar')))
     {{-- ======================= Coordinación ======================= --}}
     @if (isset($s['supervision']) || isset($s['agenda']))
         <h2 class="grupo-titulo">{{ isset($s['supervision']) ? 'Coordinación' : 'Agenda de la clínica' }}</h2>
@@ -55,8 +56,8 @@
                 <div class="panel-cabecera">
                     <div><p class="etiqueta">Recepción</p><h2>Citas del día</h2><p>Registra la asistencia conforme llegan los pacientes.</p></div>
                     <div class="acciones">
-                        @can('citas.agendar')<a href="{{ route('calendario', ['agendar' => 1]) }}" class="btn btn-peq"><svg class="ico"><use href="#i-mas"/></svg>Agendar</a>@endcan
-                        @can('reportes.mensual')<a href="{{ route('reportes.index') }}" class="btn-suave btn-peq">Reporte mensual</a>@endcan
+                        @if ($yo->tienePermisoEnRol('citas.agendar') && $yo->can('citas.agendar'))<a href="{{ route('calendario', ['agendar' => 1]) }}" class="btn btn-peq"><svg class="ico"><use href="#i-mas"/></svg>Agendar</a>@endif
+                        @if ($yo->tienePermisoEnRol('reportes.mensual') && $yo->can('reportes.mensual'))<a href="{{ route('reportes.index') }}" class="btn-suave btn-peq">Reporte mensual</a>@endif
                     </div>
                 </div>
                 <div class="tabla-contenedor">
@@ -72,7 +73,7 @@
                                 <td><span class="chip-color" style="background:{{ $c->area->color }}"></span>{{ $c->area->nombre }}</td>
                                 <td><x-estado :valor="$c->situacion()" :etiquetas="\App\Models\Cita::SITUACIONES" /></td>
                                 <td class="acciones fin">
-                                    @if ($c->estado === 'programada' && $yo->can('registrarAsistencia', $c))
+                                    @if ($c->estado === 'programada' && $puedeRegistrarAsistencia && $yo->can('registrarAsistencia', $c))
                                         @if ($c->admiteRegistrarAsistio())
                                             <form method="POST" action="{{ route('citas.asistencia', $c) }}" class="en-linea">@csrf<input type="hidden" name="asistio" value="1"><button class="btn btn-peq" type="submit">Asistió</button></form>
                                         @endif

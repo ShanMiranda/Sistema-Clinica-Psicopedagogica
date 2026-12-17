@@ -3,7 +3,7 @@
 @section('encabezado')
     <x-encabezado :titulo="$paciente->nombre_completo" etiqueta="Expediente {{ $paciente->folio }}"
         :descripcion="$paciente->edad_legible.' · '.($paciente->area?->nombre ?? 'Área por definir').' · Registrado el '.$paciente->created_at->format('d/m/Y')">
-        <a href="{{ route('pacientes.index') }}" class="btn-borde">‹ Directorio</a>
+        <a href="{{ route('pacientes.index') }}" class="btn-borde" data-regresar>‹ Directorio</a>
         @can('editar', $paciente)<a href="{{ route('pacientes.edit', $paciente) }}" class="btn-suave"><svg class="ico"><use href="#i-editar"/></svg>Editar</a>@endcan
     </x-encabezado>
 @endsection

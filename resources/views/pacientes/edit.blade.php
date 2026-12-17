@@ -1,7 +1,7 @@
 @extends('layouts.app', ['tituloPagina' => 'Editar paciente'])
 @section('encabezado')
     <x-encabezado titulo="Editar expediente" etiqueta="Expediente {{ $paciente->folio }}" :descripcion="$paciente->nombre_completo">
-        <a href="{{ route('pacientes.show', $paciente) }}" class="btn-borde">‹ Expediente</a>
+        <a href="{{ route('pacientes.show', $paciente) }}" class="btn-borde" data-regresar>‹ Expediente</a>
     </x-encabezado>
 @endsection
 @section('contenido')

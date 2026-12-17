@@ -28,7 +28,7 @@
 <nav class="barra-rapida" id="barraRapida" aria-label="Navegación principal">
     <div class="barra-enlaces" id="barraEnlaces">
         @foreach ($grupos as $titulo => $enlaces)
-            @php $visibles = array_filter($enlaces, fn ($e) => (empty($e['permisos']) || $yo->tieneAlgunPermiso(...$e['permisos'])) && (empty($e['sin']) || ! $yo->tienePermiso($e['sin']))); @endphp
+            @php $visibles = array_filter($enlaces, fn ($e) => (empty($e['permisos']) || $yo->tieneAlgunPermisoEnRol(...$e['permisos'])) && (empty($e['sin']) || ! $yo->tienePermisoEnRol($e['sin']))); @endphp
             @continue(empty($visibles))
             @unless ($loop->first)<span class="barra-separador" aria-hidden="true"></span>@endunless
             <div class="barra-grupo" role="group" aria-label="{{ $titulo }}" title="{{ $titulo }}">

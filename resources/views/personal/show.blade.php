@@ -1,7 +1,7 @@
 @extends('layouts.app', ['tituloPagina' => $usuario->nombre_completo])
 @section('encabezado')
     <x-encabezado :titulo="$usuario->nombre_completo" etiqueta="Personal · Expediente del colaborador" :descripcion="$usuario->correo.' · '.(\App\Models\Usuario::ESTADOS[$usuario->estado])">
-        <a href="{{ route('personal.index') }}" class="btn-borde">‹ Equipo</a>
+        <a href="{{ route('personal.index') }}" class="btn-borde" data-regresar>‹ Equipo</a>
         @can('personal.gestionar')<a href="{{ route('personal.edit', $usuario) }}" class="btn-suave"><svg class="ico"><use href="#i-editar"/></svg>Editar perfil</a>@endcan
     </x-encabezado>
 @endsection

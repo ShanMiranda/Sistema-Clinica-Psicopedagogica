@@ -244,6 +244,16 @@
 
     /* ------------------------------------------------------------- Alertas y selects */
     document.addEventListener('click', e => {
+        const regresar = e.target.closest('a[data-regresar]');
+        if (regresar && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && document.referrer) {
+            const anterior = new URL(document.referrer, window.location.href);
+            if (anterior.origin === window.location.origin && window.history.length > 1) {
+                e.preventDefault();
+                window.history.back();
+                return;
+            }
+        }
+
         const cerrar = e.target.closest('[data-cerrar-alerta]');
         if (cerrar) cerrar.closest('.alerta')?.remove();
 

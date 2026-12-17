@@ -123,6 +123,19 @@ class Usuario extends Authenticatable
         return false;
     }
 
+    /** Permisos del rol activo para presentación; la autorización efectiva sigue usando tienePermiso(). */
+    public function tienePermisoEnRol(string $clave): bool
+    {
+        return $this->estado === 'activa'
+            && ($this->rolActivo()?->permisos->contains('clave', $clave) ?? false);
+    }
+
+    public function tieneAlgunPermisoEnRol(string ...$claves): bool
+    {
+        return $this->estado === 'activa'
+            && ($this->rolActivo()?->permisos->whereIn('clave', $claves)->isNotEmpty() ?? false);
+    }
+
     /** Limpia la caché por petición (tras cambiar roles). */
     public function refrescarPermisos(): void
     {
