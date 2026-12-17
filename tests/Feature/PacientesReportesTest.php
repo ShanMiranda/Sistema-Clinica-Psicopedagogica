@@ -55,13 +55,10 @@ class PacientesReportesTest extends TestCase
         $this->actingAs($admin);
 
         foreach ([
-            today()->subYearsNoOverflow(70)->toDateString(),
-            today()->subMonthsNoOverflow(3)->toDateString(),
-        ] as $i => $fecha) {
-            $this->post(route('pacientes.store'), $this->datos([
-                'nombre' => 'Paciente limite '.$i,
-                'fecha_nacimiento' => $fecha,
-            ]))->assertSessionHasNoErrors();
+            ['nombre' => 'Yolanda', 'apellido_paterno' => 'Serrano', 'apellido_materno' => 'Paz', 'fecha_nacimiento' => today()->subYearsNoOverflow(70)->toDateString(), 'tutores' => []],
+            ['nombre' => 'Hector', 'apellido_paterno' => 'Villaseñor', 'apellido_materno' => 'Flores', 'fecha_nacimiento' => today()->subMonthsNoOverflow(3)->toDateString(), 'tutores' => [['nombre' => 'Sara', 'apellido_paterno' => 'Villaseñor', 'parentesco' => 'Madre', 'telefono_celular' => '5587654321', 'es_principal' => 1]]],
+        ] as $registro) {
+            $this->post(route('pacientes.store'), $this->datos($registro))->assertSessionHasNoErrors();
         }
 
         $this->post(route('pacientes.store'), $this->datos([
