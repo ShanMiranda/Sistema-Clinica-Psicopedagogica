@@ -94,12 +94,15 @@ class Usuario extends Authenticatable
 
     public function clavesPermisos(): Collection
     {
-        return $this->clavesPermisos ??= Permiso::query()
+        $consulta = Permiso::query()
             ->join('rol_permiso', 'rol_permiso.permiso_id', '=', 'permisos.id')
             ->join('rol_usuario', 'rol_usuario.rol_id', '=', 'rol_permiso.rol_id')
+            ->join('roles', 'roles.id', '=', 'rol_usuario.rol_id')
             ->where('rol_usuario.usuario_id', $this->id)
-            ->distinct()
-            ->pluck('permisos.clave');
+            ->when(session('rol_activo'), fn ($q, $rol) => $q->where('roles.clave', $rol))
+            ->distinct();
+
+        return $this->clavesPermisos ??= $consulta->pluck('permisos.clave');
     }
 
     public function tieneRol(string ...$claves): bool
@@ -175,7 +178,9 @@ class Usuario extends Authenticatable
      */
     public function tienePracticaClinica(): bool
     {
-        return $this->tieneRolClinico() || $this->puedeSerResponsable();
+        $rol = $this->rolActivo();
+
+        return $rol !== null && ($rol->es_clinico || in_array($rol->clave, config('clinica.roles_responsables'), true));
     }
 
     /** Pacientes con asignación ACTIVA a este usuario (no depende de permisos de consulta global). */

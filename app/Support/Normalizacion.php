@@ -12,7 +12,7 @@ class Normalizacion
         'estado', 'estado_expediente', 'estado_cita', 'area_clinica_id', 'tipo',
         'clave', 'version', 'responsable_id', 'coterapeuta_id', 'paciente_id',
         'usuario_id', 'tutor_id', 'periodo', 'nivel_escolar', 'grado_escolar',
-        'modo', 'tipo_autorizacion', 'accion',
+        'modo', 'tipo_autorizacion', 'accion', 'rol',
     ];
 
     public static function texto(string $texto): string

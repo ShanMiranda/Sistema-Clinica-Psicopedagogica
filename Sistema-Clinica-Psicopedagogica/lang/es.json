@@ -1,0 +1,9 @@
+{
+    "This action is unauthorized.": "No tienes permiso para consultar esta información o realizar esta acción.",
+    "Unauthenticated.": "Tu sesión no está activa.",
+    "Too Many Attempts.": "Demasiados intentos. Espera un momento.",
+    "Not Found": "No encontrado",
+    "Page Expired": "La página expiró",
+    "Server Error": "Error del servidor",
+    "Forbidden": "Acceso no autorizado"
+}

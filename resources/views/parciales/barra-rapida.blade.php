@@ -8,7 +8,6 @@
             ['ruta' => 'calendario', 'icono' => 'calendario', 'texto' => 'Calendario', 'permisos' => ['calendario.general', 'calendario.personal'], 'activo' => 'calendario*'],
             ['ruta' => 'pacientes.index', 'icono' => 'pacientes', 'texto' => 'Pacientes', 'permisos' => ['pacientes.ver_todos', 'pacientes.ver_asignados', 'expediente_clinico.ver_participacion'], 'activo' => 'pacientes.*'],
             ['ruta' => 'reportes.index', 'icono' => 'reporte', 'texto' => 'Reportes', 'permisos' => ['bitacora_administrativa.ver', 'reportes.mensual'], 'activo' => 'reportes.*'],
-            ['ruta' => 'pruebas.index', 'icono' => 'pruebas', 'texto' => 'Pruebas', 'permisos' => ['evaluaciones.catalogo', 'evaluaciones.aplicar'], 'activo' => 'pruebas.*'],
         ],
         'Coordinación' => [
             ['ruta' => 'personal.index', 'icono' => 'personal', 'texto' => 'Personal', 'permisos' => ['personal.ver'], 'activo' => 'personal.*'],

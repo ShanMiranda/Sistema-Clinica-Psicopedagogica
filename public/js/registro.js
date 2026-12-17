@@ -196,15 +196,113 @@
         }
     }, true);
 
-    // Marca visualmente los documentos ya seleccionados y avisa si exceden 5 MB.
-    form.querySelectorAll('[data-documento] input[type=file]').forEach(input => {
+    const entradasDocumento = [...form.querySelectorAll('[data-documento] input[type=file]')];
+    let revisionPendiente = false;
+    let revisionActual = Promise.resolve();
+    let revisionVersion = 0;
+
+    function estadoDocumento(input) {
+        let estado = input.closest('[data-documento]').querySelector('[data-estado-documento]');
+        if (!estado) {
+            estado = document.createElement('span');
+            estado.className = 'ayuda texto-peq';
+            estado.dataset.estadoDocumento = 'true';
+            estado.setAttribute('aria-live', 'polite');
+            input.insertAdjacentElement('afterend', estado);
+        }
+
+        return estado;
+    }
+
+    async function revisarDocumentos(version) {
+        const seleccionados = entradasDocumento.flatMap(input =>
+            [...input.files].map(archivo => ({ archivo, input }))
+        );
+        const errores = new Map(entradasDocumento.map(input => [input, []]));
+        const huellas = new Map();
+
+        seleccionados.forEach(({ input }) => {
+            estadoDocumento(input).textContent = 'Verificando tipo, tamaño e integridad de los archivos…';
+        });
+
+        for (const { archivo, input } of seleccionados) {
+            if (archivo.size > 5 * 1024 * 1024) {
+                errores.get(input).push(`«${archivo.name}» supera 5 MB.`);
+                continue;
+            }
+
+            const encabezadoPdf = await archivo.slice(0, 1024).text();
+            if (!encabezadoPdf.includes('%PDF-')) {
+                errores.get(input).push(`«${archivo.name}» no contiene un encabezado PDF válido.`);
+                continue;
+            }
+
+            const cryptoSubtle = window.crypto?.subtle;
+            if (!cryptoSubtle) {
+                errores.get(input).push('No está disponible la verificación de integridad en este navegador.');
+                continue;
+            }
+
+            let huella;
+            try {
+                huella = [...new Uint8Array(await cryptoSubtle.digest('SHA-256', await archivo.arrayBuffer()))]
+                    .map(byte => byte.toString(16).padStart(2, '0')).join('');
+            } catch (error) {
+                console.error('No se pudo verificar la integridad del PDF:', error);
+                errores.get(input).push(`No fue posible verificar «${archivo.name}».`);
+                continue;
+            }
+            const anterior = huellas.get(huella);
+            if (anterior) {
+                errores.get(input).push(`«${archivo.name}» es idéntico a «${anterior.name}».`);
+                errores.get(anterior.input).push(`«${anterior.name}» está duplicado en otro apartado.`);
+            } else {
+                huellas.set(huella, { name: archivo.name, input });
+            }
+        }
+
+        if (version !== revisionVersion) return;
+
+        entradasDocumento.forEach(input => {
+            const mensajes = errores.get(input);
+            input.setCustomValidity(mensajes.join(' '));
+            const seleccionadosEnCampo = [...input.files];
+            const estado = estadoDocumento(input);
+            estado.textContent = mensajes.length
+                ? mensajes.join(' ')
+                : seleccionadosEnCampo.length
+                    ? `${seleccionadosEnCampo.length} PDF${seleccionadosEnCampo.length === 1 ? '' : 's'} verificado${seleccionadosEnCampo.length === 1 ? '' : 's'}; sin duplicados.`
+                    : '';
+            input.closest('[data-documento]').classList.toggle('listo', seleccionadosEnCampo.length > 0 && !mensajes.length);
+        });
+    }
+
+    entradasDocumento.forEach(input => {
         input.addEventListener('change', () => {
-            const grande = [...input.files].find(f => f.size > 5 * 1024 * 1024);
-            input.setCustomValidity(grande ? `«${grande.name}» supera 5 MB.` : '');
-            if (grande) input.reportValidity();
-            input.closest('[data-documento]').classList.toggle('listo', input.files.length > 0 && !grande);
+            input.setCustomValidity('');
+            const version = ++revisionVersion;
+            revisionPendiente = true;
+            revisionActual = revisarDocumentos(version).finally(() => {
+                if (version === revisionVersion) revisionPendiente = false;
+            });
         });
     });
+
+    form.addEventListener('submit', evento => {
+        if (!revisionPendiente) return;
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+        const submitter = evento.submitter;
+        void revisionActual.then(() => {
+            if (entradasDocumento.some(input => !input.checkValidity())) {
+                mostrar(4);
+                pasoValido(4);
+                return;
+            }
+            if (submitter) form.requestSubmit(submitter);
+            else form.requestSubmit();
+        });
+    }, true);
 
     // Si el servidor devolvió errores, abrir el primer paso que los contiene.
     const conError = pasos.find(p => p.querySelector('.error-campo'));

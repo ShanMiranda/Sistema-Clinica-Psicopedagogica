@@ -68,6 +68,19 @@ class EditarIdentidadPersonal implements OperacionCritica
 
     public function ejecutar(array $carga, Usuario $actor, SolicitudAutorizacion $autorizacion): mixed
     {
+        return $this->aplicar($carga, $actor, $autorizacion);
+    }
+
+    public function ejecutarDirectamente(array $carga, Usuario $actor): Usuario
+    {
+        abort_unless($actor->esCoordinador() && (int) ($carga['usuario_id'] ?? 0) === $actor->id, 403);
+        $this->validarCampos($carga);
+
+        return $this->aplicar($carga, $actor, null);
+    }
+
+    private function aplicar(array $carga, Usuario $actor, ?SolicitudAutorizacion $autorizacion): Usuario
+    {
         $u = $this->objetivo($carga);
         $campos = $carga['campos'];
         $u->correo = $campos['correo'];
@@ -77,8 +90,10 @@ class EditarIdentidadPersonal implements OperacionCritica
         $perfil->fill(collect($campos)->except('correo')->all());
         [$a2, $d2] = Auditoria::diferencias($perfil);
         $perfil->save();
-        Auditoria::registrar('correccion_critica', 'personal', "Modificación de datos críticos de {$u->nombre_completo}", $u,
-            $a1 + $a2, $d1 + $d2, $autorizacion->justificacion, $autorizacion->id, $actor);
+        Auditoria::registrar($autorizacion ? 'correccion_critica' : 'correccion_directa', 'personal',
+            "Modificación de datos críticos de {$u->nombre_completo}", $u,
+            $a1 + $a2, $d1 + $d2, $autorizacion?->justificacion ?? 'Actualización directa por el coordinador.',
+            $autorizacion?->id, $actor);
 
         return $u;
     }

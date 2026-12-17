@@ -1,6 +1,6 @@
 @extends('layouts.app', ['tituloPagina' => 'Pacientes'])
 @section('encabezado')
-    <x-encabezado titulo="Directorio de Pacientes y Expedientes" etiqueta="Clínica Jean Piaget · Gestión clínica"
+    <x-encabezado titulo="Directorio de Pacientes y Expedientes" etiqueta="Clínica Psicopedagógica · Gestión clínica"
         descripcion="{{ auth()->user()->tienePermiso('pacientes.ver_todos') ? 'Todos los expedientes de la clínica.' : 'Pacientes asignados y de las sesiones en que participas.' }}">
         @can('pacientes.crear')<a href="{{ route('pacientes.create') }}" class="btn"><svg class="ico"><use href="#i-mas"/></svg>Nuevo paciente</a>@endcan
     </x-encabezado>

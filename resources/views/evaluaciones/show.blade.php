@@ -12,7 +12,7 @@
         @forelse ($evaluacion->prueba->preguntas as $p)
             @include('parciales.pregunta-campo', ['p' => $p, 'valor' => old("respuestas.{$p->id}", $respuestas[$p->id] ?? null), 'soloLectura' => ! $puedeEditar])
         @empty
-            <p class="texto-suave">Esta prueba no tiene preguntas configuradas; registra sus resultados en el panel lateral.</p>
+            <p class="texto-suave">Este instrumento no tiene preguntas configuradas; registra sus resultados en el panel lateral.</p>
         @endforelse
         <div class="campo"><label for="notas_profesionales">Conclusiones y observaciones profesionales</label><textarea id="notas_profesionales" name="notas_profesionales" @disabled(! $puedeEditar)>{{ old('notas_profesionales', $evaluacion->notas_profesionales) }}</textarea></div>
         @if ($puedeEditar)
@@ -21,7 +21,7 @@
         @endif
     </form>
     <aside class="panel">
-        <div class="panel-cabecera"><div><p class="etiqueta">Resultados</p><h3>Captura de resultados</h3><p>Escalas o subescalas definidas por la prueba. Sin cálculos automáticos.</p></div></div>
+        <div class="panel-cabecera"><div><p class="etiqueta">Resultados</p><h3>Captura de resultados</h3><p>Escalas o subescalas definidas para el instrumento. Sin cálculos automáticos.</p></div></div>
         <ul class="lista-limpia lista-items">
             @forelse ($evaluacion->resultados as $r)
                 <li style="display:block"><strong>{{ $r->clave_resultado }}</strong> · {{ $r->puntaje ?? 's/p' }}<div class="texto-suave texto-peq">{{ $r->interpretacion }}</div></li>

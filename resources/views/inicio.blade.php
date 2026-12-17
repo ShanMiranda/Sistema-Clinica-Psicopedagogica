@@ -3,9 +3,9 @@
 @section('contenido')
 <main class="inicio">
     <header class="inicio-cabecera">
-        <div class="inicio-logo"><img src="{{ asset('img/logo.jpg') }}" alt="Logotipo de la Clínica Psicopedagógica Jean Piaget"></div>
+        <div class="inicio-logo"><img src="{{ asset('img/logo.svg') }}" alt="Símbolo psicopedagógico"></div>
         <div>
-            <h1>JEAN PIAGET</h1>
+            <h1>CLÍNICA</h1>
             <p>CLÍNICA PSICOPEDAGÓGICA</p>
         </div>
     </header>
@@ -29,7 +29,7 @@
     </section>
 
     <footer class="inicio-pie">
-        <span>Clínica Psicopedagógica Jean Piaget</span>
+        <span>Clínica Psicopedagógica</span>
         <span>Plataforma de uso exclusivo para personal autorizado</span>
         @guest<a href="{{ route('registro') }}">¿Eres especialista? Solicita tu registro</a>@endguest
     </footer>

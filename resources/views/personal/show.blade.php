@@ -140,8 +140,11 @@
                     <label class="casilla"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked($usuario->roles->contains('id', $r->id)) @disabled($usuario->estado !== 'activa')>
                         <span><strong>{{ $r->nombre }}</strong><br><span class="texto-suave texto-peq">{{ $r->descripcion }}</span></span></label>
                 @endforeach
+                @if ($usuario->esCoordinador())
+                    <input type="hidden" name="roles[]" value="{{ $usuario->roles->firstWhere('clave', 'coordinador')->id }}">
+                    <p class="texto-suave texto-peq">Coordinador está asignado. Solo Root puede asignarlo o retirarlo.</p>
+                @endif
                 @include('parciales.error', ['campo' => 'roles'])
-                <div class="campo"><label for="cs-roles">Tu contraseña de seguridad</label><input type="password" id="cs-roles" name="contrasena_seguridad" autocomplete="off"><span class="ayuda">Solo se pide si asignas o retiras el rol de Coordinador.</span>@include('parciales.error', ['campo' => 'contrasena_seguridad'])</div>
                 @if ($usuario->estado === 'activa')<button class="btn" type="submit">Guardar roles</button>@else<p class="texto-suave texto-peq">Los roles se asignan a cuentas activas.</p>@endif
             </form>
         </section>
@@ -209,9 +212,10 @@
 </dialog>
 
 <dialog class="modal ancho" id="dlgIdentidad">
+    @php($edicionDirecta = auth()->user()->esCoordinador() && auth()->id() === $usuario->id)
     <form method="POST" action="{{ route('personal.identidad', $usuario) }}">
         @csrf
-        <div class="modal-cabecera"><div><p class="etiqueta">Operación crítica</p><h2>Modificar datos críticos</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
+        <div class="modal-cabecera"><div><p class="etiqueta">{{ $edicionDirecta ? 'Actualización directa' : 'Operación crítica' }}</p><h2>Modificar datos críticos</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <div class="campos">
                 <div class="campo"><label for="i_correo" class="requerido">Correo de acceso</label><input type="email" id="i_correo" name="campos[correo]" value="{{ old('campos.correo', $usuario->correo) }}" required></div>
@@ -221,9 +225,11 @@
                 <div class="campo"><label for="i_materno">Apellido materno</label><input id="i_materno" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $p?->apellido_materno) }}"></div>
                 <div class="campo"><label for="i_nac">Fecha de nacimiento</label><input type="date" id="i_nac" name="campos[fecha_nacimiento]" value="{{ old('campos.fecha_nacimiento', $p?->fecha_nacimiento?->toDateString()) }}"></div>
             </div>
-            @include('parciales.autorizacion', ['prefijo' => 'ident'])
+            @unless ($edicionDirecta)
+                @include('parciales.autorizacion', ['prefijo' => 'ident'])
+            @endunless
         </div>
-        <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn" type="submit">Guardar con autorización</button></div>
+        <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn" type="submit">{{ $edicionDirecta ? 'Guardar cambios' : 'Guardar con autorización' }}</button></div>
     </form>
 </dialog>
 @endsection

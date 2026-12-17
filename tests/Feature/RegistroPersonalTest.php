@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\DocumentoPersonal;
+use App\Models\Notificacion;
 use App\Models\Rol;
 use App\Models\SolicitudRegistro;
 use App\Models\Usuario;
@@ -152,7 +153,29 @@ class RegistroPersonalTest extends TestCase
 
         $this->actingAs($admin)->get(route('documentos.show', $doc->id))->assertForbidden();
         $this->actingAs($tera)->get(route('documentos.show', $doc->id))->assertForbidden();
-        $this->actingAs($coord)->get(route('documentos.show', $doc->id))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->actingAs($coord)->get(route('documentos.show', $doc->id))
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $this->get('/storage/'.$doc->ruta)->assertNotFound();
+    }
+
+    public function test_documento_propio_del_coordinador_se_aprueba_y_reemplaza_sin_revision(): void
+    {
+        Storage::fake('local');
+        $coord = $this->usuario(['coordinador', 'terapeuta']);
+
+        $this->actingAs($coord)->withSession(['rol_activo' => 'terapeuta'])->post(route('perfil.documentos.store'), [
+            'tipo' => 'ine', 'archivo' => $this->pdf('ine-inicial.pdf'),
+        ])->assertSessionHasNoErrors()->assertSessionHas('exito', 'Documento incorporado y aprobado.');
+        $anterior = DocumentoPersonal::where('perfil_personal_id', $coord->perfil->id)->where('tipo', 'ine')->firstOrFail();
+        $this->assertSame('aprobado', $anterior->estado_revision);
+        $this->assertSame($coord->id, $anterior->revisado_por);
+
+        $this->post(route('perfil.documentos.store'), [
+            'tipo' => 'ine', 'archivo' => $this->pdf('ine-actualizada.pdf'),
+        ])->assertSessionHasNoErrors();
+        $this->assertSoftDeleted('documentos_personal', ['id' => $anterior->id]);
+        $this->assertSame('aprobado', DocumentoPersonal::where('perfil_personal_id', $coord->perfil->id)
+            ->where('tipo', 'ine')->firstOrFail()->estado_revision);
+        $this->assertSame(0, Notificacion::where('tipo', 'documento.revision')->count());
     }
 }

@@ -3,9 +3,9 @@
 @section('contenido')
 <main class="registro">
     <header class="registro-cabecera">
-        <img src="{{ asset('img/logo.jpg') }}" alt="Logotipo de la clínica">
+        <img src="{{ asset('img/logo.svg') }}" alt="Símbolo psicopedagógico">
         <div>
-            <h1>Clínica Jean Piaget</h1>
+            <h1>Clínica Psicopedagógica</h1>
             <p class="texto-suave" style="margin:0">Solicitud de ingreso para especialistas · Titular, Terapeuta o Co-terapeuta</p>
         </div>
         <div class="fecha">Fecha: <strong>{{ now()->format('d/m/Y') }}</strong><br><a href="{{ route('login') }}">Ya tengo cuenta</a></div>
@@ -189,7 +189,7 @@
             </div>
             <label class="casilla" style="margin-top:20px">
                 <input type="checkbox" name="aviso_privacidad" value="1" required @checked(old('aviso_privacidad'))>
-                <span>Autorizo a la Clínica Jean Piaget a usar mis datos personales y documentos exclusivamente para evaluar mi solicitud y administrar mi expediente como colaborador.</span>
+                <span>Autorizo a la clínica a usar mis datos personales y documentos exclusivamente para evaluar mi solicitud y administrar mi expediente como colaborador.</span>
             </label>
             @include('parciales.error', ['campo' => 'aviso_privacidad'])
         </section>

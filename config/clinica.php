@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Configuración del dominio de la Clínica Jean Piaget
+| Configuración del dominio de la clínica
 |--------------------------------------------------------------------------
 | Este archivo es la FUENTE ÚNICA del catálogo inicial de roles y permisos.
 | El seeder lo vuelca a la base de datos; a partir de ahí la autorización se
@@ -12,7 +12,7 @@
 
 return [
 
-    'nombre' => 'Clínica Psicopedagógica Jean Piaget',
+    'nombre' => 'Clínica Psicopedagógica',
 
     'permisos' => [
         // clave => [módulo, nombre]
@@ -41,7 +41,7 @@ return [
         'bitacora.registrar' => ['clinico', 'Registrar y corregir bitácoras como responsable'],
         'bitacora.observar' => ['clinico', 'Agregar observaciones a sesiones en las que participa'],
         'evaluaciones.aplicar' => ['clinico', 'Aplicar evaluaciones y registrar diagnósticos'],
-        'evaluaciones.catalogo' => ['clinico', 'Administrar el catálogo de pruebas'],
+        'evaluaciones.catalogo' => ['clinico', 'Administrar el catálogo de instrumentos de evaluación'],
 
         'calendario.general' => ['citas', 'Consultar el calendario general'],
         'calendario.personal' => ['citas', 'Consultar únicamente el calendario personal'],
@@ -148,7 +148,7 @@ return [
     // Roles que nunca aparecen en formularios de la clínica (ni en asignación de roles ni en registro).
     'roles_tecnicos' => ['root'],
 
-    'roles_reservados_root' => [],
+    'roles_reservados_root' => ['coordinador'],
 
     // Roles que un especialista puede solicitar en el registro público.
     'roles_registrables' => ['titular', 'terapeuta', 'co_terapeuta'],

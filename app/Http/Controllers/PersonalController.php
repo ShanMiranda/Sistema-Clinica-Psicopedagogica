@@ -11,7 +11,6 @@ use App\Models\Rol;
 use App\Models\Usuario;
 use App\Services\Auditoria;
 use App\Services\Autorizaciones;
-use App\Services\ConfirmacionCoordinador;
 use App\Services\Notificador;
 use App\Services\Operaciones\EditarIdentidadPersonal;
 use App\Services\RegistroPersonal;
@@ -43,23 +42,24 @@ class PersonalController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('personal.form', ['usuario' => null, 'roles' => Rol::deLaClinica()->orderBy('prioridad')->get(), 'areas' => AreaClinica::activas()->get()]);
+        return view('personal.form', [
+            'usuario' => null,
+            'roles' => Rol::whereIn('id', Rol::idsAsignablesPor($request->user()))->orderBy('prioridad')->get(),
+            'areas' => AreaClinica::activas()->get(),
+        ]);
     }
 
     public function store(PersonalRequest $request, RegistroPersonal $registro)
     {
         $datos = $request->validated();
-        if (in_array(Rol::where('clave', ConfirmacionCoordinador::CLAVE_ROL)->value('id'), array_map('intval', $datos['roles']), true)) {
-            ConfirmacionCoordinador::exigir($request->user(), $request->input('contrasena_seguridad'));
-        }
         $usuario = $registro->altaDirecta($datos, $datos['roles'], $request->user());
 
         return redirect()->route('personal.show', $usuario)->with('exito', 'Colaborador registrado. Deberá cambiar su contraseña temporal al iniciar sesión.');
     }
 
-    public function show(Usuario $usuario)
+    public function show(Request $request, Usuario $usuario)
     {
         $usuario->load('perfil.areas', 'perfil.contactosEmergencia', 'perfil.cursos.documento', 'roles', 'solicitudesRegistro.revisor.perfil');
         $documentos = $usuario->perfil?->documentos()->withTrashed()->latest()->get() ?? collect();
@@ -68,7 +68,7 @@ class PersonalController extends Controller
 
         return view('personal.show', [
             'usuario' => $usuario, 'documentos' => $documentos, 'citas' => $citas, 'actividad' => $actividad,
-            'roles' => Rol::deLaClinica()->orderBy('prioridad')->get(),
+            'roles' => Rol::whereIn('id', Rol::idsAsignablesPor($request->user()))->orderBy('prioridad')->get(),
             'estadisticas' => [
                 'pacientes' => $usuario->asignaciones()->where('estado', 'activa')->count(),
                 'citas_mes' => Cita::deUsuario($usuario->id)->whereBetween('inicia_en', [now()->startOfMonth(), now()->endOfMonth()])->count(),
@@ -112,7 +112,13 @@ class PersonalController extends Controller
             'campos.fecha_nacimiento' => ['nullable', 'date'],
         ])['campos'];
         $campos['curp'] = Curp::normalizar($campos['curp'] ?? null);
-        $autorizaciones->procesar($request, 'personal.editar_identidad', ['usuario_id' => $usuario->id, 'campos' => $campos], $request->user());
+        $carga = ['usuario_id' => $usuario->id, 'campos' => $campos];
+        if ($request->user()->esCoordinador() && $request->user()->is($usuario)) {
+            app(EditarIdentidadPersonal::class)->ejecutarDirectamente($carga, $request->user());
+
+            return redirect()->route('personal.show', $usuario)->with('exito', 'Datos críticos actualizados directamente.');
+        }
+        $autorizaciones->procesar($request, 'personal.editar_identidad', $carga, $request->user());
 
         return redirect()->route('personal.show', $usuario)->with('exito', 'Datos críticos actualizados con autorización.');
     }
@@ -121,25 +127,26 @@ class PersonalController extends Controller
     {
         $datos = $request->validate([
             'roles' => ['array'], 'roles.*' => ['integer', 'exists:roles,id'],
-            'contrasena_seguridad' => ['nullable', 'string', 'max:255'],
         ]);
         $ids = array_map('intval', $datos['roles'] ?? []);
-        if (array_diff($ids, Rol::idsAsignablesPor($request->user()))) {
+        $idsProtegidos = $usuario->roles()
+            ->whereIn('clave', config('clinica.roles_reservados_root'))
+            ->pluck('roles.id')
+            ->all();
+        $idsPermitidos = array_merge(Rol::idsAsignablesPor($request->user()), $idsProtegidos);
+        if (array_diff($ids, $idsPermitidos)) {
             throw ValidationException::withMessages(['roles' => 'Alguno de los roles elegidos no se puede asignar desde la clínica.']);
         }
-        
-        $clavesAntes = $usuario->roles()->pluck('clave')->all();
-        $clavesDespues = Rol::whereIn('id', $ids)->pluck('clave')->all();
-        $cambiaCoordinador = ConfirmacionCoordinador::cambiaCoordinador($clavesAntes, $clavesDespues);
+        if (! $request->user()->esRoot() && array_diff($idsProtegidos, $ids)) {
+            throw ValidationException::withMessages(['roles' => 'Solo Root puede asignar o retirar el rol de Coordinador.']);
+        }
+
         $coordinador = Rol::where('clave', 'coordinador')->value('id');
         if ($usuario->esCoordinador() && ! in_array($coordinador, $ids) && $this->esUltimoCoordinador($usuario)) {
             throw ValidationException::withMessages(['roles' => 'No puedes retirar el rol de Coordinador al último coordinador activo.']);
         }
-        if ($cambiaCoordinador) {
-            ConfirmacionCoordinador::exigir($request->user(), $datos['contrasena_seguridad'] ?? null);
-        }
 
-        DB::transaction(function () use ($usuario, $ids, $request, $cambiaCoordinador) {
+        DB::transaction(function () use ($usuario, $ids, $request) {
             $antes = $usuario->roles()->pluck('clave')->all();
             $actuales = $usuario->roles()->pluck('roles.id')->all();
             $usuario->roles()->detach(array_diff($actuales, $ids));
@@ -148,10 +155,6 @@ class PersonalController extends Controller
             }
             $usuario->refrescarPermisos();
             $despues = $usuario->roles()->pluck('clave')->all();
-            if ($cambiaCoordinador) {
-                $asignado = in_array(ConfirmacionCoordinador::CLAVE_ROL, $despues, true);
-                Auditoria::registrar($asignado ? 'asignar_coordinador' : 'retirar_coordinador', 'personal', ($asignado ? 'Asignó' : 'Retiró').' el rol de Coordinador a '.$usuario->nombre_completo, $usuario, ['roles' => $antes], ['roles' => $despues]);
-            }
             if ($antes != $despues) {
                 Auditoria::registrar('asignar_roles', 'personal', "Cambio de roles de {$usuario->nombre_completo}", $usuario, ['roles' => $antes], ['roles' => $despues]);
                 Notificador::aCoordinadores('personal.roles', 'Cambio de roles', "Roles de {$usuario->nombre_completo}: ".(implode(', ', $despues) ?: 'ninguno').'.', route('personal.show', $usuario), $usuario);

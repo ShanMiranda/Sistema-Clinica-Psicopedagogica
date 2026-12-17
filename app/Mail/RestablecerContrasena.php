@@ -14,7 +14,7 @@ class RestablecerContrasena extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Restablecer tu contraseña · Clínica Jean Piaget');
+        return new Envelope(subject: 'Restablecer tu contraseña · Clínica Psicopedagógica');
     }
 
     public function content(): Content

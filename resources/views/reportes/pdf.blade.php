@@ -23,11 +23,11 @@
 </style>
 </head>
 <body>
-<div class="pie">Clínica Psicopedagógica Jean Piaget · Informe administrativo (sin información clínica) · Generado por {{ $generado_por }} el {{ $generado_en->format('d/m/Y H:i') }}</div>
+<div class="pie">Clínica Psicopedagógica · Informe administrativo (sin información clínica) · Generado por {{ $generado_por }} el {{ $generado_en->format('d/m/Y H:i') }}</div>
 <div class="cab">
     <table><tr>
-        <td style="width:70px"><img src="{{ public_path('img/logo.jpg') }}" alt=""></td>
-        <td><div class="etq">Clínica Psicopedagógica Jean Piaget · Bitácora administrativa</div>
+        <td style="width:70px"><img src="{{ public_path('img/logo.svg') }}" alt=""></td>
+        <td><div class="etq">Clínica Psicopedagógica · Bitácora administrativa</div>
             <h1>Informe mensual de citas · {{ ucfirst($inicio->translatedFormat('F Y')) }}</h1>
             <div class="suave">Periodo: {{ $inicio->format('d/m/Y') }} al {{ $fin->format('d/m/Y') }}</div></td>
     </tr></table>

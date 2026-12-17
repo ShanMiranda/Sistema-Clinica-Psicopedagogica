@@ -6,11 +6,8 @@ const contador = document.getElementById('pdfContador');
 const anterior = document.getElementById('pdfAnterior');
 const siguiente = document.getElementById('pdfSiguiente');
 const descargar = document.getElementById('pdfDescargar');
-let blobUrl = null;
 
 function liberarDocumento() {
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = null;
     frame.removeAttribute('src');
     frame.hidden = true;
     anterior.disabled = true;
@@ -19,7 +16,7 @@ function liberarDocumento() {
     contador.textContent = '—';
 }
 
-async function abrirPdf(url) {
+function abrirPdf(url) {
     liberarDocumento();
     estado.textContent = 'Cargando PDF…';
     estado.hidden = false;
@@ -27,26 +24,15 @@ async function abrirPdf(url) {
     descarga.searchParams.set('descargar', '1');
     descargar.href = descarga.href;
     descargar.hidden = false;
-
-    try {
-        const respuesta = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/pdf' } });
-        if (!respuesta.ok) throw new Error(`El servidor respondió ${respuesta.status}`);
-        const blob = await respuesta.blob();
-        if (blob.type !== 'application/pdf' && !blob.type.startsWith('application/pdf')) {
-            throw new Error('El archivo recibido no es un PDF');
-        }
-        blobUrl = URL.createObjectURL(blob);
-        frame.src = blobUrl;
-        frame.hidden = false;
-        estado.hidden = true;
-        contador.textContent = 'PDF cargado';
-    } catch (error) {
-        frame.hidden = true;
-        estado.textContent = 'No se pudo visualizar este PDF. Usa el botón Descargar.';
-        estado.hidden = false;
-        console.error('Error al visualizar el PDF:', error);
-    }
+    frame.hidden = false;
+    frame.src = url;
 }
+
+frame.addEventListener('load', () => {
+    if (frame.hidden) return;
+    estado.hidden = true;
+    contador.textContent = 'PDF cargado';
+});
 
 anterior.hidden = true;
 siguiente.hidden = true;
@@ -58,7 +44,7 @@ document.addEventListener('click', event => {
     event.preventDefault();
     titulo.textContent = enlace.dataset.pdfTitle || enlace.textContent.trim() || 'Vista previa del PDF';
     if (!dialogo.open) dialogo.showModal();
-    void abrirPdf(enlace.href);
+    abrirPdf(enlace.href);
 });
 
 dialogo.addEventListener('close', () => {

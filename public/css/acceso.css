@@ -117,7 +117,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: url('../img/marca-agua.png') center / 56% auto no-repeat;
+    background: url('../img/logo.svg') center / 56% auto no-repeat;
     opacity: .16;
     mix-blend-mode: multiply;
 }

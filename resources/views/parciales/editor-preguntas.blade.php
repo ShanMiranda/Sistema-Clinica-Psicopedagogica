@@ -1,4 +1,4 @@
-{{-- Formulario para agregar preguntas (cuestionario inicial y catálogo de pruebas). $accion = URL, $tipos, $conSeccion --}}
+{{-- Formulario para agregar preguntas del cuestionario inicial o de un instrumento de evaluación. $accion = URL, $tipos, $conSeccion --}}
 <form method="POST" action="{{ $accion }}" class="seccion-form formulario">
     @csrf
     <h3>Agregar pregunta</h3>

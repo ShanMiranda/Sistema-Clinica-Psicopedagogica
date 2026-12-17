@@ -41,7 +41,9 @@ class DocumentoPersonalController extends Controller
         abort_unless($perfil, 404);
         $documentos->cargarPropio($perfil, $datos['tipo'], $request->file('archivo'), $request->user());
 
-        return redirect()->to(route('perfil.show').'#expediente')->with('exito', 'Documento enviado. La coordinación lo revisará.');
+        return redirect()->to(route('perfil.show').'#expediente')->with('exito', $request->user()->esCoordinador()
+            ? 'Documento incorporado y aprobado.'
+            : 'Documento enviado. La coordinación lo revisará.');
     }
 
     public function aprobar(Request $request, DocumentoPersonal $documento, DocumentosPersonal $documentos)

@@ -6,7 +6,7 @@
 <div class="rejilla rejilla-2">
     @can('catalogos.gestionar')
     <section class="panel">
-        <div class="panel-cabecera"><div><p class="etiqueta">Catálogo</p><h2>Áreas clínicas (módulos)</h2><p>Se usan en citas, pacientes y pruebas. Inactiva un área en lugar de borrarla.</p></div></div>
+        <div class="panel-cabecera"><div><p class="etiqueta">Catálogo</p><h2>Áreas clínicas (módulos)</h2><p>Se usan en citas y expedientes clínicos. Inactiva un área en lugar de borrarla.</p></div></div>
         <ul class="lista-limpia lista-items">
             @foreach ($areas as $a)
                 <li>

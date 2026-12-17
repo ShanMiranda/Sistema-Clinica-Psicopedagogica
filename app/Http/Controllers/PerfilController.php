@@ -28,8 +28,10 @@ class PerfilController extends Controller
                 ->whereIn('estado', ['completada', 'en_curso', 'inasistencia'])->latest('inicia_en')->paginate(10)
             : null;
 
-        $solicitudDatosPendiente = SolicitudAutorizacion::where('operacion', 'perfil.corregir_datos')
-            ->where('solicitada_por', $yo->id)->where('estado', 'pendiente')->latest()->first();
+        $solicitudDatosPendiente = $yo->esCoordinador()
+            ? null
+            : SolicitudAutorizacion::where('operacion', 'perfil.corregir_datos')
+                ->where('solicitada_por', $yo->id)->where('estado', 'pendiente')->latest()->first();
 
         $areas = AreaClinica::activas()->get();
 
@@ -41,7 +43,6 @@ class PerfilController extends Controller
     {
         $yo = $request->user()->load('perfil');
         abort_unless($yo->perfil, 404);
-        abort_if($yo->tienePermiso('personal.gestionar'), 403, 'El coordinador corrige sus datos desde Personal.');
         $campos = $request->validate([
             'campos.correo' => ['required', 'email'],
             'campos.nombre' => ['required', 'string', 'max:80'],
@@ -62,6 +63,14 @@ class PerfilController extends Controller
         $actuales = app(CorregirDatosPropios::class)->valoresActuales(['usuario_id' => $yo->id]);
         if ($campos == $actuales) {
             return back()->with('aviso', 'No hay cambios respecto a tus datos actuales.');
+        }
+        if ($yo->esCoordinador()) {
+            app(CorregirDatosPropios::class)->ejecutarDirectamente([
+                'usuario_id' => $yo->id,
+                'campos' => $campos,
+            ], $yo);
+
+            return redirect()->route('perfil.show')->with('exito', 'Tus datos se actualizaron directamente.');
         }
         $r = $autorizaciones->procesar($request, 'perfil.corregir_datos', ['usuario_id' => $yo->id, 'campos' => $campos], $yo);
 

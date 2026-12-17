@@ -1,7 +1,7 @@
-# Sistema de gestión — Clínica Psicopedagógica Jean Piaget
+# Sistema de gestión — Clínica Psicopedagógica
 
 ## A. Descripción
-Sistema web para administrar solicitudes de registro, personal, pacientes, expedientes clínicos, citas, evaluaciones, documentos, auditoría y configuración de la Clínica Psicopedagógica Jean Piaget.
+Sistema web para administrar solicitudes de registro, personal, pacientes, expedientes clínicos, citas, evaluaciones, documentos, auditoría y configuración de una clínica psicopedagógica.
 
 ## B. Tecnologías utilizadas
 - PHP 8.3 o superior.

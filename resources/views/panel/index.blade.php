@@ -1,11 +1,39 @@
 @extends('layouts.app', ['tituloPagina' => 'Panel'])
 
 @section('encabezado')
-    <x-encabezado titulo="Hola, {{ $yo->perfil?->nombre ?? 'bienvenido' }}" etiqueta="Clínica Jean Piaget · Panel principal"
-        descripcion="{{ ucfirst(now()->translatedFormat('l j \d\e F \d\e Y')) }} · Resumen de acuerdo con tus roles: {{ $yo->roles->sortBy('prioridad')->pluck('nombre')->implode(', ') }}." />
+    <x-encabezado titulo="Hola, {{ $yo->perfil?->nombre ?? 'bienvenido' }}" etiqueta="Panel principal"
+        descripcion="{{ ucfirst(now()->translatedFormat('l j \d\e F \d\e Y')) }} · Resumen según el rol activo: {{ $yo->rolActivo()?->nombre }}." />
 @endsection
 
 @section('contenido')
+    @if (count($resumenesRoles) > 1)
+        <nav class="pestanas pestanas-rol" role="tablist" aria-label="Resumen por rol">
+            @foreach ($resumenesRoles as $clave => $resumen)
+                <form method="POST" action="{{ route('contexto.cambiar') }}">
+                    @csrf
+                    <input type="hidden" name="rol" value="{{ $clave }}">
+                    <button class="{{ $clave === $rolActivoClave ? 'activa' : '' }}" type="submit" role="tab"
+                        aria-selected="{{ $clave === $rolActivoClave ? 'true' : 'false' }}"
+                        aria-controls="resumen-rol-{{ $clave }}">
+                        {{ $resumen['rol']->nombre }}
+                    </button>
+                </form>
+            @endforeach
+        </nav>
+        @foreach ($resumenesRoles as $clave => $resumen)
+            <section class="panel resumen-rol" id="resumen-rol-{{ $clave }}" role="tabpanel"
+                aria-label="Resumen de {{ $resumen['rol']->nombre }}" @if ($clave !== $rolActivoClave) hidden @endif>
+                <div class="metricas">
+                    @forelse ($resumen['metricas'] as $metrica)
+                        <x-metrica :rotulo="$metrica['rotulo']" :valor="$metrica['valor']" :tono="$metrica['tono'] ?? null" />
+                    @empty
+                        <p class="texto-suave">No hay indicadores disponibles para este rol.</p>
+                    @endforelse
+                </div>
+            </section>
+        @endforeach
+    @endif
+
     {{-- ======================= Coordinación ======================= --}}
     @if (isset($s['supervision']) || isset($s['agenda']))
         <h2 class="grupo-titulo">{{ isset($s['supervision']) ? 'Coordinación' : 'Agenda de la clínica' }}</h2>

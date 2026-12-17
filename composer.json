@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "clinica-jean-piaget/sistema-gestion",
+    "name": "clinica-psicopedagogica/sistema-gestion",
     "type": "project",
-    "description": "Sistema de gestión y administración de la Clínica Psicopedagógica Jean Piaget",
+    "description": "Sistema de gestión y administración de una clínica psicopedagógica",
     "keywords": [
         "laravel",
         "clinica",

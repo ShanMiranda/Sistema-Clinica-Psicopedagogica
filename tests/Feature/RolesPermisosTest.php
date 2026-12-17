@@ -15,6 +15,52 @@ class RolesPermisosTest extends TestCase
         $this->assertFalse($julio->tienePermiso('auditoria.ver'));     // solo Coordinador
     }
 
+    public function test_cambiar_rol_aplica_sus_permisos_y_regresa_al_panel(): void
+    {
+        $usuario = $this->usuario(['coordinador', 'terapeuta']);
+        $this->assertTrue($usuario->tieneRol('terapeuta'));
+
+        $respuesta = $this->actingAs($usuario)->withSession(['rol_activo' => 'coordinador'])
+            ->post(route('contexto.cambiar'), ['rol' => 'terapeuta'])
+            ->assertRedirect(route('panel'));
+
+        $respuesta->assertSessionHas('rol_activo', 'terapeuta');
+        $usuario->refresh();
+        $this->assertTrue($usuario->tienePermiso('bitacora.registrar'));
+        $this->assertFalse($usuario->tienePermiso('personal.ver'));
+        $this->assertTrue($usuario->tienePracticaClinica());
+        $this->get(route('panel'))->assertOk()->assertSee('Resumen según el rol activo: Terapeuta');
+        $this->get(route('personal.index'))->assertForbidden();
+    }
+
+    public function test_panel_muestra_resumenes_separados_en_pestanas_para_roles_combinados(): void
+    {
+        $usuario = $this->usuario(['coordinador', 'terapeuta']);
+        $respuesta = $this->actingAs($usuario)->withSession(['rol_activo' => 'coordinador'])
+            ->get(route('panel'))->assertOk()
+            ->assertSee('aria-label="Resumen por rol"', false)
+            ->assertSee('aria-label="Resumen de Coordinador"', false)
+            ->assertSee('aria-label="Resumen de Terapeuta"', false)
+            ->assertSee('Especialistas activos')
+            ->assertSee('Mis citas de hoy');
+
+        $this->assertSame(2, substr_count($respuesta->getContent(), 'role="tab"'));
+        $this->assertStringNotContainsString('aria-label="Mi práctica clínica"', $respuesta->getContent());
+
+        $this->actingAs($usuario)->post(route('contexto.cambiar'), ['rol' => 'terapeuta'])->assertRedirect(route('panel'));
+        $this->get(route('panel'))->assertOk()
+            ->assertSee('Resumen según el rol activo: Terapeuta')
+            ->assertSee('aria-label="Mi práctica clínica"', false);
+    }
+
+    public function test_panel_no_muestra_la_pestana_de_pruebas_a_ningun_rol(): void
+    {
+        foreach (['coordinador', 'administrativo', 'titular', 'terapeuta', 'co_terapeuta'] as $rol) {
+            $usuario = $this->usuario([$rol]);
+            $this->actingAs($usuario)->get(route('panel'))->assertOk()->assertDontSee('Pruebas');
+        }
+    }
+
     public function test_solo_el_coordinador_asigna_roles_y_queda_auditado(): void
     {
         $coord = $this->usuario(['coordinador']);

@@ -12,7 +12,7 @@ class DocumentoPersonal extends Model
 
     protected $table = 'documentos_personal';
 
-    /** Estados de revisión: lo que sube el coordinador queda aprobado; lo que sube el colaborador, en revisión. */
+    /** Estados de revisión: las cargas de coordinación quedan aprobadas; las del resto del personal, en revisión. */
     public const ESTADOS_REVISION = ['en_revision' => 'En revisión', 'aprobado' => 'Aprobado', 'rechazado' => 'Rechazado'];
 
     protected $guarded = ['id'];

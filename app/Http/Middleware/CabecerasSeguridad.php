@@ -12,9 +12,10 @@ class CabecerasSeguridad
     public function handle(Request $request, Closure $next): Response
     {
         $respuesta = $next($request);
+        $pdfEnmarcable = $request->routeIs('documentos.show', 'planes.ver') && !$request->boolean('descargar');
 
         $respuesta->headers->set('X-Content-Type-Options', 'nosniff');
-        $respuesta->headers->set('X-Frame-Options', 'DENY');
+        $respuesta->headers->set('X-Frame-Options', $pdfEnmarcable ? 'SAMEORIGIN' : 'DENY');
         $respuesta->headers->set('Referrer-Policy', 'same-origin');
         $respuesta->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $respuesta->headers->set('Content-Security-Policy', implode('; ', [
@@ -28,7 +29,7 @@ class CabecerasSeguridad
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-            "frame-ancestors 'none'",
+            $pdfEnmarcable ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
         ]));
 
         if ($request->user()) {

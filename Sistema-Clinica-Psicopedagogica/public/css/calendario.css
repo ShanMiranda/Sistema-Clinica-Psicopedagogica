@@ -1,0 +1,135 @@
+/* =========================================================================
+   Calendario: conserva la cuadrícula de días redondeados del proyecto anterior
+   y agrega vistas de semana, día y disponibilidad.
+   ========================================================================= */
+.cal-espacio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.cal-espacio.con-formulario { grid-template-columns: minmax(0, 1fr) 380px; }
+
+.cal-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.cal-titulo h2::first-letter { text-transform: uppercase; }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-periodo { display: flex; align-items: center; gap: 8px; }
+.cal-nav .redondo {
+    display: grid; place-items: center;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--borde);
+    background: var(--superficie);
+    color: var(--primario);
+    cursor: pointer;
+}
+.cal-nav .redondo:hover { background: var(--acento); }
+.cal-vistas { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: var(--fondo); border: 1px solid var(--borde); }
+.cal-vistas button { padding: 7px 14px; border: 0; border-radius: 9px; background: none; font: inherit; font-weight: 700; font-size: .85rem; color: var(--texto-suave); cursor: pointer; }
+.cal-vistas button.activa { background: var(--superficie); color: var(--primario-hover); box-shadow: 0 2px 8px var(--sombra); }
+.cal-filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.cal-filtros select { width: auto; min-width: 180px; padding-top: 8px; padding-bottom: 8px; }
+
+/* -------- Mes -------- */
+.cal-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.cal-dia-nombre { padding: 6px 0; text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+.cal-dia {
+    min-height: 116px;
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: var(--superficie);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color .15s ease, background .15s ease;
+}
+.cal-dia:hover { border-color: var(--borde); background: #FDFBFE; }
+.cal-dia.pasado { background: #F4F5F5; }
+.cal-dia.otro-mes { opacity: .45; }
+.cal-dia.hoy { background: var(--acento); border-color: var(--primario); }
+.cal-dia .num { font-weight: 700; font-size: .95rem; }
+.cal-dia.hoy .num { color: var(--primario-hover); }
+.cal-mas { font-size: .72rem; font-weight: 700; color: var(--primario); }
+
+.evento {
+    display: block;
+    width: 100%;
+    padding: 4px 7px;
+    border: 0;
+    border-left: 4px solid var(--color-area, var(--primario));
+    border-radius: 7px;
+    background: var(--info-fondo);
+    color: var(--texto);
+    font: inherit;
+    font-size: .74rem;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.evento:hover { filter: brightness(.97); box-shadow: 0 2px 8px var(--sombra); }
+.evento strong { font-weight: 700; }
+.evento.e-en_curso { background: var(--aviso-fondo); }
+.evento.e-completada { background: var(--exito-fondo); }
+.evento.e-inasistencia { background: var(--peligro-fondo); }
+.evento.e-cancelada { background: #EEE9F1; color: var(--texto-suave); text-decoration: line-through; }
+.evento.mia { box-shadow: inset 0 0 0 1px var(--primario); }
+
+/* -------- Semana / Día -------- */
+.cal-tiempo { display: grid; grid-template-columns: 56px repeat(var(--columnas, 7), minmax(0, 1fr)); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; background: var(--superficie); }
+.cal-tiempo .cab { padding: 10px 6px; text-align: center; font-size: .78rem; font-weight: 700; background: var(--acento); color: var(--primario-hover); border-left: 1px solid var(--borde); text-transform: capitalize; }
+.cal-tiempo .cab.hoy { background: var(--primario); color: #fff; }
+.cal-tiempo .esquina { background: var(--acento); }
+.cal-horas { position: relative; }
+.cal-horas div { height: 52px; padding: 2px 6px 0 0; text-align: right; font-size: .7rem; color: var(--texto-suave); border-top: 1px solid var(--borde); }
+.cal-columna { position: relative; border-left: 1px solid var(--borde); background-image: repeating-linear-gradient(to bottom, transparent 0 51px, var(--borde) 51px 52px); cursor: copy; }
+.cal-columna.pasado { background-color: #FAFAFA; }
+.cal-columna .evento { position: absolute; left: 3px; right: 3px; white-space: normal; padding: 4px 6px; }
+.cal-ahora { position: absolute; left: 0; right: 0; height: 2px; background: var(--peligro); z-index: 2; pointer-events: none; }
+.cal-ahora::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--peligro); }
+
+/* -------- Disponibilidad -------- */
+.disp { display: grid; grid-template-columns: 210px 1fr; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+.disp-fila { display: contents; }
+.disp-nombre { padding: 10px 12px; font-size: .85rem; font-weight: 600; border-top: 1px solid var(--borde); background: #FDFBFE; }
+.disp-linea { position: relative; border-top: 1px solid var(--borde); border-left: 1px solid var(--borde); min-height: 42px; cursor: copy; background-image: repeating-linear-gradient(to right, transparent 0 calc(100% / 14 - 1px), var(--borde) calc(100% / 14 - 1px) calc(100% / 14)); }
+.disp-bloque { position: absolute; top: 6px; bottom: 6px; border-radius: 6px; background: var(--primario); color: #fff; font-size: .68rem; padding: 2px 5px; overflow: hidden; white-space: nowrap; }
+.disp-bloque.co { background: var(--secundario); color: var(--texto); }
+.disp-escala { display: contents; }
+.disp-escala span:first-child { background: var(--acento); }
+.disp-horas { display: grid; grid-template-columns: repeat(14, 1fr); background: var(--acento); font-size: .68rem; color: var(--primario-hover); font-weight: 700; }
+.disp-horas span { padding: 6px 2px; border-left: 1px solid var(--borde); }
+
+/* -------- Leyenda y formulario -------- */
+.cal-leyenda { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: .78rem; color: var(--texto-suave); }
+.cal-leyenda .evento { width: auto; display: inline-block; cursor: default; }
+
+.panel-agenda { position: sticky; top: 16px; }
+.resultados-paciente { margin-top: 6px; border: 1px solid var(--borde); border-radius: 11px; max-height: 220px; overflow-y: auto; background: var(--superficie); }
+.resultados-paciente button { display: block; width: 100%; padding: 9px 12px; border: 0; border-top: 1px solid var(--borde); background: none; text-align: left; font: inherit; font-size: .88rem; cursor: pointer; }
+.resultados-paciente button:first-child { border-top: 0; }
+.resultados-paciente button:hover { background: var(--acento); }
+.paciente-elegido { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; background: var(--acento); border: 1px solid var(--borde); font-weight: 600; }
+.estado-disponibilidad { padding: 10px 12px; border-radius: 11px; font-size: .85rem; }
+.estado-disponibilidad.libre { background: var(--exito-fondo); color: #2B6B52; }
+.estado-disponibilidad.ocupado { background: var(--peligro-fondo); color: #8A353C; }
+.estado-disponibilidad.neutro { background: var(--fondo); color: var(--texto-suave); }
+
+.detalle-cita dl { grid-template-columns: 140px 1fr; }
+
+@media (max-width: 1100px) {
+    .cal-espacio.con-formulario { grid-template-columns: 1fr; }
+    .panel-agenda { position: static; }
+}
+@media (max-width: 760px) {
+    .cal-mes { gap: 4px; }
+    .cal-dia { min-height: 74px; padding: 5px; }
+    .cal-dia .evento { font-size: 0; padding: 0; height: 6px; border-left-width: 0; }
+    .cal-tiempo { overflow-x: auto; }
+    .disp { grid-template-columns: 120px 1fr; }
+    .cal-nav { width: 100%; max-width: 100%; min-width: 0; }
+    .cal-vistas { display: flex; flex: 0 1 auto; flex-wrap: wrap; width: max-content; max-width: 100%; min-width: 0; }
+    .cal-vistas button { flex: 0 1 auto; min-width: 0; padding-right: 10px; padding-left: 10px; }
+    .cal-periodo { flex: 1 1 100%; justify-content: center; }
+    .cal-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px; }
+    .cal-filtros select { width: 100%; min-width: 0; }
+}

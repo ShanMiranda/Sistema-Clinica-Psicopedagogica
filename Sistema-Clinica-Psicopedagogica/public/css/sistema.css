@@ -1,0 +1,40 @@
+/* Consola técnica (Root): identidad visual distinta de la clínica para que nunca se confundan. */
+body.consola { background: #F3F4F7; }
+.consola-barra { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 22px; background: #23262F; color: #E8E9EE; }
+.consola-marca { display: flex; flex-direction: column; line-height: 1.15; }
+.consola-marca strong { font-size: .95rem; }
+.consola-insignia { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: #F2B84B; font-weight: 800; }
+.consola-nav { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; }
+.consola-nav a, .consola-sesion a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px; color: #C9CBD6; text-decoration: none; font-size: .84rem; font-weight: 600; }
+.consola-nav a:hover, .consola-nav a.activo, .consola-sesion a:hover, .consola-sesion a.activo { background: #343846; color: #fff; }
+.consola-nav .ico { width: 16px; height: 16px; }
+.consola-sesion { display: flex; align-items: center; gap: 10px; }
+.consola-sesion .btn-borde { color: #E8E9EE; border-color: #555A6B; background: transparent; }
+body.consola .encabezado::after { background: #F2B84B; }
+body.consola .encabezado .etiqueta { color: #A66B00; }
+.consola-pie { margin-top: 24px; text-align: center; }
+.alertas-consola { display: grid; gap: 8px; margin-bottom: 18px; }
+.matriz { border-collapse: collapse; font-size: .8rem; width: 100%; }
+.matriz th, .matriz td { border: 1px solid var(--borde); padding: 5px 7px; text-align: center; }
+.matriz th:first-child, .matriz td:first-child { text-align: left; }
+.matriz thead th { background: var(--acento); position: sticky; top: 0; }
+.matriz .grupo td { background: #EEF0F4; font-weight: 800; text-align: left; text-transform: uppercase; font-size: .72rem; letter-spacing: .05em; }
+.marca-si { color: var(--exito); font-weight: 800; }
+.codigos-recuperacion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-family: ui-monospace, monospace; font-size: 1rem; }
+.secreto-temporal { font-family: ui-monospace, monospace; font-size: 1.15rem; letter-spacing: .05em; user-select: all; }
+
+@media (max-width: 900px) {
+    .consola-barra { gap: 10px; padding: 10px 14px; }
+    .consola-nav { flex-basis: 100%; }
+}
+
+@media (max-width: 600px) {
+    .consola-barra { position: static; align-items: stretch; padding: 10px 12px; }
+    .consola-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .consola-nav a { min-width: 0; justify-content: flex-start; padding: 8px 7px; font-size: .76rem; overflow-wrap: anywhere; }
+    .consola-sesion { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .consola-sesion a { min-width: 0; max-width: calc(100% - 110px); overflow-wrap: anywhere; }
+    .consola-sesion form button { min-height: 44px; }
+    .matriz { min-width: 640px; }
+    .codigos-recuperacion { grid-template-columns: 1fr; }
+}

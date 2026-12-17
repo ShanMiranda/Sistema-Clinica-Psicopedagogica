@@ -11,8 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Expediente documental del personal.
- * - El coordinador incorpora documentos ya aprobados.
- * - El propio colaborador carga sus documentos pendientes; quedan «en revisión» hasta que un coordinador decide.
+ * - El coordinador incorpora documentos aprobados, incluso los propios, que puede reemplazar directamente.
+ * - El resto del personal carga documentos pendientes; quedan «en revisión» hasta que coordinación decide.
  * Un documento aprobado reemplaza al anterior del mismo tipo (que se conserva como histórico con borrado lógico),
  * salvo las constancias de cursos, que pueden ser varias.
  */
@@ -47,15 +47,27 @@ class DocumentosPersonal
 
     public function cargarPropio(PerfilPersonal $perfil, string $tipo, UploadedFile $archivo, Usuario $colaborador): DocumentoPersonal
     {
-        return DB::transaction(function () use ($perfil, $tipo, $archivo, $colaborador) {
+        $esCoordinador = $colaborador->esCoordinador();
+
+        return DB::transaction(function () use ($perfil, $tipo, $archivo, $colaborador, $esCoordinador) {
             PerfilPersonal::whereKey($perfil->id)->lockForUpdate()->firstOrFail();
-            $this->exigirApartadoDisponible($perfil, $tipo);
+            $this->exigirApartadoDisponible($perfil, $tipo, $esCoordinador, $esCoordinador);
             $this->exigirPdfUnico($perfil, $tipo, $archivo);
             $this->retirarRechazados($perfil, $tipo);
-            $doc = $this->crear($perfil, $tipo, $archivo, $colaborador, ['estado_revision' => 'en_revision']);
-            Auditoria::registrar('cargar_documento', 'personal', "{$colaborador->nombre_completo} envió su documento {$doc->tipo_legible} para revisión", $doc);
-            Notificador::enviar(Notificador::conPermiso('personal.documentos.gestionar'), 'documento.revision', 'Documento por revisar',
-                "{$colaborador->nombre_completo} envió su documento «{$doc->tipo_legible}».", route('personal.show', $colaborador).'#expediente', $doc);
+            if ($esCoordinador && $tipo !== 'constancia_curso') {
+                $perfil->documentos()->where('tipo', $tipo)->whereIn('estado_revision', ['aprobado', 'en_revision'])->get()->each->delete();
+            }
+            $estado = $esCoordinador
+                ? ['estado_revision' => 'aprobado', 'revisado_por' => $colaborador->id, 'revisado_en' => now()]
+                : ['estado_revision' => 'en_revision'];
+            $doc = $this->crear($perfil, $tipo, $archivo, $colaborador, $estado);
+            Auditoria::registrar('cargar_documento', 'personal', $esCoordinador
+                ? "{$colaborador->nombre_completo} actualizó su documento {$doc->tipo_legible}; quedó aprobado"
+                : "{$colaborador->nombre_completo} envió su documento {$doc->tipo_legible} para revisión", $doc);
+            if (! $esCoordinador) {
+                Notificador::enviar(Notificador::conPermiso('personal.documentos.gestionar'), 'documento.revision', 'Documento por revisar',
+                    "{$colaborador->nombre_completo} envió su documento «{$doc->tipo_legible}».", route('personal.show', $colaborador).'#expediente', $doc);
+            }
 
             return $doc;
         });
@@ -139,7 +151,7 @@ class DocumentosPersonal
         );
     }
 
-    private function exigirApartadoDisponible(PerfilPersonal $perfil, string $tipo, bool $reemplazar = false): void
+    private function exigirApartadoDisponible(PerfilPersonal $perfil, string $tipo, bool $reemplazar = false, bool $permitirPendiente = false): void
     {
         if ($tipo === 'constancia_curso') {
             return;
@@ -152,7 +164,7 @@ class DocumentosPersonal
             ]);
         }
 
-        if ($perfil->documentos()->where('tipo', $tipo)->where('estado_revision', 'en_revision')->exists()) {
+        if (! $permitirPendiente && $perfil->documentos()->where('tipo', $tipo)->where('estado_revision', 'en_revision')->exists()) {
             throw ValidationException::withMessages([
                 'archivo' => "El apartado «{$etiqueta}» ya tiene un documento en revisión. Espera la respuesta de coordinación.",
             ]);

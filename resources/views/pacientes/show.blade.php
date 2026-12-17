@@ -242,11 +242,11 @@
 
 @if ($pestana === 'evaluaciones' && $clinico)
 <section class="panel">
-    <div class="panel-cabecera"><div><p class="etiqueta">Segunda etapa · estructura lista</p><h2>Evaluaciones psicopedagógicas</h2><p>Las pruebas se integran en el catálogo cuando la clínica las proporcione.</p></div>
+    <div class="panel-cabecera"><div><p class="etiqueta">Evaluación psicopedagógica</p><h2>Evaluaciones</h2><p>Los instrumentos se integrarán al catálogo cuando la clínica los proporcione.</p></div>
         @can('aplicarEvaluacion', $paciente)<a href="{{ route('evaluaciones.create', $paciente) }}" class="btn btn-peq">Nueva evaluación</a>@endcan</div>
     <div class="tabla-contenedor">
         <table class="tabla">
-            <thead><tr><th>Fecha</th><th>Prueba</th><th>Aplicó</th><th>Estado</th><th></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Instrumento</th><th>Aplicó</th><th>Estado</th><th></th></tr></thead>
             <tbody>
             @forelse ($evaluaciones as $e)
                 <tr><td>{{ $e->created_at->format('d/m/Y') }}</td><td>{{ $e->prueba->nombre }} v{{ $e->prueba->version }}</td><td>{{ $e->aplicador->nombre_corto }}</td><td><x-estado :valor="$e->estado" :etiquetas="\App\Models\Evaluacion::ESTADOS" /></td>

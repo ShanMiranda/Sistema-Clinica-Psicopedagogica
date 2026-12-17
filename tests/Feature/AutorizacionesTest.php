@@ -86,8 +86,65 @@ class AutorizacionesTest extends TestCase
         $this->assertSame('Pruebas', $t->fresh()->perfil->apellido_paterno);
         $this->assertSame('usada', $s->fresh()->estado);
 
-        // El coordinador no usa este formulario: corrige sus datos desde Personal.
-        $this->actingAs($coord)->post(route('perfil.datos.solicitar'), ['campos' => $campos])->assertForbidden();
+        $datosCoordinador = [
+            'correo' => $coord->correo,
+            'nombre' => $coord->perfil->nombre,
+            'apellido_paterno' => 'Actualizado',
+            'apellido_materno' => null,
+            'curp' => null,
+            'fecha_nacimiento' => null,
+            'sexo' => null,
+            'licenciatura' => null,
+            'modalidad' => null,
+            'tipo_perfil' => null,
+            'areas' => [],
+        ];
+        $this->actingAs($coord)->withSession(['rol_activo' => 'terapeuta'])->get(route('perfil.show'))->assertOk()
+            ->assertSee('Actualizar mis datos')->assertDontSee('name="autorizacion[modo]"', false);
+        $this->actingAs($coord)->withSession(['rol_activo' => 'terapeuta'])
+            ->post(route('perfil.datos.solicitar'), ['campos' => $datosCoordinador])
+            ->assertRedirect(route('perfil.show'))->assertSessionHasNoErrors();
+        $this->assertSame('Actualizado', $coord->fresh()->perfil->apellido_paterno);
+        $this->assertSame(1, SolicitudAutorizacion::count());
+        $this->assertDatabaseHas('auditoria_movimientos', ['accion' => 'correccion_directa', 'usuario_id' => $coord->id]);
+    }
+
+    public function test_coordinador_modifica_sus_datos_criticos_desde_personal_sin_autorizacion(): void
+    {
+        $coord = $this->usuario(['coordinador', 'terapeuta']);
+
+        $this->actingAs($coord)->withSession(['rol_activo' => 'coordinador'])
+            ->post(route('personal.identidad', $coord), ['campos' => [
+                'correo' => $coord->correo,
+                'nombre' => $coord->perfil->nombre,
+                'apellido_paterno' => 'Actualizado',
+                'apellido_materno' => null,
+                'curp' => null,
+                'fecha_nacimiento' => null,
+            ]])->assertRedirect(route('personal.show', $coord))->assertSessionHasNoErrors();
+
+        $this->assertSame('Actualizado', $coord->fresh()->perfil->apellido_paterno);
+        $this->assertSame(0, SolicitudAutorizacion::count());
+        $this->assertDatabaseHas('auditoria_movimientos', ['accion' => 'correccion_directa', 'usuario_id' => $coord->id]);
+    }
+
+    public function test_coordinador_actualiza_sus_datos_desde_personal_sin_autorizacion(): void
+    {
+        $coord = $this->usuario(['coordinador', 'terapeuta']);
+
+        $this->actingAs($coord)->withSession(['rol_activo' => 'coordinador'])
+            ->post(route('personal.identidad', $coord), ['campos' => [
+                'correo' => $coord->correo,
+                'nombre' => $coord->perfil->nombre,
+                'apellido_paterno' => 'Actualizado',
+                'apellido_materno' => null,
+                'curp' => null,
+                'fecha_nacimiento' => null,
+            ]])->assertRedirect(route('personal.show', $coord))->assertSessionHasNoErrors();
+
+        $this->assertSame('Actualizado', $coord->fresh()->perfil->apellido_paterno);
+        $this->assertSame(0, SolicitudAutorizacion::count());
+        $this->assertDatabaseHas('auditoria_movimientos', ['accion' => 'correccion_directa', 'usuario_id' => $coord->id]);
     }
 
     public function test_sin_cambios_no_se_crea_solicitud(): void

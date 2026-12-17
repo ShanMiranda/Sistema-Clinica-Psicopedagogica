@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /**
- * Solicitud del propio colaborador para corregir sus datos personales críticos desde «Mi perfil»
+ * Corrección de datos propios: el personal solicita autorización y coordinación aplica sus cambios directamente.
  */
 
 class CorregirDatosPropios extends EditarIdentidadPersonal
@@ -110,6 +110,19 @@ class CorregirDatosPropios extends EditarIdentidadPersonal
 
     public function ejecutar(array $carga, Usuario $actor, SolicitudAutorizacion $autorizacion): mixed
     {
+        return $this->aplicar($carga, $actor, $autorizacion);
+    }
+
+    public function ejecutarDirectamente(array $carga, Usuario $actor): Usuario
+    {
+        abort_unless($actor->esCoordinador() && (int) ($carga['usuario_id'] ?? 0) === $actor->id, 403);
+        $this->validarCampos($carga);
+
+        return $this->aplicar($carga, $actor, null);
+    }
+
+    private function aplicar(array $carga, Usuario $actor, ?SolicitudAutorizacion $autorizacion): Usuario
+    {
         $u = $this->objetivo($carga);
         $campos = self::normalizar($carga['campos']);
 
@@ -130,8 +143,10 @@ class CorregirDatosPropios extends EditarIdentidadPersonal
             $d2['areas'] = $areasDespues ?: null;
         }
 
-        Auditoria::registrar('correccion_critica', 'personal', "Corrección de datos de {$u->nombre_completo}", $u,
-            $a1 + $a2, $d1 + $d2, $autorizacion->justificacion, $autorizacion->id, $actor);
+        Auditoria::registrar($autorizacion ? 'correccion_critica' : 'correccion_directa', 'personal',
+            "Corrección de datos de {$u->nombre_completo}", $u,
+            $a1 + $a2, $d1 + $d2, $autorizacion?->justificacion ?? 'Actualización directa por el coordinador.',
+            $autorizacion?->id, $actor);
 
         return $u;
     }

@@ -35,13 +35,13 @@ body {
     background: var(--fondo);
 }
 
-/* Marca de agua con el logo de la clínica, integrada al fondo (sin bloque blanco). */
+/* Marca de agua con el símbolo de la plataforma, integrada al fondo. */
 body.con-marca::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: url('../img/marca-agua.png') center 55% / min(520px, 70vw) no-repeat;
+    background: url('../img/logo.svg') center 55% / min(520px, 70vw) no-repeat;
     opacity: .07;
     mix-blend-mode: multiply;
     pointer-events: none;
@@ -512,9 +512,12 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
 .chip-color { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 
 .pestanas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; padding: 6px; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; }
-.pestanas a { padding: 8px 14px; border-radius: 10px; text-decoration: none; color: var(--texto-suave); font-weight: 700; font-size: .88rem; }
-.pestanas a:hover { background: var(--acento); color: var(--primario-hover); }
-.pestanas a.activa { background: var(--primario); color: #fff; }
+.pestanas a, .pestanas button { padding: 8px 14px; border: 0; border-radius: 10px; text-decoration: none; color: var(--texto-suave); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
+.pestanas button { background: transparent; }
+.pestanas a:hover, .pestanas button:hover { background: var(--acento); color: var(--primario-hover); }
+.pestanas a.activa, .pestanas button.activa { background: var(--primario); color: #fff; }
+.pestanas-rol form { margin: 0; }
+.resumen-rol .metricas { margin-bottom: 0; }
 
 .linea-tiempo { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 2px solid var(--borde); }
 .linea-tiempo > li { position: relative; padding: 0 0 22px 14px; }
@@ -568,7 +571,8 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
     .barra-enlaces a, .barra-enlaces button { width: 58px; }
     .metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .metrica .valor { font-size: 1.5rem; }
-    .identidad-barra .sesion-datos { display: none; }
+    .identidad-barra .sesion-datos strong { display: none; }
+    .identidad-barra .contexto-rol select { max-width: 190px; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }

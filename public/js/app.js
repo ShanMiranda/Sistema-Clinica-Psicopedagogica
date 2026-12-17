@@ -1,5 +1,5 @@
 /* =========================================================================
-   Clínica Jean Piaget · utilidades comunes (JavaScript puro)
+   Utilidades comunes de la plataforma (JavaScript puro)
    Nada de lo que hace este archivo sustituye a la validación del servidor:
    solo mejora la experiencia (barra, modales, confirmaciones, notificaciones).
    ========================================================================= */

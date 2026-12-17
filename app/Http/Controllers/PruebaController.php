@@ -50,9 +50,9 @@ class PruebaController extends Controller
     public function store(Request $request)
     {
         $p = Prueba::create($request->validate($this->reglas()) + ['activa' => false]);
-        Auditoria::registrar('crear', 'evaluaciones', "Prueba agregada al catálogo: {$p->nombre}", $p);
+        Auditoria::registrar('crear', 'evaluaciones', "Instrumento agregado al catálogo: {$p->nombre}", $p);
 
-        return redirect()->route('pruebas.show', $p)->with('exito', 'Prueba creada. Agrega sus preguntas y actívala cuando esté lista.');
+        return redirect()->route('pruebas.show', $p)->with('exito', 'Instrumento creado. Agrega sus preguntas y actívalo cuando esté listo.');
     }
 
     public function show(Request $request, Prueba $prueba)
@@ -82,44 +82,44 @@ class PruebaController extends Controller
         $prueba->fill($datos);
         [$antes, $despues] = Auditoria::diferencias($prueba);
         $prueba->save();
-        Auditoria::registrar('actualizar', 'evaluaciones', "Actualización de la prueba {$prueba->nombre}", $prueba, $antes, $despues);
+        Auditoria::registrar('actualizar', 'evaluaciones', "Actualización del instrumento {$prueba->nombre}", $prueba, $antes, $despues);
 
-        return back()->with('exito', 'Datos de la prueba actualizados.');
+        return back()->with('exito', 'Datos del instrumento actualizados.');
     }
 
     public function activar(Prueba $prueba)
     {
         if ($prueba->preguntas()->doesntExist()) {
-            throw ValidationException::withMessages(['prueba' => 'Agrega al menos una pregunta antes de activar la prueba.']);
+            throw ValidationException::withMessages(['prueba' => 'Agrega al menos una pregunta antes de activar el instrumento.']);
         }
         $prueba->update(['activa' => true]);
-        Auditoria::registrar('activar', 'evaluaciones', "Prueba activa para aplicar: {$prueba->nombre}", $prueba);
+        Auditoria::registrar('activar', 'evaluaciones', "Instrumento activo para aplicar: {$prueba->nombre}", $prueba);
 
-        return back()->with('exito', 'La prueba ya está disponible para aplicar.');
+        return back()->with('exito', 'El instrumento ya está disponible para aplicar.');
     }
 
 
     public function suspender(Prueba $prueba)
     {
         $prueba->update(['activa' => false]);
-        Auditoria::registrar('suspender', 'evaluaciones', "Prueba suspendida: {$prueba->nombre}", $prueba);
+        Auditoria::registrar('suspender', 'evaluaciones', "Instrumento suspendido: {$prueba->nombre}", $prueba);
 
-        return back()->with('exito', 'La prueba dejó de ofrecerse para aplicar. Sus resultados anteriores se conservan.');
+        return back()->with('exito', 'El instrumento dejó de ofrecerse para aplicar. Sus resultados anteriores se conservan.');
     }
 
     public function destroy(Prueba $prueba)
     {
         if ($prueba->activa) {
-            throw ValidationException::withMessages(['prueba' => 'Suspende la prueba antes de eliminarla.']);
+            throw ValidationException::withMessages(['prueba' => 'Suspende el instrumento antes de eliminarlo.']);
         }
         if (! $prueba->puedeEliminarse()) {
-            throw ValidationException::withMessages(['prueba' => 'Esta prueba ya se aplicó a pacientes y no puede eliminarse: suspéndela para retirarla del catálogo.']);
+            throw ValidationException::withMessages(['prueba' => 'Este instrumento ya se aplicó a pacientes y no puede eliminarse: suspéndelo para retirarlo del catálogo.']);
         }
         $nombre = $prueba->nombre;
         $prueba->delete();
-        Auditoria::registrar('eliminar', 'evaluaciones', "Prueba eliminada del catálogo (nunca se aplicó): {$nombre}", null, ['nombre' => $nombre], null);
+        Auditoria::registrar('eliminar', 'evaluaciones', "Instrumento eliminado del catálogo (nunca se aplicó): {$nombre}", null, ['nombre' => $nombre], null);
 
-        return redirect()->route('pruebas.index')->with('exito', 'Prueba eliminada del catálogo.');
+        return redirect()->route('pruebas.index')->with('exito', 'Instrumento eliminado del catálogo.');
     }
 
     public function pregunta(Request $request, Prueba $prueba)

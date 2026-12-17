@@ -1,0 +1,44 @@
+/* Fuentes servidas desde el propio sistema (H-05): DM Sans y Playfair Display, licencia SIL OFL 1.1
+   (ver public/fonts/OFL-*.txt). Subconjunto «latin», que incluye los caracteres del español. */
+@font-face {
+    font-family: 'DM Sans'; 
+    font-style: normal; 
+    font-weight: 400; 
+    font-display: swap; 
+    src: url(../fonts/dm-sans-latin-400-normal.woff2) format('woff2'); 
+}
+@font-face { 
+    font-family: 'DM Sans'; 
+    font-style: normal; 
+    font-weight: 500; 
+    font-display: swap; 
+    src: url(../fonts/dm-sans-latin-500-normal.woff2) format('woff2'); 
+}
+@font-face { 
+    font-family: 'DM Sans'; 
+    font-style: normal; 
+    font-weight: 600; 
+    font-display: swap; 
+    src: url(../fonts/dm-sans-latin-600-normal.woff2) format('woff2'); 
+}
+@font-face { 
+    font-family: 'DM Sans'; 
+    font-style: normal; 
+    font-weight: 700; 
+    font-display: swap; 
+    src: url(../fonts/dm-sans-latin-700-normal.woff2) format('woff2'); 
+}
+@font-face { 
+    font-family: 'Playfair Display'; 
+    font-style: normal; 
+    font-weight: 600; 
+    font-display: swap; 
+    src: url(../fonts/playfair-display-latin-600-normal.woff2) format('woff2'); 
+}
+@font-face { 
+    font-family: 'Playfair Display'; 
+    font-style: normal; 
+    font-weight: 700; 
+    font-display: swap; 
+    src: url(../fonts/playfair-display-latin-700-normal.woff2) format('woff2'); 
+}

@@ -1,16 +1,16 @@
 @extends('layouts.app', ['tituloPagina' => $prueba->nombre])
 @section('encabezado')
-    <x-encabezado :titulo="$prueba->nombre" etiqueta="Catálogo de pruebas · {{ $prueba->codigo }} v{{ $prueba->version }}" :descripcion="$prueba->evaluaciones_count ? $prueba->evaluaciones_count.' aplicación(es) registradas' : 'Sin aplicaciones'">
+    <x-encabezado :titulo="$prueba->nombre" etiqueta="Instrumentos de evaluación · {{ $prueba->codigo }} v{{ $prueba->version }}" :descripcion="$prueba->evaluaciones_count ? $prueba->evaluaciones_count.' aplicación(es) registradas' : 'Sin aplicaciones'">
         <a href="{{ route('pruebas.index') }}" class="btn-borde">‹ Catálogo</a>
         @if ($gestiona)
             <span class="estado {{ $prueba->activa ? 'estado-activa' : 'estado-borrador' }}">{{ $prueba->etiquetaEstado() }}</span>
             @if ($prueba->activa)
-                <form method="POST" action="{{ route('pruebas.suspender', $prueba) }}" data-confirmar="La prueba dejará de ofrecerse para aplicar. Los resultados anteriores se conservan.">@csrf<button class="btn-suave" type="submit">Suspender</button></form>
+                <form method="POST" action="{{ route('pruebas.suspender', $prueba) }}" data-confirmar="El instrumento dejará de ofrecerse para aplicar. Los resultados anteriores se conservan.">@csrf<button class="btn-suave" type="submit">Suspender</button></form>
             @else
                 <form method="POST" action="{{ route('pruebas.activar', $prueba) }}">@csrf<button class="btn" type="submit">Activar</button></form>
             @endif
             @if ($prueba->puedeEliminarse())
-                <form method="POST" action="{{ route('pruebas.destroy', $prueba) }}" data-confirmar="Se eliminará la prueba y sus preguntas. Esta acción no se puede deshacer.">@csrf @method('DELETE')<button class="btn-peligro" type="submit">Eliminar</button></form>
+                <form method="POST" action="{{ route('pruebas.destroy', $prueba) }}" data-confirmar="Se eliminará el instrumento y sus preguntas. Esta acción no se puede deshacer.">@csrf @method('DELETE')<button class="btn-peligro" type="submit">Eliminar</button></form>
             @endif
         @endif
     </x-encabezado>
@@ -25,7 +25,7 @@
                 <li><div><strong>{{ $q->posicion }}. {{ $q->enunciado }}</strong><div class="texto-suave texto-peq">{{ \App\Support\Respuestas::TIPOS[$q->tipo_respuesta] }}@if ($q->opciones) · {{ implode(' / ', $q->opciones) }}@endif @if ($q->obligatoria) · obligatoria @endif</div></div>
                     @if ($gestiona && ! $prueba->evaluaciones_count)<form method="POST" action="{{ route('pruebas.preguntas.destroy', [$prueba, $q]) }}">@csrf @method('DELETE')<button class="btn-texto" type="submit">Quitar</button></form>@endif</li>
             @empty
-                <li class="texto-suave">Sin preguntas. Algunas pruebas solo requieren capturar resultados.</li>
+                <li class="texto-suave">Sin preguntas. Algunos instrumentos solo requieren capturar resultados.</li>
             @endforelse
         </ol>
         @if ($gestiona && ! $prueba->evaluaciones_count)
@@ -39,7 +39,7 @@
     @if ($gestiona)
     <form method="POST" action="{{ route('pruebas.update', $prueba) }}" class="panel formulario">
         @csrf @method('PUT')
-        <div class="panel-cabecera"><div><p class="etiqueta">Ficha</p><h3>Datos de la prueba</h3><p>Los datos generales se pueden corregir en cualquier momento.</p></div></div>
+        <div class="panel-cabecera"><div><p class="etiqueta">Ficha</p><h3>Datos del instrumento</h3><p>Los datos generales se pueden corregir en cualquier momento.</p></div></div>
         <div class="campo"><label for="codigo">Código</label><input id="codigo" name="codigo" value="{{ old('codigo', $prueba->codigo) }}" required></div>
         <div class="campo"><label for="version">Versión</label><input type="number" min="1" id="version" name="version" value="{{ old('version', $prueba->version) }}" required></div>
         <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" value="{{ old('nombre', $prueba->nombre) }}" required></div>
@@ -56,7 +56,7 @@
         @forelse ($pacientes as $p)
             <p><a href="{{ route('evaluaciones.create', ['paciente' => $p, 'prueba' => $prueba->id]) }}" class="btn-texto">{{ $p->nombre_completo }}</a></p>
         @empty
-            <p class="texto-suave">No tienes pacientes con expediente clínico disponible para aplicar esta prueba.</p>
+            <p class="texto-suave">No tienes pacientes con expediente clínico disponible para aplicar este instrumento.</p>
         @endforelse
     </section>
     @endif

@@ -18,7 +18,7 @@
         <ol>
             <li>Instala una aplicación autenticadora (Google Authenticator, Microsoft Authenticator, Aegis, 2FAS…).</li>
             <li>Elige «Agregar cuenta» → «Ingresar clave de configuración» (o «manualmente»).</li>
-            <li>Escribe como nombre <strong>Clínica Jean Piaget</strong> y esta clave, de tipo <strong>basada en tiempo</strong>:</li>
+            <li>Escribe como nombre <strong>Clínica Psicopedagógica</strong> y esta clave, de tipo <strong>basada en tiempo</strong>:</li>
         </ol>
         <p style="font-family:ui-monospace,monospace;font-size:1.2rem;letter-spacing:.05em;user-select:all">{{ $clave }}</p>
         <p class="texto-suave texto-peq">¿Estás en el teléfono con la aplicación instalada? <a href="{{ $enlace }}">Abrir en la aplicación autenticadora</a>.</p>

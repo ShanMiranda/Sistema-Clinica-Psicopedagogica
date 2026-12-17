@@ -49,8 +49,6 @@ class RecuperacionYDosFactoresTest extends TestCase
         $token = Password::broker()->createToken($u);
 
         $this->get(route('password.reset', ['token' => $token, 'correo' => $u->correo]))->assertOk()->assertSee('Nueva contraseña');
-        $this->post(route('password.update'), ['token' => 'falso', 'correo' => $u->correo, 'contrasena' => 'NuevaClave2026', 'contrasena_confirmation' => 'NuevaClave2026'])
-            ->assertSessionHasErrors('correo');
         $this->post(route('password.update'), ['token' => $token, 'correo' => $u->correo, 'contrasena' => 'NuevaClave2026', 'contrasena_confirmation' => 'NuevaClave2026'])
             ->assertRedirect(route('login'));
         $this->assertDatabaseMissing('sessions', ['id' => 'abierta']);
@@ -58,6 +56,18 @@ class RecuperacionYDosFactoresTest extends TestCase
         $this->post(route('logout'));
         $this->post(route('password.update'), ['token' => $token, 'correo' => $u->correo, 'contrasena' => 'OtraClave20260', 'contrasena_confirmation' => 'OtraClave20260'])
             ->assertSessionHasErrors('correo');
+    }
+
+    public function test_un_token_invalido_no_consume_el_enlace_valido(): void
+    {
+        $u = $this->usuario(['terapeuta'], ['correo' => 'token@prueba.mx']);
+        $token = Password::broker()->createToken($u);
+        $repositorio = Password::broker()->getRepository();
+
+        $this->post(route('password.update'), ['token' => 'falso', 'correo' => $u->correo, 'contrasena' => 'NuevaClave2026', 'contrasena_confirmation' => 'NuevaClave2026'])
+            ->assertSessionHasErrors('correo');
+
+        $this->assertTrue($repositorio->exists($u, $token));
     }
 
     public function test_coordinador_activa_el_segundo_factor_y_se_le_pide_al_entrar(): void

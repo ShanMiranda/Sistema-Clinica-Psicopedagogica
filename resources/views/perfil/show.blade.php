@@ -12,6 +12,7 @@
     </x-encabezado>
 @endsection
 @section('contenido')
+@php($esCoordinador = $yo->esCoordinador())
 <div class="rejilla rejilla-lateral perfil-layout">
     <aside class="perfil-columna perfil-columna-resumen">
         <section class="panel" style="text-align:center">
@@ -69,7 +70,7 @@
 
     <main class="perfil-columna perfil-columna-datos">
         <section class="panel">
-            <div class="panel-cabecera"><div><p class="etiqueta">Información personal</p><h2>Datos registrados</h2><p>Los datos personales y profesionales se corrigen con autorización de la coordinación.</p></div></div>
+            <div class="panel-cabecera"><div><p class="etiqueta">Información personal</p><h2>Datos registrados</h2><p>{{ $esCoordinador ? 'Puedes actualizar directamente tus datos personales y profesionales.' : 'Los datos personales y profesionales se corrigen con autorización de la coordinación.' }}</p></div></div>
             @php($p = $yo->perfil)
             <dl class="datos">
                 <dt>Nombre completo</dt><dd>{{ $yo->nombre_completo }}</dd>
@@ -83,15 +84,12 @@
                 <dt>Áreas de interés</dt><dd>{{ $p?->areas->pluck('nombre')->implode(', ') ?: '—' }}</dd>
             </dl>
             @if ($p)
-                @if ($yo->tienePermiso('personal.gestionar'))
-                    <p class="texto-suave texto-peq" style="margin-top:12px">Como coordinador, corrige tus datos críticos desde <a href="{{ route('personal.show', $yo) }}">tu expediente en Personal</a>.</p>
-                @else
                     @php($pendiente = $solicitudDatosPendiente ?? null)
-                    @if ($pendiente)
+                    @if (! $esCoordinador && $pendiente)
                         <div class="alerta alerta-info" style="margin-top:12px"><svg class="ico"><use href="#i-info"/></svg><div>Tienes una solicitud de corrección pendiente desde el {{ $pendiente->created_at->format('d/m/Y H:i') }}. <a href="{{ route('autorizaciones.show', $pendiente) }}">Ver solicitud</a></div></div>
                     @else
                     <details class="desplegable-en-linea" @if ($errors->hasAny(['campos.nombre', 'campos.apellido_paterno', 'campos.correo', 'campos.sexo', 'campos.licenciatura', 'campos.modalidad', 'campos.tipo_perfil', 'campos.areas', 'correo', 'curp', 'fecha_nacimiento', 'autorizacion.justificacion', 'autorizacion.contrasena', 'autorizacion.modo'])) open @endif style="margin-top:12px">
-                        <summary class="btn-suave btn-peq">Solicitar corrección de mis datos</summary>
+                        <summary class="btn-suave btn-peq">{{ $esCoordinador ? 'Actualizar mis datos' : 'Solicitar corrección de mis datos' }}</summary>
                         <form method="POST" action="{{ route('perfil.datos.solicitar') }}" class="formulario" style="margin-top:12px">
                             @csrf
                             <h3>Datos personales</h3>
@@ -117,18 +115,19 @@
                                 @endforeach
                             </div>
                             @include('parciales.error', ['campo' => 'campos.areas'])
-                            @include('parciales.autorizacion', ['prefijo' => 'pc', 'explicacion' => 'Indica qué dato está mal y por qué. La coordinación revisará la solicitud; al aprobarla, el cambio se aplica y quedas notificado.'])
-                            <button class="btn" type="submit">Enviar solicitud</button>
+                            @unless ($esCoordinador)
+                                @include('parciales.autorizacion', ['prefijo' => 'pc', 'explicacion' => 'Indica qué dato está mal y por qué. La coordinación revisará la solicitud; al aprobarla, el cambio se aplica y quedas notificado.'])
+                            @endunless
+                            <button class="btn" type="submit">{{ $esCoordinador ? 'Guardar cambios' : 'Enviar solicitud' }}</button>
                         </form>
                     </details>
                     @endif
-                @endif
             @endif
         </section>
 
         @if ($yo->perfil)
         <section class="panel" id="expediente">
-            <div class="panel-cabecera"><div><p class="etiqueta">Expediente</p><h2>Mis documentos</h2><p>Envía en PDF (máximo 5 MB) los documentos que te falten o hayan sido rechazados. Cada apartado requiere un archivo distinto; los documentos aprobados ya no se pueden volver a cargar.</p></div></div>
+            <div class="panel-cabecera"><div><p class="etiqueta">Expediente</p><h2>Mis documentos</h2><p>{{ $esCoordinador ? 'Carga o reemplaza tus documentos en PDF (máximo 5 MB); tus documentos quedan aprobados al guardarlos.' : 'Envía en PDF (máximo 5 MB) los documentos que te falten o hayan sido rechazados. Cada apartado requiere un archivo distinto; los documentos aprobados ya no se pueden volver a cargar.' }}</p></div></div>
             @include('parciales.expediente-documental', ['perfil' => $yo->perfil])
             @php($expedienteActual = $yo->perfil->expedienteDocumental())
             <form method="POST" action="{{ route('perfil.documentos.store') }}" enctype="multipart/form-data" class="barra-busqueda" style="margin-top:14px">
@@ -136,12 +135,12 @@
                 <select name="tipo" required aria-label="Tipo de documento">
                     <option value="" disabled @selected(! old('tipo'))>Selecciona un apartado</option>
                     @foreach (config('clinica.documentos_requeridos') as $k => $t)
-                        @php($bloqueado = $k !== 'constancia_curso' && ($expedienteActual[$k]['estado'] ?? null) === 'aprobado')
+                        @php($bloqueado = ! $esCoordinador && $k !== 'constancia_curso' && ($expedienteActual[$k]['estado'] ?? null) === 'aprobado')
                         <option value="{{ $k }}" @disabled($bloqueado) @selected(old('tipo') === $k && ! $bloqueado)>{{ $t }}{{ $bloqueado ? ' · Aprobado' : '' }}</option>
                     @endforeach
                 </select>
                 <input type="file" name="archivo" accept="application/pdf" required aria-label="Archivo PDF" style="flex:1">
-                <button class="btn-suave" type="submit">Enviar para revisión</button>
+                <button class="btn-suave" type="submit">{{ $esCoordinador ? 'Cargar y aprobar' : 'Enviar para revisión' }}</button>
             </form>
             @include('parciales.error', ['campo' => 'archivo'])
         </section>

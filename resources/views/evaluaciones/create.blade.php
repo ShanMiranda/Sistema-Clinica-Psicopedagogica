@@ -8,9 +8,9 @@
 <form method="POST" action="{{ route('evaluaciones.store', $paciente) }}" class="panel formulario" style="max-width:720px">
     @csrf
     @if ($pruebas->isEmpty())
-        <div class="vacio-bloque">No hay pruebas activas en el catálogo. Se integrarán en la segunda etapa, cuando la clínica proporcione los instrumentos.</div>
+        <div class="vacio-bloque">No hay instrumentos activos en el catálogo. Se integrarán cuando la clínica los proporcione.</div>
     @else
-        <div class="campo"><label for="prueba_id" class="requerido">Prueba a aplicar</label>
+        <div class="campo"><label for="prueba_id" class="requerido">Instrumento a aplicar</label>
             <select id="prueba_id" name="prueba_id" required>@foreach ($pruebas as $p)<option value="{{ $p->id }}">{{ $p->nombre }} (v{{ $p->version }})</option>@endforeach</select></div>
         <div class="acciones fin"><button class="btn" type="submit">Crear evaluación</button></div>
     @endif

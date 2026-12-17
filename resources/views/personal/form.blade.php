@@ -18,7 +18,6 @@
                 <span class="rotulo-campo requerido">Roles</span>
                 <div class="opciones-pildora">@foreach ($roles as $r)<label title="{{ $r->descripcion }}"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(in_array($r->id, old('roles', [])))><span>{{ $r->nombre }}</span></label>@endforeach</div>
                 @include('parciales.error', ['campo' => 'roles'])
-                <div class="campo"><label for="cs-alta">Tu contraseña de seguridad</label><input type="password" id="cs-alta" name="contrasena_seguridad" autocomplete="off"><span class="ayuda">Solo se pide si asignas o retiras el rol de Coordinador.</span>@include('parciales.error', ['campo' => 'contrasena_seguridad'])</div>
             </div>
         </div>
         <hr>

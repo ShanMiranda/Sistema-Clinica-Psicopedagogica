@@ -89,6 +89,7 @@ class EtiquetasAuditoria
         'consultar' => 'Consultar',
         'consultar_documento' => 'Consultar documento',
         'correccion_critica' => 'Corrección autorizada',
+        'correccion_directa' => 'Corrección directa',
         'corregir' => 'Corregir',
         'crear' => 'Crear',
         'desvincular_tutor' => 'Desvincular tutor',

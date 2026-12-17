@@ -1,6 +1,6 @@
 @extends('layouts.app', ['tituloPagina' => 'Personal'])
 @section('encabezado')
-    <x-encabezado titulo="Equipo terapéutico" etiqueta="Clínica Jean Piaget · Administración" descripcion="Colaboradores, roles, estado de cuentas y supervisión de actividad.">
+    <x-encabezado titulo="Equipo terapéutico" etiqueta="Clínica Psicopedagógica · Administración" descripcion="Colaboradores, roles, estado de cuentas y supervisión de actividad.">
         @can('personal.gestionar')<a href="{{ route('personal.create') }}" class="btn"><svg class="ico"><use href="#i-usuario-mas"/></svg>Alta directa</a>@endcan
     </x-encabezado>
 @endsection
