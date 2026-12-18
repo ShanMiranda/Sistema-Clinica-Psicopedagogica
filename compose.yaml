@@ -1,0 +1,98 @@
+
+services:
+
+  # ======================================
+  # LARAVEL / PHP
+  # ======================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+
+    restart: unless-stopped
+
+    env_file:
+      - .env.docker
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    volumes:
+      - app_storage:/var/www/html/storage
+
+    networks:
+      - clinica_network
+
+
+  # ======================================
+  # NGINX
+  # ======================================
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    volumes:
+      - app_storage:/var/www/html/storage:ro
+
+    depends_on:
+      - app
+
+    networks:
+      - clinica_network
+
+
+  # ======================================
+  # POSTGRESQL
+  # ======================================
+  db:
+    image: postgres:16-alpine
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?Define DB_DATABASE en .env}
+      POSTGRES_USER: ${DB_USERNAME:?Define DB_USERNAME en .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - clinica_network
+
+
+# ======================================
+# VOLÚMENES PERSISTENTES
+# ======================================
+volumes:
+
+  postgres_data:
+
+  app_storage:
+
+
+# ======================================
+# RED INTERNA
+# ======================================
+networks:
+
+  clinica_network:
+    driver: bridge
