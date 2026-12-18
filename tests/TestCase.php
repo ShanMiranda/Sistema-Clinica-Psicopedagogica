@@ -80,7 +80,8 @@ abstract class TestCase extends BaseTestCase
             'fecha_nacimiento' => '1998-04-12', 'sexo' => 'femenino', 'curp' => 'GOSM980412MDFMLR06', 'telefono' => '5512345678',
             'correo' => 'mariana@prueba.mx', 'direccion' => 'Calle 1, CDMX', 'contrasena' => 'Clave2026segura', 'contrasena_confirmation' => 'Clave2026segura',
             'contactos' => [['nombre' => 'Rosa', 'apellido_paterno' => 'Salas', 'parentesco' => 'Madre', 'telefono' => '5598765432']],
-            'licenciatura' => 'Psicopedagogía', 'modalidad' => 'vespertino', 'tipo_perfil' => 'practicante', 'semestre' => 8,
+            'licenciatura' => 'Psicopedagogía', 'matricula' => 'MAT-2026-001', 'situacion_academica' => 'cursando',
+            'modalidad' => 'vespertino', 'tipo_perfil' => 'practicante', 'semestre' => 8,
             'areas' => [$this->area(), $this->area(1)], 'cursos' => [['nombre' => 'Lectoescritura', 'institucion' => 'UNAM']], 'aviso_privacidad' => '1',
             'documentos' => [
                 'ine' => $this->pdf('ine.pdf'), 'curp' => $this->pdf('curp.pdf'), 'cv' => $this->pdf('cv.pdf'),
@@ -92,7 +93,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function pdf(string $nombre = 'documento.pdf'): UploadedFile
     {
-        return UploadedFile::fake()->createWithContent($nombre, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+        return UploadedFile::fake()->createWithContent($nombre, "%PDF-1.4\n% ".hash('sha256', $nombre)."\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
     }
 
     protected function imagenPng(string $nombre = 'evidencia.png'): UploadedFile

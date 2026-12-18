@@ -96,9 +96,15 @@ class PlanIntervencionTest extends TestCase
         $admin = $this->usuario(['administrativo']);
         $r = $this->actingAs($admin)->get(route('planes.ver', [$p, $plan]))->assertOk();
         $this->assertSame('application/pdf', $r->headers->get('Content-Type'));
+        $r->assertHeader('X-Frame-Options', 'DENY');
         $this->assertSame('nosniff', $r->headers->get('X-Content-Type-Options'));
+        $this->assertStringContainsString("frame-ancestors 'none'", $r->headers->get('Content-Security-Policy'));
         $this->assertStringContainsString('no-store', $r->headers->get('Cache-Control'));
         $this->assertDatabaseHas('auditoria_movimientos', ['accion' => 'consultar_plan', 'usuario_id' => $admin->id]);
+
+        $descarga = $this->actingAs($admin)->get(route('planes.ver', [$p, $plan, 'descargar' => 1]))->assertOk();
+        $descarga->assertHeader('X-Frame-Options', 'DENY');
+        $this->assertStringContainsString("frame-ancestors 'none'", $descarga->headers->get('Content-Security-Policy'));
     }
 
     public function test_un_archivo_alterado_no_se_entrega(): void

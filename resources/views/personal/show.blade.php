@@ -1,7 +1,7 @@
 @extends('layouts.app', ['tituloPagina' => $usuario->nombre_completo])
 @section('encabezado')
     <x-encabezado :titulo="$usuario->nombre_completo" etiqueta="Personal · Expediente del colaborador" :descripcion="$usuario->correo.' · '.(\App\Models\Usuario::ESTADOS[$usuario->estado])">
-        <a href="{{ route('personal.index') }}" class="btn-borde">‹ Equipo</a>
+        <a href="{{ route('personal.index') }}" class="btn-borde" data-regresar>‹ Equipo</a>
         @can('personal.gestionar')<a href="{{ route('personal.edit', $usuario) }}" class="btn-suave"><svg class="ico"><use href="#i-editar"/></svg>Editar perfil</a>@endcan
     </x-encabezado>
 @endsection
@@ -11,7 +11,6 @@
     <x-metrica rotulo="Estado de la cuenta" :valor="\App\Models\Usuario::ESTADOS[$usuario->estado]" :detalle="$usuario->motivo_estado" :tono="$usuario->estado === 'activa' ? 'exito' : 'peligro'" />
     <x-metrica rotulo="Pacientes asignados" :valor="$estadisticas['pacientes']" />
     <x-metrica rotulo="Citas este mes" :valor="$estadisticas['citas_mes']" />
-    <x-metrica rotulo="Bitácoras registradas" :valor="$estadisticas['bitacoras']" />
 </div>
 
 <div class="rejilla rejilla-principal">
@@ -42,27 +41,52 @@
         <section class="panel" id="expediente">
             <div class="panel-cabecera"><div><p class="etiqueta">Confidencial · solo coordinación</p><h2>Expediente documental</h2><p>Cada consulta queda registrada en la auditoría. El colaborador puede enviar sus documentos pendientes desde «Mi perfil»; aquí se aprueban o rechazan.</p></div></div>
             @if ($p)@include('parciales.expediente-documental', ['perfil' => $p])@endif
+            @if ($documentos->contains(fn ($d) => $d->estado_revision === 'en_revision' && ! $d->trashed()))
+                @can('personal.documentos.gestionar')
+                    <form id="aprobar-documentos" method="POST" action="{{ route('documentos.aprobar-lote', $usuario) }}" class="acciones fin" style="margin:14px 0" data-confirmar="Se aprobarán únicamente los PDF seleccionados.">
+                        @csrf
+                        <span class="texto-suave texto-peq">Selecciona uno o varios PDF en revisión.</span>
+                        @include('parciales.error', ['campo' => 'documentos'])
+                        <button class="btn" type="submit">Aprobar seleccionados</button>
+                    </form>
+                @endcan
+            @endif
             <div class="tabla-contenedor">
                 <table class="tabla">
                     <thead><tr><th>Documento</th><th>Archivo</th><th>Tamaño</th><th>Cargado</th><th>Revisión</th><th>Vigencia</th><th></th></tr></thead>
                     <tbody>
                     @forelse ($documentos as $d)
                         <tr>
-                            <td><strong>{{ $d->tipo_legible }}</strong></td>
+                            <td>
+                                @if ($d->estado_revision === 'en_revision' && ! $d->trashed())
+                                    @can('personal.documentos.gestionar')
+                                        <input type="checkbox" name="documentos[]" value="{{ $d->id }}" form="aprobar-documentos" aria-label="Seleccionar {{ $d->tipo_legible }} para aprobación">
+                                    @endcan
+                                @endif
+                                <strong>{{ $d->tipo_legible }}</strong>
+                            </td>
                             <td class="texto-peq">{{ $d->nombre_original }}</td>
                             <td class="texto-peq">{{ number_format($d->tamano_bytes / 1024, 0) }} KB</td>
                             <td class="texto-peq">{{ $d->created_at->format('d/m/Y') }}@if ($d->subido_por === $usuario->id)<br>por el colaborador @endif</td>
                             <td><x-estado :valor="$d->estado_revision" :etiquetas="\App\Models\DocumentoPersonal::ESTADOS_REVISION" />
-                                @if ($d->estado_revision === 'rechazado')<br><span class="texto-suave texto-peq">{{ $d->motivo_rechazo }}</span>@endif</td>
-                            <td>@if ($d->trashed())<span class="estado estado-reagendada">Reemplazado</span>@elseif ($d->estado_revision === 'aprobado')<span class="estado estado-activa">Vigente</span>@else<span class="texto-suave">—</span>@endif</td>
-                            <td class="acciones fin"><a href="{{ route('documentos.show', $d->id) }}" target="_blank" rel="noopener" class="btn-texto">Ver</a><a href="{{ route('documentos.show', [$d->id, 'descargar' => 1]) }}" class="btn-texto">Descargar</a>
+                                @if ($d->aprobacion_cancelada)<br><span class="texto-suave texto-peq">Motivo de cancelación: {{ $d->motivo_cancelacion }}</span>
+                                @elseif ($d->estado_revision === 'rechazado')<br><span class="texto-suave texto-peq">{{ $d->motivo_rechazo }}</span>@endif</td>
+                            <td>@if ($d->aprobacion_cancelada)<span class="estado estado-reagendada">Aprobación cancelada</span>@elseif ($d->trashed())<span class="estado estado-reagendada">Reemplazado</span>@elseif ($d->estado_revision === 'aprobado')<span class="estado estado-activa">Vigente</span>@else<span class="texto-suave">—</span>@endif</td>
+                            <td class="acciones fin"><a href="{{ route('documentos.show', $d->id) }}" data-pdf-preview data-pdf-title="{{ $d->tipo_legible }}" class="btn-texto">Ver</a><a href="{{ route('documentos.show', [$d->id, 'descargar' => 1]) }}" class="btn-texto">Descargar</a>
                                 @if ($d->estado_revision === 'en_revision' && ! $d->trashed())
                                     @can('personal.documentos.gestionar')
                                         <form method="POST" action="{{ route('documentos.aprobar', $d) }}" data-confirmar="¿Aprobar este documento? Reemplazará al vigente del mismo tipo.">@csrf<button class="btn-texto" type="submit">Aprobar</button></form>
                                         <details class="desplegable-en-linea"><summary class="btn-texto">Rechazar</summary>
                                             <form method="POST" action="{{ route('documentos.rechazar', $d) }}" class="formulario">@csrf
-                                                <div class="campo"><label for="motivo-{{ $d->id }}">Motivo del rechazo</label><input id="motivo-{{ $d->id }}" name="motivo" required minlength="5" maxlength="500"></div>
+                                                <div class="campo"><label for="motivo-{{ $d->id }}">Motivo del rechazo</label><input id="motivo-{{ $d->id }}" name="motivo" placeholder="Indica qué debe corregirse" required minlength="5" maxlength="500"></div>
                                                 <button class="btn-peligro btn-peq" type="submit">Rechazar documento</button></form></details>
+                                    @endcan
+                                @elseif ($d->estado_revision === 'aprobado' && ! $d->trashed())
+                                    @can('personal.documentos.gestionar')
+                                        <details class="desplegable-en-linea"><summary class="btn-texto">Cancelar aprobación</summary>
+                                            <form method="POST" action="{{ route('documentos.cancelar-aprobacion', $d) }}" class="formulario" data-confirmar="¿Cancelar la aprobación? El PDF se conservará en el historial.">@csrf
+                                                <div class="campo"><label for="motivo-cancelar-{{ $d->id }}">Motivo de cancelación</label><input id="motivo-cancelar-{{ $d->id }}" name="motivo" placeholder="Indica por qué se cancela" required minlength="5" maxlength="500"></div>
+                                                <button class="btn-peligro btn-peq" type="submit">Cancelar aprobación</button></form></details>
                                     @endcan
                                 @endif</td>
                         </tr>
@@ -73,9 +97,16 @@
                 </table>
             </div>
             @if ($p)@can('personal.documentos.gestionar')
+            @php($expedienteActual = $p->expedienteDocumental())
             <form method="POST" action="{{ route('documentos.store', $usuario) }}" enctype="multipart/form-data" class="barra-busqueda" style="margin-top:14px">
                 @csrf
-                <select name="tipo" required aria-label="Tipo de documento">@foreach (config('clinica.documentos_requeridos') as $k => $t)<option value="{{ $k }}">{{ $t }}</option>@endforeach</select>
+                <select name="tipo" required aria-label="Tipo de documento">
+                    <option value="" disabled @selected(! old('tipo'))>Selecciona un apartado</option>
+                    @foreach (config('clinica.documentos_requeridos') as $k => $t)
+                        @php($bloqueado = $k !== 'constancia_curso' && ($expedienteActual[$k]['estado'] ?? null) === 'aprobado')
+                        <option value="{{ $k }}" @disabled($bloqueado) @selected(old('tipo') === $k && ! $bloqueado)>{{ $t }}{{ $bloqueado ? ' · Aprobado' : '' }}</option>
+                    @endforeach
+                </select>
                 <input type="file" name="archivo" accept="application/pdf" required aria-label="Archivo PDF" style="flex:1">
                 <button class="btn-suave" type="submit">Incorporar documento</button>
             </form>
@@ -86,7 +117,7 @@
                 <h3 style="margin-top:18px">Cursos declarados</h3>
                 <ul class="lista-limpia lista-items">
                     @foreach ($p->cursos as $c)<li><span>{{ $c->nombre }} <span class="texto-suave">· {{ $c->institucion ?? '—' }} · {{ $c->fecha_conclusion?->format('m/Y') ?? '—' }}</span></span>
-                        @if ($c->documento)<a href="{{ route('documentos.show', $c->documento_personal_id) }}" target="_blank" rel="noopener" class="btn-texto">Constancia</a>@endif</li>@endforeach
+                        @if ($c->documento)<a href="{{ route('documentos.show', $c->documento_personal_id) }}" data-pdf-preview data-pdf-title="Constancia: {{ $c->nombre }}" class="btn-texto">Constancia</a>@endif</li>@endforeach
                 </ul>
             @endif
         </section>
@@ -153,7 +184,7 @@
         <div class="modal-cabecera"><div><p class="etiqueta">RN07 · Baja laboral</p><h2>Suspender cuenta</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <p>La persona no podrá iniciar sesión y sus sesiones abiertas se cerrarán de inmediato. Se notificará a la coordinación y, si tiene citas futuras, a administración.</p>
-            <div class="campo"><label for="motivo_susp" class="requerido">Motivo</label><textarea id="motivo_susp" name="motivo" required minlength="5"></textarea></div>
+            <div class="campo"><label for="motivo_susp" class="requerido">Motivo</label><textarea id="motivo_susp" name="motivo" placeholder="Explica brevemente el motivo de la suspensión" required minlength="5"></textarea></div>
         </div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn-peligro" type="submit">Suspender</button></div>
     </form>
@@ -174,7 +205,7 @@
         <div class="modal-cabecera"><div><p class="etiqueta">Acceso</p><h2>Contraseña temporal</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <p class="texto-suave">La persona deberá cambiarla al iniciar sesión. Sus sesiones abiertas se cerrarán.</p>
-            <div class="campo"><label for="temporal" class="requerido">Contraseña temporal</label><input type="text" id="temporal" name="temporal" required minlength="10" autocomplete="off"></div>
+            <div class="campo"><label for="temporal" class="requerido">Contraseña temporal</label><input type="text" id="temporal" name="temporal" placeholder="Mínimo 10 caracteres" required minlength="10" autocomplete="off"></div>
         </div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn" type="submit">Asignar</button></div>
     </form>
@@ -186,11 +217,11 @@
         <div class="modal-cabecera"><div><p class="etiqueta">Operación crítica</p><h2>Modificar datos críticos</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <div class="campos">
-                <div class="campo"><label for="i_correo" class="requerido">Correo de acceso</label><input type="email" id="i_correo" name="campos[correo]" value="{{ old('campos.correo', $usuario->correo) }}" required></div>
-                <div class="campo"><label for="i_curp">CURP</label><input id="i_curp" name="campos[curp]" value="{{ old('campos.curp', $p?->curp) }}" maxlength="18"></div>
-                <div class="campo"><label for="i_nombre" class="requerido">Nombre(s)</label><input id="i_nombre" name="campos[nombre]" value="{{ old('campos.nombre', $p?->nombre) }}" required></div>
-                <div class="campo"><label for="i_paterno" class="requerido">Apellido paterno</label><input id="i_paterno" name="campos[apellido_paterno]" value="{{ old('campos.apellido_paterno', $p?->apellido_paterno) }}" required></div>
-                <div class="campo"><label for="i_materno">Apellido materno</label><input id="i_materno" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $p?->apellido_materno) }}"></div>
+                <div class="campo"><label for="i_correo" class="requerido">Correo de acceso</label><input type="email" id="i_correo" name="campos[correo]" value="{{ old('campos.correo', $usuario->correo) }}" placeholder="correo@ejemplo.com" required></div>
+                <div class="campo"><label for="i_curp">CURP</label><input id="i_curp" name="campos[curp]" value="{{ old('campos.curp', $p?->curp) }}" placeholder="18 caracteres" maxlength="18"></div>
+                <div class="campo"><label for="i_nombre" class="requerido">Nombre(s)</label><input id="i_nombre" name="campos[nombre]" value="{{ old('campos.nombre', $p?->nombre) }}" placeholder="Nombre(s) del colaborador" required></div>
+                <div class="campo"><label for="i_paterno" class="requerido">Apellido paterno</label><input id="i_paterno" name="campos[apellido_paterno]" value="{{ old('campos.apellido_paterno', $p?->apellido_paterno) }}" placeholder="Apellido paterno" required></div>
+                <div class="campo"><label for="i_materno">Apellido materno</label><input id="i_materno" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $p?->apellido_materno) }}" placeholder="Apellido materno"></div>
                 <div class="campo"><label for="i_nac">Fecha de nacimiento</label><input type="date" id="i_nac" name="campos[fecha_nacimiento]" value="{{ old('campos.fecha_nacimiento', $p?->fecha_nacimiento?->toDateString()) }}"></div>
             </div>
             @include('parciales.autorizacion', ['prefijo' => 'ident'])

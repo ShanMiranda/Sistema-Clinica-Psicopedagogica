@@ -221,7 +221,6 @@
                 ${fila('Co-terapeuta', escapar(c.coterapeuta || (c.requiere_coterapeuta ? 'Requerido, sin asignar' : 'No requiere')))}
                 ${fila('Estado', `<span class="estado estado-${escapar(c.situacion || c.estado)}">${escapar(c.estado_texto)}</span>`)}
                 ${fila('Asistencia', c.asistencia === 'asistio' ? 'Asistió' : c.asistencia === 'no_asistio' ? 'No asistió' : 'Sin registrar')}
-                ${fila('Bitácora', c.bitacora === 'registrada' ? 'Registrada' : c.bitacora === 'borrador' ? 'Borrador' : 'Pendiente')}
                 ${c.observaciones ? fila('Observaciones', escapar(c.observaciones)) : ''}
                 ${fila('Agendó', escapar(c.agendada_por || '—'))}
             </dl>`;
@@ -232,7 +231,6 @@
                 if (a.asistio) botones += `<button type="button" class="btn" data-asistencia="1" data-id="${c.id}">Asistió</button>`;
                 if (a.no_asistio) botones += `<button type="button" class="btn-borde" data-asistencia="0" data-id="${c.id}">No asistió</button>`;
             }
-            if (a.bitacora) botones += `<a class="btn-suave" href="${escapar(c.url_bitacora)}">Bitácora</a>`;
             if (a.expediente) botones += `<a class="btn-borde" href="${escapar(c.url_expediente)}">Expediente</a>`;
             botones += `<a class="btn" href="${escapar(c.url)}">${a.reagendar || a.cancelar || a.editar ? 'Gestionar cita' : 'Ver detalle'}</a>`;
             document.getElementById('citaAcciones').innerHTML = botones;
@@ -308,7 +306,15 @@
             if (!f.hora_inicio.value) return;
             const [h, m] = f.hora_inicio.value.split(':').map(Number);
             const fin = h * 60 + m + Number(cfg.duracion);
-            f.hora_fin.value = `${String(Math.floor(fin / 60) % 24).padStart(2, '0')}:${String(fin % 60).padStart(2, '0')}`;
+            const error = f.querySelector('[data-error="hora_fin"]');
+            if (fin >= 24 * 60) {
+                f.hora_fin.value = '';
+                error.textContent = 'La cita debe terminar el mismo día.';
+                pintarDispo('ocupado', error.textContent);
+                return;
+            }
+            error.textContent = '';
+            f.hora_fin.value = `${String(Math.floor(fin / 60)).padStart(2, '0')}:${String(fin % 60).padStart(2, '0')}`;
         });
         ['fecha', 'hora_inicio', 'hora_fin', 'responsable_id', 'coterapeuta_id'].forEach(n => f[n].addEventListener('change', revisarDisponibilidad));
 

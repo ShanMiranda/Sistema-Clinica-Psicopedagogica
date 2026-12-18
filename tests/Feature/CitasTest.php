@@ -69,7 +69,25 @@ class CitasTest extends TestCase
         $t = $this->usuario(['terapeuta']);
         $p = $this->paciente($admin);
         $this->actingAs($admin)->postJson(route('citas.store'), $this->payload($p, $t, ['hora_inicio' => '11:00', 'hora_fin' => '10:00']))->assertJsonValidationErrors('hora_fin');
+        $this->postJson(route('citas.store'), $this->payload($p, $t, ['hora_fin' => '10:30']))->assertJsonValidationErrors('hora_fin');
+        $this->postJson(route('citas.store'), $this->payload($p, $t, ['hora_fin' => '12:00']))->assertJsonValidationErrors('hora_fin');
         $this->postJson(route('citas.store'), $this->payload($p, $t, ['fecha' => now()->subDay()->toDateString()]))->assertJsonValidationErrors('fecha');
+        $this->postJson(route('citas.store'), $this->payload($p, $t, ['fecha' => today()->addMonthsNoOverflow(3)->addDay()->toDateString()]))->assertJsonValidationErrors('fecha');
+    }
+
+    public function test_fecha_limite_y_duracion_de_agenda(): void
+    {
+        $admin = $this->usuario(['administrativo']);
+        $t = $this->usuario(['terapeuta']);
+        $p = $this->paciente($admin);
+        $this->actingAs($admin)->postJson(route('citas.store'), $this->payload($p, $t, [
+            'fecha' => today()->addMonthsNoOverflow(3)->toDateString(),
+        ]))->assertCreated();
+
+        $this->get(route('calendario'))->assertOk()
+            ->assertSee('max="'.today()->addMonthsNoOverflow(3)->toDateString().'"', false)
+            ->assertSee('id="agFin"', false)
+            ->assertSee('readonly', false);
     }
 
     public function test_coterapeuta_no_puede_ser_responsable(): void
@@ -108,7 +126,6 @@ class CitasTest extends TestCase
 
         $coord = $this->usuario(['coordinador']);
 
-        
         $this->actingAs($admin)->post(route('citas.asistencia', $c1), ['asistio' => 1])->assertForbidden();
         // El responsable registra la de su propia cita; el Coordinador, la de cualquiera.
         $this->actingAs($t)->post(route('citas.asistencia', $c1), ['asistio' => 1])->assertSessionHasNoErrors();

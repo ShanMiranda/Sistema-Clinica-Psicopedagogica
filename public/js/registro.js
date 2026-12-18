@@ -12,6 +12,120 @@
     const enviar = document.getElementById('enviarRegistro');
     let actual = 1;
 
+    function capitalizarPalabras(texto) {
+        return texto
+            .toLocaleLowerCase('es-MX')
+            .replace(/(^|[\s'’\-])([a-záéíóúüñ])/giu, (_, separador, letra) =>
+                separador + letra.toLocaleUpperCase('es-MX')
+            );
+    }
+
+    function normalizarCapitalizacion(campo, evento) {
+        if (evento?.isComposing) return;
+        const valor = campo.value;
+        const normalizado = capitalizarPalabras(valor);
+        if (normalizado === valor) return;
+
+        const inicio = campo.selectionStart;
+        const fin = campo.selectionEnd;
+        campo.value = normalizado;
+        if (inicio !== null && fin !== null) {
+            campo.setSelectionRange(
+                capitalizarPalabras(valor.slice(0, inicio)).length,
+                capitalizarPalabras(valor.slice(0, fin)).length
+            );
+        }
+    }
+
+    form.querySelectorAll('input:not([type]), input[type="text"], textarea').forEach(campo => {
+        if (campo.name === 'curp') return;
+        campo.addEventListener('input', evento => normalizarCapitalizacion(campo, evento));
+        campo.addEventListener('compositionend', () => normalizarCapitalizacion(campo));
+        normalizarCapitalizacion(campo);
+    });
+
+    const correo = form.querySelector('input[type="email"]');
+    if (correo) {
+        const ponerEnMinusculas = () => { correo.value = correo.value.toLocaleLowerCase('es-MX'); };
+        correo.addEventListener('blur', ponerEnMinusculas);
+        ponerEnMinusculas();
+    }
+
+    const campoCurp = form.querySelector('#curp');
+    const fechaNacimientoCurp = form.querySelector('#fecha_nacimiento');
+    const entidadesCurp = new Set(campoCurp.dataset.entidades.split(','));
+    const formatoCurp = /^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d$/;
+    const diccionarioCurp = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+
+    function errorDeCurp(valor) {
+        if (!valor) return '';
+        if (valor.length !== 18) return 'La CURP debe tener exactamente 18 caracteres.';
+        if (!formatoCurp.test(valor)) return 'La CURP no tiene un formato válido.';
+        if (!entidadesCurp.has(valor.slice(11, 13))) return 'La entidad de nacimiento no existe en el catálogo.';
+        if (!/^[B-DF-HJ-NP-TV-Z]{3}$/.test(valor.slice(13, 16))) return 'Las posiciones 14 a 16 deben ser consonantes.';
+
+        const anio = Number((/\d/.test(valor[16]) ? '19' : '20') + valor.slice(4, 6));
+        const mes = Number(valor.slice(6, 8));
+        const dia = Number(valor.slice(8, 10));
+        const fechaCurp = new Date(Date.UTC(anio, mes - 1, dia));
+        if (fechaCurp.getUTCFullYear() !== anio || fechaCurp.getUTCMonth() !== mes - 1 || fechaCurp.getUTCDate() !== dia) {
+            return 'La fecha de nacimiento incluida en la CURP no es válida.';
+        }
+
+        const fechaCapturada = fechaNacimientoCurp.value;
+        const fechaCodificada = `${anio.toString().padStart(4, '0')}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        if (fechaCapturada && fechaCodificada !== fechaCapturada) {
+            return 'La fecha de la CURP no coincide con la fecha de nacimiento capturada.';
+        }
+
+        const sexo = form.querySelector('input[name="sexo"]:checked')?.value;
+        const sexoEsperado = { femenino: 'M', masculino: 'H' }[sexo];
+        if (sexoEsperado && valor[10] !== 'X' && valor[10] !== sexoEsperado) {
+            return 'La letra de sexo de la CURP no coincide con el sexo seleccionado.';
+        }
+
+        let suma = 0;
+        for (let i = 0; i < 17; i++) suma += diccionarioCurp.indexOf(valor[i]) * (18 - i);
+        const digitoVerificador = (10 - suma % 10) % 10;
+        if (Number(valor[17]) !== digitoVerificador) return 'El dígito verificador de la CURP no es válido.';
+
+        return '';
+    }
+
+    function validarCurp() {
+        campoCurp.setCustomValidity(errorDeCurp(campoCurp.value));
+    }
+
+    campoCurp.addEventListener('input', () => {
+        campoCurp.value = campoCurp.value.toUpperCase().replace(/[\s-]/g, '');
+        validarCurp();
+    });
+    campoCurp.addEventListener('blur', validarCurp);
+    fechaNacimientoCurp.addEventListener('change', validarCurp);
+    form.querySelectorAll('input[name="sexo"]').forEach(campo => campo.addEventListener('change', validarCurp));
+    validarCurp();
+
+    const situacionAcademica = form.querySelector('#situacion_academica');
+    const semestre = form.querySelector('#semestre');
+    const rotuloSemestre = form.querySelector('#rotuloSemestre');
+    const perfilProfesional = form.querySelector('input[name="tipo_perfil"][value="profesional"]');
+    const perfilPracticante = form.querySelector('input[name="tipo_perfil"][value="practicante"]');
+
+    function actualizarSituacionAcademica() {
+        const egresado = situacionAcademica.value === 'egresado';
+        semestre.disabled = egresado;
+        semestre.required = !egresado;
+        rotuloSemestre.classList.toggle('requerido', !egresado);
+        perfilPracticante.disabled = egresado;
+        if (egresado) {
+            semestre.value = '';
+            perfilProfesional.checked = true;
+        }
+    }
+
+    situacionAcademica.addEventListener('change', actualizarSituacionAcademica);
+    actualizarSituacionAcademica();
+
     function mostrar(n) {
         actual = n;
         pasos.forEach(p => p.classList.toggle('activo', Number(p.dataset.paso) === n));
@@ -91,8 +205,6 @@
             input.closest('[data-documento]').classList.toggle('listo', input.files.length > 0 && !grande);
         });
     });
-
-    form.curp?.addEventListener('input', () => { form.curp.value = form.curp.value.toUpperCase().replace(/[\s-]/g, ''); });
 
     // Si el servidor devolvió errores, abrir el primer paso que los contiene.
     const conError = pasos.find(p => p.querySelector('.error-campo'));

@@ -16,7 +16,7 @@
     ];
 @endphp
 <header class="consola-barra">
-    <div class="consola-marca"><span class="consola-insignia">Consola técnica</span><strong>Clínica Jean Piaget</strong></div>
+    <div class="consola-marca"><span class="consola-insignia">Consola técnica</span><strong>Sistema de Gestión Psicopedagógica</strong></div>
     <nav class="consola-nav" aria-label="Consola técnica">
         @foreach ($secciones as $ruta => [$texto, $icono])
             <a href="{{ route($ruta) }}" @class(['activo' => request()->routeIs($ruta.'*')]) @if (request()->routeIs($ruta.'*')) aria-current="page" @endif><svg class="ico"><use href="#i-{{ $icono }}"/></svg>{{ $texto }}</a>

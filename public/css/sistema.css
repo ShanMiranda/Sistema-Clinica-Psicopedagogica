@@ -22,3 +22,19 @@ body.consola .encabezado .etiqueta { color: #A66B00; }
 .marca-si { color: var(--exito); font-weight: 800; }
 .codigos-recuperacion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-family: ui-monospace, monospace; font-size: 1rem; }
 .secreto-temporal { font-family: ui-monospace, monospace; font-size: 1.15rem; letter-spacing: .05em; user-select: all; }
+
+@media (max-width: 900px) {
+    .consola-barra { gap: 10px; padding: 10px 14px; }
+    .consola-nav { flex-basis: 100%; }
+}
+
+@media (max-width: 600px) {
+    .consola-barra { position: static; align-items: stretch; padding: 10px 12px; }
+    .consola-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .consola-nav a { min-width: 0; justify-content: flex-start; padding: 8px 7px; font-size: .76rem; overflow-wrap: anywhere; }
+    .consola-sesion { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .consola-sesion a { min-width: 0; max-width: calc(100% - 110px); overflow-wrap: anywhere; }
+    .consola-sesion form button { min-height: 44px; }
+    .matriz { min-width: 640px; }
+    .codigos-recuperacion { grid-template-columns: 1fr; }
+}

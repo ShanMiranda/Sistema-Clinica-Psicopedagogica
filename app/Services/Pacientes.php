@@ -41,6 +41,7 @@ class Pacientes
 
     public function crear(array $datos, array $tutores, Usuario $actor, bool $duplicadoConfirmado): Paciente
     {
+        $this->validarAutoregistro($datos, $actor);
         $duplicados = $this->posiblesDuplicados($datos);
         if ($duplicados->firstWhere('curp', $datos['curp'] ?? '__') || ($duplicados->isNotEmpty() && ! $duplicadoConfirmado)) {
             throw ValidationException::withMessages([
@@ -71,6 +72,34 @@ class Pacientes
 
             return $paciente;
         });
+    }
+
+    private function validarAutoregistro(array $datos, Usuario $actor): void
+    {
+        $perfil = $actor->tieneRolClinico() ? $actor->perfil : null;
+        if (! $perfil || empty($datos['fecha_nacimiento'])) {
+            return;
+        }
+
+        $curpPersonal = Curp::normalizar($perfil->curp);
+        $curpPaciente = Curp::normalizar($datos['curp'] ?? null);
+        $coincideCurp = $curpPersonal && $curpPaciente && $curpPersonal === $curpPaciente;
+        $curpsDistintas = $curpPersonal && $curpPaciente && $curpPersonal !== $curpPaciente;
+        $coincideNombreFecha = ! $curpsDistintas
+            && $perfil->fecha_nacimiento?->toDateString() === Carbon::parse($datos['fecha_nacimiento'])->toDateString()
+            && $this->normalizarNombre($perfil->nombre.' '.$perfil->apellido_paterno.' '.$perfil->apellido_materno)
+                === $this->normalizarNombre(($datos['nombre'] ?? '').' '.($datos['apellido_paterno'] ?? '').' '.($datos['apellido_materno'] ?? ''));
+
+        if ($coincideCurp || $coincideNombreFecha) {
+            throw ValidationException::withMessages([
+                'nombre' => 'No puedes registrar un expediente de paciente con tus propios datos.',
+            ]);
+        }
+    }
+
+    private function normalizarNombre(string $nombre): string
+    {
+        return mb_strtolower(preg_replace('/\s+/u', ' ', trim($nombre)) ?? '');
     }
 
     /** Datos generales no críticos (los de identidad requieren autorización). */

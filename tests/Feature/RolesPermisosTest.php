@@ -15,6 +15,32 @@ class RolesPermisosTest extends TestCase
         $this->assertFalse($julio->tienePermiso('auditoria.ver'));     // solo Coordinador
     }
 
+    public function test_panel_y_navegacion_respetan_el_rol_activo_sin_reducir_permisos(): void
+    {
+        $usuario = $this->usuario(['coordinador', 'administrativo', 'terapeuta']);
+
+        $this->actingAs($usuario)->withSession(['rol_activo' => 'coordinador'])
+            ->get(route('panel'))
+            ->assertOk()
+            ->assertSee('Coordinación')
+            ->assertSee('Personal')
+            ->assertDontSee('Mi práctica clínica');
+
+        $this->from(route('personal.index'))->post(route('contexto.cambiar'), ['rol' => 'terapeuta'])
+            ->assertRedirect(route('panel'))
+            ->assertSessionHas('rol_activo', 'terapeuta');
+
+        $this->get(route('panel'))
+            ->assertOk()
+            ->assertSee('Mi práctica clínica')
+            ->assertDontSee('Personal')
+            ->assertDontSee('Coordinación');
+
+        $this->assertTrue($usuario->fresh()->tienePermiso('personal.ver'));
+        $this->assertFalse($usuario->fresh()->tienePermisoEnRol('personal.ver'));
+        $this->get(route('personal.index'))->assertOk();
+    }
+
     public function test_solo_el_coordinador_asigna_roles_y_queda_auditado(): void
     {
         $coord = $this->usuario(['coordinador']);

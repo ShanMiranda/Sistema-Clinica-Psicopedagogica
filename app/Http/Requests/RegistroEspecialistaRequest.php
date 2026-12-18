@@ -59,10 +59,11 @@ class RegistroEspecialistaRequest extends FormRequest
             'contactos.*.parentesco' => ['required_with:contactos.*.nombre', 'nullable', 'string', 'max:40'],
 
             'licenciatura' => ['required', 'string', 'max:120'],
-            'matricula' => ['nullable', 'string', 'max:40'],
-            'semestre' => ['nullable', 'integer', 'between:1,14'],
+            'matricula' => ['required', 'string', 'max:40'],
+            'situacion_academica' => ['required', 'in:cursando,egresado'],
+            'semestre' => ['nullable', 'required_if:situacion_academica,cursando', 'prohibited_if:situacion_academica,egresado', 'integer', 'between:1,8'],
             'modalidad' => ['required', 'in:matutino,vespertino'],
-            'tipo_perfil' => ['required', 'in:profesional,practicante'],
+            'tipo_perfil' => ['required', Rule::in($this->input('situacion_academica') === 'egresado' ? ['profesional'] : ['profesional', 'practicante'])],
             'antecedentes' => ['nullable', 'string', 'max:3000'],
             'areas' => ['required', 'array', 'min:1'],
             'areas.*' => ['integer', 'exists:areas_clinicas,id'],
@@ -106,6 +107,7 @@ class RegistroEspecialistaRequest extends FormRequest
             'documentos.ine' => 'INE', 'documentos.curp' => 'CURP (documento)', 'documentos.cv' => 'currículum vitae',
             'documentos.historial_academico' => 'historial académico', 'documentos.comprobante_domicilio' => 'comprobante de domicilio',
             'apellido_paterno' => 'apellido paterno', 'fecha_nacimiento' => 'fecha de nacimiento', 'contrasena' => 'contraseña',
+            'matricula' => 'matrícula', 'semestre' => 'semestre', 'situacion_academica' => 'situación académica',
             'tipo_perfil' => 'tipo de perfil', 'rol_solicitado' => 'puesto solicitado',
         ];
     }

@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Configuración del dominio de la Clínica Jean Piaget
+| Configuración funcional del sistema psicopedagógico
 |--------------------------------------------------------------------------
 | Este archivo es la FUENTE ÚNICA del catálogo inicial de roles y permisos.
 | El seeder lo vuelca a la base de datos; a partir de ahí la autorización se
@@ -12,7 +12,7 @@
 
 return [
 
-    'nombre' => 'Clínica Psicopedagógica Jean Piaget',
+    'nombre' => 'Sistema de Gestión Psicopedagógica',
 
     'permisos' => [
         // clave => [módulo, nombre]
@@ -163,7 +163,6 @@ return [
     ],
 
     'configuraciones' => [
-        'duracion_sesion_minutos' => [60, 'Duración predeterminada de una sesión (minutos)'],
         'intervalo_calendario_minutos' => [15, 'Intervalo para elegir la hora de las citas (minutos)'],
         'horas_correccion_bitacora' => [48, 'Plazo para corregir una bitácora sin autorización (horas)'],
         // Sin efecto práctico (la autorización presencial se usa en el acto); no se muestra en Ajustes.

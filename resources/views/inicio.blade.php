@@ -3,16 +3,16 @@
 @section('contenido')
 <main class="inicio">
     <header class="inicio-cabecera">
-        <div class="inicio-logo"><img src="{{ asset('img/logo.jpg') }}" alt="Logotipo de la Clínica Psicopedagógica Jean Piaget"></div>
+        <div class="inicio-logo"><img src="{{ asset('img/sistema.svg') }}" alt="Símbolo del sistema"></div>
         <div>
-            <h1>JEAN PIAGET</h1>
-            <p>CLÍNICA PSICOPEDAGÓGICA</p>
+            <h1>Sistema de Gestión</h1>
+            <p>PSICOPEDAGÓGICA</p>
         </div>
     </header>
 
     <section class="inicio-cuerpo">
         <div class="inicio-tarjeta">
-            <div><strong>Acompañamiento psicopedagógico</strong>Expedientes, citas e intervenciones en un solo lugar.</div>
+            <div><strong>Gestión psicopedagógica</strong>Expedientes, citas y personal en un solo lugar.</div>
         </div>
         <div class="circulo" aria-label="Acceso a la plataforma">
             @php($posiciones = [[30, 12], [64, 9], [88, 33], [88, 66], [65, 91], [33, 91], [10, 66], [10, 34]])
@@ -24,12 +24,12 @@
             </div>
         </div>
         <div class="inicio-tarjeta">
-            <div><strong>Evaluación y seguimiento</strong>Bitácoras clínicas, historial y reportes del equipo.</div>
+            <div><strong>Atención organizada</strong>Agenda, pacientes y reportes para el equipo.</div>
         </div>
     </section>
 
     <footer class="inicio-pie">
-        <span>Clínica Psicopedagógica Jean Piaget</span>
+        <span>Sistema de Gestión Psicopedagógica</span>
         <span>Plataforma de uso exclusivo para personal autorizado</span>
         @guest<a href="{{ route('registro') }}">¿Eres especialista? Solicita tu registro</a>@endguest
     </footer>

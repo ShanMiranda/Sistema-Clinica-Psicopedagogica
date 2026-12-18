@@ -8,6 +8,7 @@
 .cal-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
 .cal-titulo h2::first-letter { text-transform: uppercase; }
 .cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-periodo { display: flex; align-items: center; gap: 8px; }
 .cal-nav .redondo {
     display: grid; place-items: center;
     width: 40px; height: 40px;
@@ -125,4 +126,10 @@
     .cal-dia .evento { font-size: 0; padding: 0; height: 6px; border-left-width: 0; }
     .cal-tiempo { overflow-x: auto; }
     .disp { grid-template-columns: 120px 1fr; }
+    .cal-nav { width: 100%; max-width: 100%; min-width: 0; }
+    .cal-vistas { display: flex; flex: 0 1 auto; flex-wrap: wrap; width: max-content; max-width: 100%; min-width: 0; }
+    .cal-vistas button { flex: 0 1 auto; min-width: 0; padding-right: 10px; padding-left: 10px; }
+    .cal-periodo { flex: 1 1 100%; justify-content: center; }
+    .cal-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px; }
+    .cal-filtros select { width: 100%; min-width: 0; }
 }

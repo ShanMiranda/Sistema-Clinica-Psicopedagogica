@@ -1,7 +1,7 @@
 @extends('layouts.app', ['tituloPagina' => 'Corrección de cita'])
 @section('encabezado')
     <x-encabezado titulo="Corrección autorizada de cita" etiqueta="RN08 · Integridad de citas pasadas" :descripcion="'Cita #'.$cita->id.' · '.$cita->paciente->nombre_completo">
-        <a href="{{ route('citas.show', $cita) }}" class="btn-borde">‹ Cita</a>
+        <a href="{{ route('citas.show', $cita) }}" class="btn-borde" data-regresar>‹ Cita</a>
     </x-encabezado>
 @endsection
 @section('contenido')

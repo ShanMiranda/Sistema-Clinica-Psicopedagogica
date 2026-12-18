@@ -15,6 +15,17 @@ class PacientesReportesTest extends TestCase
         ], $extra);
     }
 
+    public function test_formulario_de_paciente_muestra_placeholders_de_identidad_y_tutores(): void
+    {
+        $admin = $this->usuario(['administrativo']);
+
+        $this->actingAs($admin)->get(route('pacientes.create'))->assertOk()
+            ->assertSee('placeholder="Nombre(s) del paciente"', false)
+            ->assertSee('placeholder="18 caracteres (opcional)"', false)
+            ->assertSee('placeholder="10 dígitos"', false)
+            ->assertSee('placeholder="Ej. Madre o tutor legal"', false);
+    }
+
     public function test_registro_con_folio_tutor_y_deteccion_de_duplicados(): void
     {
         $admin = $this->usuario(['administrativo']);
@@ -38,11 +49,75 @@ class PacientesReportesTest extends TestCase
         $this->actingAs($admin)->post(route('pacientes.store'), $this->datos(['tutores' => []]))->assertSessionHasErrors('tutores');
     }
 
+    public function test_paciente_debe_tener_entre_tres_meses_y_setenta_anos(): void
+    {
+        $admin = $this->usuario(['administrativo']);
+        $this->actingAs($admin);
+
+        foreach ([
+            ['nombre' => 'Yolanda', 'apellido_paterno' => 'Serrano', 'apellido_materno' => 'Paz', 'fecha_nacimiento' => today()->subYearsNoOverflow(70)->toDateString(), 'tutores' => []],
+            ['nombre' => 'Hector', 'apellido_paterno' => 'Villaseñor', 'apellido_materno' => 'Flores', 'fecha_nacimiento' => today()->subMonthsNoOverflow(3)->toDateString(), 'tutores' => [['nombre' => 'Sara', 'apellido_paterno' => 'Villaseñor', 'parentesco' => 'Madre', 'telefono_celular' => '5587654321', 'es_principal' => 1]]],
+        ] as $registro) {
+            $this->post(route('pacientes.store'), $this->datos($registro))->assertSessionHasNoErrors();
+        }
+
+        $this->post(route('pacientes.store'), $this->datos([
+            'nombre' => 'Paciente demasiado mayor',
+            'fecha_nacimiento' => today()->subYearsNoOverflow(70)->subDay()->toDateString(),
+        ]))->assertSessionHasErrors('fecha_nacimiento');
+
+        $this->post(route('pacientes.store'), $this->datos([
+            'nombre' => 'Paciente demasiado pequeno',
+            'fecha_nacimiento' => today()->subMonthsNoOverflow(3)->addDay()->toDateString(),
+        ]))->assertSessionHasErrors('fecha_nacimiento');
+    }
+
+    public function test_la_correcion_autorizada_tambien_respeta_el_rango_de_edad(): void
+    {
+        $admin = $this->usuario(['administrativo']);
+        $paciente = $this->paciente($admin);
+
+        $this->actingAs($admin)->post(route('pacientes.identidad', $paciente), [
+            'campos' => [
+                'nombre' => $paciente->nombre,
+                'apellido_paterno' => $paciente->apellido_paterno,
+                'apellido_materno' => $paciente->apellido_materno,
+                'fecha_nacimiento' => today()->subYearsNoOverflow(70)->subDay()->toDateString(),
+                'curp' => null,
+            ],
+        ])->assertSessionHasErrors('campos.fecha_nacimiento');
+    }
+
     public function test_terapeuta_que_registra_queda_asignado(): void
     {
         $t = $this->usuario(['terapeuta']);
         $this->actingAs($t)->post(route('pacientes.store'), $this->datos())->assertRedirect();
         $this->assertDatabaseHas('terapeuta_paciente', ['usuario_id' => $t->id, 'origen' => 'registro']);
+    }
+
+    public function test_terapeuta_no_puede_registrarse_a_si_mismo_como_paciente(): void
+    {
+        $terapeuta = $this->usuario(['terapeuta'], ['nombre' => 'Mariana']);
+        $terapeuta->perfil->forceFill([
+            'apellido_paterno' => 'Gomez',
+            'apellido_materno' => 'Salas',
+            'fecha_nacimiento' => '1998-04-12',
+            'curp' => 'GOSM980412MDFMLR06',
+        ])->save();
+        $datos = $this->datos([
+            'nombre' => 'Mariana',
+            'apellido_paterno' => 'Gomez',
+            'apellido_materno' => 'Salas',
+            'fecha_nacimiento' => '1998-04-12',
+            'sexo' => 'femenino',
+            'curp' => 'GOSM980412MDFMLR06',
+        ]);
+
+        $this->actingAs($terapeuta)->post(route('pacientes.store'), $datos)->assertSessionHasErrors('nombre');
+
+        $datos['curp'] = null;
+        $this->post(route('pacientes.store'), $datos)->assertSessionHasErrors('nombre');
+        $this->assertSame(0, Paciente::count());
     }
 
     public function test_reporte_mensual_pdf_solo_del_mes_y_sin_datos_clinicos(): void
