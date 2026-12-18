@@ -1,58 +1,270 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistema de Gestión Psicopedagógica
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web para la gestión de una clínica psicopedagógica, desarrollado con Laravel y PostgreSQL.
 
-## About Laravel
+## Tecnologías
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3
+- Laravel
+- PostgreSQL 16
+- Nginx
+- Docker y Docker Compose
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requisitos previos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Para ejecutar el proyecto en otra computadora únicamente se necesita:
 
-## Learning Laravel
+- Git.
+- Docker Desktop (Windows y macOS) o Docker Engine con Docker Compose (Linux).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+No es necesario instalar PHP, Composer, PostgreSQL ni Nginx directamente en el equipo. Docker proporciona los entornos necesarios mediante contenedores.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalación y configuración
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clonar el repositorio
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/ShanMiranda/Sistema-Clinica-Psicopedagogica.git
 
-php artisan boost:install
+cd Sistema-Clinica-Psicopedagogica
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Configurar las variables de entorno
 
-## Contributing
+Crear los archivos locales a partir de sus plantillas:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+cp .env.example .env
+cp .env.docker.example .env.docker
+```
 
-## Code of Conduct
+En Windows PowerShell:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+Copy-Item .env.example .env
+Copy-Item .env.docker.example .env.docker
+```
 
-## Security Vulnerabilities
+Configurar las variables de conexión a PostgreSQL en ambos archivos:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```env
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=clinica_psicopedagogica_dev
+DB_USERNAME=clinica
+DB_PASSWORD=TU_CONTRASEÑA_SEGURA
+```
 
-## License
+**Importante:** El archivo `.env` proporciona a Docker Compose las variables utilizadas para configurar PostgreSQL. El archivo `.env.docker` proporciona las variables de entorno de Laravel dentro del contenedor de la aplicación.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Ambos archivos deben contener los mismos valores de conexión.
+
+Configurar también en `.env.docker`:
+
+```env
+APP_NAME="Clínica Psicopedagógica"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost:8080
+APP_TIMEZONE=America/Mexico_City
+```
+
+Generar una clave de aplicación nueva para esta instalación:
+
+```bash
+docker compose run --rm app php artisan key:generate --show
+```
+
+Copiar la clave generada y colocarla en `APP_KEY` dentro de `.env.docker`.
+
+No compartir esta clave ni utilizar la de otra instalación.
+
+### 3. Construir e iniciar los contenedores
+
+```bash
+docker compose up -d --build
+```
+
+Este comando construye las imágenes necesarias e inicia los siguientes servicios:
+
+| Servicio | Función |
+|---|---|
+| app | Ejecuta Laravel mediante PHP-FPM. |
+| web | Proporciona el servidor web Nginx. |
+| db | Ejecuta PostgreSQL 16. |
+
+PostgreSQL cuenta con una comprobación de disponibilidad para que la aplicación espere a que la base de datos esté preparada.
+
+### 4. Crear las tablas y cargar los datos iniciales
+
+Ejecutar:
+
+```bash
+docker compose exec app php artisan migrate --seed
+```
+
+Este comando crea la estructura de la base de datos y carga los datos obligatorios mediante los seeders:
+
+- Roles y permisos.
+- Catálogos y configuraciones iniciales.
+
+No crea cuentas de usuario.
+
+### 5. Crear las cuentas administrativas
+
+**Cuenta técnica Root**
+
+```bash
+docker compose exec app php artisan clinica:crear-root
+```
+
+El comando solicita interactivamente:
+
+- Correo electrónico.
+- Contraseña de acceso.
+- Configuración del segundo factor de autenticación (2FA).
+- Confirmación del código de autenticación.
+
+Los códigos de recuperación se muestran una sola vez y deben guardarse en un lugar seguro.
+
+**Cuenta Coordinador**
+
+```bash
+docker compose exec app php artisan clinica:crear-coordinador
+```
+
+Solicita los datos personales, correo electrónico, contraseña de acceso y contraseña de seguridad.
+
+### 6. Cargar datos de demostración (opcional)
+
+Para disponer de usuarios, pacientes, tutores y citas ficticias:
+
+```bash
+docker compose exec app php artisan db:seed --class=DemoSeeder
+```
+
+El seeder crea información de demostración para facilitar las pruebas y presentación del sistema.
+
+**Advertencias:**
+
+- Los datos y usuarios son ficticios.
+- Las cuentas de demostración comparten una contraseña definida en `DemoSeeder.php`.
+- El seeder no crea cuentas Root ni Coordinador.
+- No debe ejecutarse en producción.
+- La información de demostración no debe utilizarse como información real de pacientes.
+
+## Acceso al sistema
+
+Una vez iniciados los servicios, acceder desde el navegador:
+
+**http://localhost:8080**
+
+## Comandos de administración
+
+Consultar el estado de los contenedores:
+
+```bash
+docker compose ps
+```
+
+Consultar los registros:
+
+```bash
+docker compose logs -f
+```
+
+Consultar únicamente los registros de Laravel:
+
+```bash
+docker compose logs -f app
+```
+
+Ejecutar comandos de Laravel:
+
+```bash
+docker compose exec app php artisan
+```
+
+Consultar el estado de las migraciones:
+
+```bash
+docker compose exec app php artisan migrate:status
+```
+
+Detener los servicios:
+
+```bash
+docker compose down
+```
+
+Reiniciar los servicios:
+
+```bash
+docker compose restart
+```
+
+Reconstruir las imágenes:
+
+```bash
+docker compose up -d --build
+```
+
+**Importante:** No ejecutar `docker compose down -v` si se desea conservar la información de la base de datos y los archivos persistentes. La opción `-v` elimina los volúmenes asociados.
+
+## Persistencia de información
+
+Docker Compose utiliza volúmenes persistentes:
+
+- `postgres_data`: conserva la información de PostgreSQL.
+- `app_storage`: conserva los archivos almacenados por Laravel.
+
+Los datos permanecen disponibles aunque se detengan o reconstruyan los contenedores, siempre que no se eliminen los volúmenes.
+
+## Respaldos y recuperación
+
+El sistema incorpora comandos para administrar los respaldos:
+
+Crear un respaldo:
+
+```bash
+docker compose exec app php artisan clinica:respaldo
+```
+
+Verificar un respaldo:
+
+```bash
+docker compose exec app php artisan clinica:respaldo-verificar
+```
+
+Restaurar un respaldo:
+
+```bash
+docker compose exec app php artisan clinica:respaldo-restaurar
+```
+
+La restauración es una operación destructiva. Debe realizarse únicamente con un respaldo válido y siguiendo el procedimiento correspondiente.
+
+## Seguridad y consideraciones de despliegue
+
+- Los archivos `.env` y `.env.docker` no deben compartirse ni incluirse en el repositorio.
+- Cada instalación debe utilizar su propia `APP_KEY`.
+- Las contraseñas de acceso y seguridad deben ser únicas y robustas.
+- Las cuentas Root y Coordinador se crean desde la consola del servidor.
+- Los datos de demostración son exclusivos de entornos de desarrollo.
+- Para producción se debe establecer `APP_ENV=production`, `APP_DEBUG=false` y configurar HTTPS.
+- Con HTTPS se debe habilitar `SESSION_SECURE_COOKIE=true`.
+- El puerto web está enlazado a `127.0.0.1:8080`, por lo que el acceso está limitado al equipo anfitrión. Para acceso desde otros equipos se requiere configurar la exposición de red y las medidas de seguridad correspondientes.
+
+## Arquitectura Docker
+
+La aplicación utiliza tres servicios independientes:
+
+1. **Nginx:** recibe las solicitudes HTTP y sirve los archivos públicos.
+2. **PHP-FPM / Laravel:** procesa las solicitudes y ejecuta la lógica del sistema.
+3. **PostgreSQL:** almacena la información de la aplicación.
+
+Los servicios se comunican mediante una red interna de Docker Compose.
+
+El entorno permite ejecutar el sistema sin instalar individualmente sus dependencias de infraestructura en cada computadora.

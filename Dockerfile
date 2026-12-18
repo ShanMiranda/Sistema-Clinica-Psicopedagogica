@@ -10,11 +10,13 @@ RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libpq-dev \
+    libicu-dev \
     libzip-dev \
     libonig-dev \
     libxml2-dev \
     libcurl4-openssl-dev \
     && docker-php-ext-install \
+    intl \
     pdo_pgsql \
     pgsql \
     curl \
