@@ -108,6 +108,11 @@ class PerfilActualizacionTest extends TestCase
         $this->assertStringNotContainsString('Cambiar fotografía', $html);
         $this->assertLessThan(strpos($html, 'Mis documentos'), strpos($html, 'Contraseñas'), 'Seguridad va en la columna izquierda.');
         $this->assertLessThan(strpos($html, 'Mis documentos'), strpos($html, 'Contacto'), 'Contacto va en la columna izquierda.');
+        $this->assertStringContainsString('placeholder="Teléfono con lada"', $html);
+        $this->assertStringContainsString('placeholder="Calle, número y colonia"', $html);
+        $this->assertStringContainsString('placeholder="Nombre del contacto"', $html);
+        $this->assertStringContainsString('placeholder="Nombre(s)"', $html);
+        $this->assertStringContainsString('placeholder="correo@ejemplo.com"', $html);
         $this->assertStringContainsString('name="campos[sexo]"', $html);
         $this->assertStringContainsString('name="campos[areas][]"', $html);
     }

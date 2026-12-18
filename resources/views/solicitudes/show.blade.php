@@ -3,7 +3,7 @@
 @php($p = $u->perfil)
 @section('encabezado')
     <x-encabezado :titulo="$u->nombre_completo" etiqueta="Solicitud de registro · {{ $solicitud->rolSolicitado->nombre }}" :descripcion="'Enviada el '.$solicitud->enviada_en->format('d/m/Y H:i')">
-        <a href="{{ route('solicitudes.index') }}" class="btn-borde">‹ Solicitudes</a>
+        <a href="{{ route('solicitudes.index') }}" class="btn-borde" data-regresar>‹ Solicitudes</a>
     </x-encabezado>
 @endsection
 @section('contenido')

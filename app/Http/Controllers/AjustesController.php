@@ -23,11 +23,6 @@ class AjustesController extends Controller
      * el valor se conserva en la tabla configuraciones.
      */
     public const PARAMETROS = [
-        'duracion_sesion_minutos' => [
-            'etiqueta' => 'Duración predeterminada de una sesión', 'unidad' => 'minutos',
-            'ayuda' => 'Se propone al agendar; puede ajustarse en cada cita (de 15 a 240 minutos).',
-            'reglas' => ['required', 'integer', 'between:15,240'],
-        ],
         'intervalo_calendario_minutos' => [
             'etiqueta' => 'Intervalo para elegir la hora de las citas', 'unidad' => 'minutos',
             'ayuda' => 'Saltos del selector de hora y de la cuadrícula del calendario (5, 10, 15, 20 o 30 minutos).',
@@ -174,7 +169,6 @@ class AjustesController extends Controller
 
         return redirect()->route('ajustes.plantillas.show', $nueva)->with('exito', "Versión {$nueva->version} creada. Edítala y actívala cuando esté lista.");
     }
-
 
     public function actualizarPlantilla(Request $request, PlantillaCuestionario $plantilla)
     {

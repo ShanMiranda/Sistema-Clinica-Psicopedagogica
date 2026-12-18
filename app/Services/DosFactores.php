@@ -144,7 +144,7 @@ class DosFactores
     /** Enlace para apps que lo admiten (en el mismo dispositivo) o para copiarlo a un generador de QR propio. */
     public function enlaceOtpauth(string $correo, string $secreto): string
     {
-        $emisor = 'Clinica Jean Piaget';
+        $emisor = 'Sistema de Gestión Psicopedagógica';
 
         return 'otpauth://totp/'.rawurlencode($emisor.':'.$correo).'?'.http_build_query([
             'secret' => $secreto, 'issuer' => $emisor, 'algorithm' => 'SHA1', 'digits' => self::DIGITOS, 'period' => self::PERIODO,

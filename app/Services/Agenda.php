@@ -15,10 +15,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-
 class Agenda
 {
-    
+    public const DURACION_CITA_MINUTOS = 60;
+
     public function especialistas(): Collection
     {
         return Usuario::activos()
@@ -48,13 +48,14 @@ class Agenda
             $errores['hora_fin'] = 'La hora de término debe ser posterior a la hora de inicio.';
         } elseif (! $inicio->isSameDay($fin)) {
             $errores['hora_fin'] = 'La cita debe iniciar y terminar el mismo día.';
-        } elseif ($inicio->diffInMinutes($fin) < 15) {
-            $errores['hora_fin'] = 'La cita debe durar al menos 15 minutos.';
-        } elseif ($inicio->diffInMinutes($fin) > 240) {
-            $errores['hora_fin'] = 'La cita no puede durar más de 4 horas.';
+        } elseif (! $inicio->copy()->addMinutes(self::DURACION_CITA_MINUTOS)->equalTo($fin)) {
+            $errores['hora_fin'] = 'Cada cita debe durar exactamente 60 minutos.';
         }
         if ($exigirFuturo && $inicio->isPast()) {
             $errores['fecha'] = 'No es posible agendar citas en un horario que ya pasó.';
+        }
+        if ($exigirFuturo && $inicio->greaterThan(today()->addMonthsNoOverflow(3)->endOfDay())) {
+            $errores['fecha'] = 'No es posible agendar citas con más de 3 meses de anticipación.';
         }
         if ($errores) {
             throw ValidationException::withMessages($errores);
@@ -341,7 +342,6 @@ class Agenda
             'requiere_coterapeuta' => $cita->requiere_coterapeuta,
         ];
     }
-
 
     private function protegerEmpalmes(callable $operacion)
     {

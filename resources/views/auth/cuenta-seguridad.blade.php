@@ -6,7 +6,7 @@
         <p class="etiqueta">Coordinación</p>
         <h2>Contraseña de seguridad</h2>
         @include('parciales.mensajes')
-        <p class="texto-suave">Esta contraseña es <strong>distinta</strong> a la de acceso. Se te pedirá para autorizar modificaciones críticas: corregir citas pasadas, reactivar cuentas, cambiar datos de identidad o corregir bitácoras fuera de plazo. Se verifica en el servidor y se guarda cifrada.</p>
+        <p class="texto-suave">Esta contraseña es <strong>distinta</strong> a la de acceso. Se te pedirá para autorizar operaciones críticas del sistema. Se verifica en el servidor y se guarda cifrada.</p>
         <form method="POST" action="{{ route('cuenta.seguridad.guardar') }}" class="formulario">
             @csrf
             <div class="campo"><label for="contrasena_acceso" class="requerido">Tu contraseña de acceso</label><input type="password" id="contrasena_acceso" name="contrasena_acceso" required autocomplete="current-password"></div>

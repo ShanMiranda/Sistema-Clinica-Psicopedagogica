@@ -35,14 +35,14 @@ class DemoSeeder extends Seeder
 
         $this->call([RolesPermisosSeeder::class, CatalogosSeeder::class]);
 
-        $julio = $this->usuario('coordinacion@demo.jeanpiaget.mx', 'Julio', 'Hernández', 'Ríos', ['coordinador', 'terapeuta'], seguridad: true);
-        $ana = $this->usuario('administracion@demo.jeanpiaget.mx', 'Ana', 'Martínez', 'López', ['administrativo']);
-        $sofia = $this->usuario('titular@demo.jeanpiaget.mx', 'Sofía', 'Ramírez', 'Cruz', ['titular'], areas: ['Neuropsicopedagogía', 'Aprendizaje']);
-        $diego = $this->usuario('terapeuta@demo.jeanpiaget.mx', 'Diego', 'Torres', 'Vega', ['terapeuta'], areas: ['Lenguaje']);
-        $lucia = $this->usuario('coterapeuta@demo.jeanpiaget.mx', 'Lucía', 'Flores', 'Mendoza', ['co_terapeuta'], tipo: 'practicante', areas: ['Lenguaje', 'Aprendizaje']);
+        $julio = $this->usuario('coordinacion@demo.example.test', 'Julio', 'Hernández', 'Ríos', ['coordinador', 'terapeuta'], seguridad: true);
+        $ana = $this->usuario('administracion@demo.example.test', 'Ana', 'Martínez', 'López', ['administrativo']);
+        $sofia = $this->usuario('titular@demo.example.test', 'Sofía', 'Ramírez', 'Cruz', ['titular'], areas: ['Neuropsicopedagogía', 'Aprendizaje']);
+        $diego = $this->usuario('terapeuta@demo.example.test', 'Diego', 'Torres', 'Vega', ['terapeuta'], areas: ['Lenguaje']);
+        $lucia = $this->usuario('coterapeuta@demo.example.test', 'Lucía', 'Flores', 'Mendoza', ['co_terapeuta'], tipo: 'practicante', areas: ['Lenguaje', 'Aprendizaje']);
 
         // Solicitud pendiente de revisión (sin documentos: solo para ver el flujo).
-        $pendiente = Usuario::firstOrNew(['correo' => 'aspirante@demo.jeanpiaget.mx']);
+        $pendiente = Usuario::firstOrNew(['correo' => 'aspirante@demo.example.test']);
         if (! $pendiente->exists) {
             $pendiente->contrasena = self::CONTRASENA;
             $pendiente->estado = 'pendiente';

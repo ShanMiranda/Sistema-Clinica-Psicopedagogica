@@ -35,13 +35,13 @@ body {
     background: var(--fondo);
 }
 
-/* Marca de agua con el logo de la clínica, integrada al fondo (sin bloque blanco). */
+/* Símbolo neutro integrado al fondo. */
 body.con-marca::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: url('../img/marca-agua.png') center 55% / min(520px, 70vw) no-repeat;
+    background: url('../img/sistema.svg') center 55% / min(520px, 70vw) no-repeat;
     opacity: .07;
     mix-blend-mode: multiply;
     pointer-events: none;
@@ -425,11 +425,10 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
 .modal-cerrar { width: 36px; height: 36px; border-radius: 10px; border: 0; background: var(--acento); color: var(--primario); font-size: 1.3rem; cursor: pointer; flex: none; }
 .modal-pdf .modal-cuerpo { flex: 1; min-height: 0; max-height: none; padding: 0; overflow: hidden; }
 .pdf-preview-cuerpo { display: flex; flex-direction: column; }
-.pdf-preview-controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--borde); }
-.pdf-preview-controles button { min-height: 40px; }
-.pdf-preview-pagina { display: flex; flex: 1; min-height: 0; justify-content: center; overflow: auto; padding: 12px; background: #ece9ed; }
-.pdf-preview-pagina p { align-self: center; margin: auto; padding: 20px; text-align: center; }
-.pdf-preview-pagina canvas { display: block; max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 12px rgba(35, 30, 40, .18); }
+.pdf-preview-controles { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--borde); }
+.pdf-preview-controles p { margin: 0; }
+.pdf-preview-pagina { display: flex; flex: 1; min-height: 0; overflow: hidden; background: #ece9ed; }
+.pdf-preview-pagina iframe { display: block; flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; border: 0; background: #fff; }
 
 /* ------------------------------------------------------------------ Barra flotante */
 .barra-rapida {
@@ -439,16 +438,17 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
     z-index: 30;
     display: flex;
     align-items: center;
-    padding: 8px;
+    padding: 9px;
     background: var(--superficie);
     border: 1px solid var(--borde);
     border-radius: 18px;
     box-shadow: 0 12px 30px var(--sombra);
+    backdrop-filter: blur(12px);
     max-width: calc(100vw - 24px);
 }
 .barra-enlaces {
     display: flex;
-    gap: 2px;
+    gap: 3px;
     margin-right: 6px;
     overflow-x: auto;
     max-width: 1120px;
@@ -470,11 +470,12 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
     font: inherit;
     text-decoration: none;
     cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
 }
 .barra-enlaces .icono {
     display: grid;
     place-items: center;
-    width: 30px; height: 30px;
+    width: 32px; height: 32px;
     border-radius: 9px;
     color: var(--primario);
     background: var(--acento);
@@ -482,6 +483,8 @@ dialog.modal-pdf[open] { display: flex; flex-direction: column; }
 .barra-enlaces small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .66rem; font-weight: 700; text-align: center; line-height: 1.1; }
 .barra-enlaces a:hover, .barra-enlaces button:hover, .barra-enlaces a.activo { background: var(--acento); color: var(--primario-hover); }
 .barra-enlaces a.activo .icono, .barra-enlaces a:hover .icono { background: var(--primario); color: #fff; }
+.barra-enlaces a:hover, .barra-enlaces button:hover { transform: translateY(-2px); }
+.barra-enlaces a:focus-visible, .barra-enlaces button:focus-visible, .barra-alternar:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
 .barra-grupo { display: flex; gap: 2px; flex: none; }
 .barra-separador { width: 1px; align-self: stretch; margin: 6px 4px; background: var(--borde); flex: none; }
 .barra-alternar {

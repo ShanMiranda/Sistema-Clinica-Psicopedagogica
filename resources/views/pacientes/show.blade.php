@@ -3,7 +3,7 @@
 @section('encabezado')
     <x-encabezado :titulo="$paciente->nombre_completo" etiqueta="Expediente {{ $paciente->folio }}"
         :descripcion="$paciente->edad_legible.' · '.($paciente->area?->nombre ?? 'Área por definir').' · Registrado el '.$paciente->created_at->format('d/m/Y')">
-        <a href="{{ route('pacientes.index') }}" class="btn-borde">‹ Directorio</a>
+        <a href="{{ route('pacientes.index') }}" class="btn-borde" data-regresar>‹ Directorio</a>
         @can('editar', $paciente)<a href="{{ route('pacientes.edit', $paciente) }}" class="btn-suave"><svg class="ico"><use href="#i-editar"/></svg>Editar</a>@endcan
     </x-encabezado>
 @endsection
@@ -13,9 +13,9 @@
 @endif
 
 <nav class="pestanas" aria-label="Secciones del expediente">
-    @php($pestanas = ['general' => 'Datos generales', 'tutores' => 'Tutores', 'citas' => 'Historial de citas', 'plan' => 'Plan de intervención'] + ($clinico ? ['seguimiento' => 'Seguimiento clínico', 'cuestionario' => 'Cuestionario inicial', 'evaluaciones' => 'Evaluaciones'] : []))
+    @php($pestanas = ['general' => 'Datos generales', 'tutores' => 'Tutores', 'citas' => 'Historial de citas'])
     @foreach ($pestanas as $k => $t)
-        <a href="{{ $k === 'seguimiento' ? route('pacientes.seguimiento', $paciente) : route('pacientes.show', [$paciente, 'pestana' => $k]) }}" class="{{ $pestana === $k ? 'activa' : '' }}">{{ $t }}</a>
+        <a href="{{ route('pacientes.show', [$paciente, 'pestana' => $k]) }}" class="{{ $pestana === $k ? 'activa' : '' }}">{{ $t }}</a>
     @endforeach
 </nav>
 
@@ -35,7 +35,6 @@
             <dt>Área de atención</dt><dd>{{ $paciente->area?->nombre ?? 'Por definir' }}</dd>
             <dt>Motivo de consulta</dt><dd style="font-weight:400">{{ $paciente->motivo_consulta ?? '—' }}</dd>
             <dt>Datos generales</dt><dd style="font-weight:400">{{ $paciente->datos_generales ?? '—' }}</dd>
-            <dt>Cuestionario inicial</dt><dd>{{ $paciente->cuestionario_completado ? 'Completado' : 'Pendiente' }}</dd>
             <dt>Registró</dt><dd>{{ $paciente->registrador?->nombre_completo }} · {{ $paciente->created_at->format('d/m/Y H:i') }}</dd>
         </dl>
     </section>
@@ -109,10 +108,11 @@
                             <label class="casilla" style="margin-top:8px"><input type="checkbox" name="confirmar_compartido" value="1"><span>Confirmo que el cambio aplica para todos los expedientes</span></label></div></div>
                     @endif
                     <div class="campos">
+                        @php($placeholders = ['nombre' => 'Nombre(s) del tutor', 'apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno', 'telefono_celular' => '10 dígitos', 'telefono_casa' => '10 dígitos', 'correo' => 'correo@ejemplo.com', 'direccion' => 'Calle, número y colonia', 'contacto_adicional' => 'Nombre y teléfono alternativo'])
                         @foreach (['nombre' => 'Nombre(s)', 'apellido_paterno' => 'Apellido paterno', 'apellido_materno' => 'Apellido materno', 'telefono_celular' => 'Teléfono celular', 'telefono_casa' => 'Teléfono de casa', 'correo' => 'Correo', 'direccion' => 'Dirección', 'contacto_adicional' => 'Contacto adicional'] as $c => $l)
-                            <div class="campo"><label @class(['requerido' => in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular'])])>{{ $l }}</label><input name="{{ $c }}" value="{{ $t?->{$c} }}" @required(in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular']))></div>
+                            <div class="campo"><label @class(['requerido' => in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular'])])>{{ $l }}</label><input name="{{ $c }}" value="{{ $t?->{$c} }}" placeholder="{{ $placeholders[$c] }}" @required(in_array($c, ['nombre', 'apellido_paterno', 'telefono_celular']))></div>
                         @endforeach
-                        <div class="campo"><label class="requerido">Parentesco</label><input name="parentesco" value="{{ $t?->pivot->parentesco }}" required list="parentescosT"></div>
+                        <div class="campo"><label class="requerido">Parentesco</label><input name="parentesco" value="{{ $t?->pivot->parentesco }}" placeholder="Ej. Madre o tutor legal" required list="parentescosT"></div>
                     </div>
                     <div class="acciones" style="margin-top:12px">
                         <label class="casilla"><input type="hidden" name="es_principal" value="0"><input type="checkbox" name="es_principal" value="1" @checked($t?->pivot->es_principal)><span>Tutor principal</span></label>
@@ -136,7 +136,7 @@
                 </div>
                 @include('parciales.error', ['campo' => 'tutor_id'])
                 <div class="campos">
-                    <div class="campo"><label for="parentescoV" class="requerido">Parentesco con {{ $paciente->nombre }}</label><input id="parentescoV" name="parentesco" required list="parentescosT" maxlength="40"></div>
+                    <div class="campo"><label for="parentescoV" class="requerido">Parentesco con {{ $paciente->nombre }}</label><input id="parentescoV" name="parentesco" placeholder="Ej. Madre o tutor legal" required list="parentescosT" maxlength="40"></div>
                 </div>
                 <div class="acciones" style="margin-top:12px">
                     <label class="casilla"><input type="hidden" name="es_principal" value="0"><input type="checkbox" name="es_principal" value="1"><span>Tutor principal</span></label>
@@ -148,47 +148,6 @@
     </dialog>
     <datalist id="parentescosT"><option>Madre</option><option>Padre</option><option>Abuela</option><option>Abuelo</option><option>Tutor legal</option></datalist>
 @endcan
-@endif
-
-@if ($pestana === 'plan')
-<section class="panel">
-    <div class="panel-cabecera"><div><p class="etiqueta">Plan</p><h2>Plan de intervención</h2><p>Solo una versión está vigente. Las anteriores se conservan para consulta.</p></div></div>
-    @include('parciales.error', ['campo' => 'plan'])
-    @if ($planVigente)
-        <div class="alerta alerta-info"><svg class="ico"><use href="#i-info"/></svg><div>
-            <strong>Versión vigente: {{ $planVigente->version }}</strong> · cargada el {{ $planVigente->created_at->format('d/m/Y H:i') }} por {{ $planVigente->subidoPor?->nombre_corto ?? '—' }}.
-            @if ($planVigente->nota)<br><span class="texto-peq">{{ $planVigente->nota }}</span>@endif
-            <br><a class="btn-texto" href="{{ route('planes.ver', [$paciente, $planVigente]) }}" data-pdf-preview data-pdf-title="Plan de intervención · Versión {{ $planVigente->version }}">Ver PDF</a>
-            <a class="btn-texto" href="{{ route('planes.ver', [$paciente, $planVigente, 'descargar' => 1]) }}">Descargar</a>
-        </div></div>
-    @else
-        <p class="texto-suave">No hay un plan de intervención cargado.</p>
-    @endif
-
-    @if ($planes->count() > 1)
-        <h3>Historial de versiones</h3>
-        <ul class="lista-limpia lista-items">
-            @foreach ($planes as $v)
-                <li><div><strong>Versión {{ $v->version }}</strong> <span class="texto-suave texto-peq">· {{ $v->created_at->format('d/m/Y H:i') }} · {{ $v->subidoPor?->nombre_corto ?? '—' }}</span>
-                    @if ($v->vigente)<span class="pildora">vigente</span>@else<span class="texto-suave texto-peq">Sustituida el {{ $v->reemplazado_en?->format('d/m/Y H:i') }}</span>@endif</div>
-                    <a class="btn-texto" href="{{ route('planes.ver', [$paciente, $v]) }}" data-pdf-preview data-pdf-title="Plan de intervención · Versión {{ $v->version }}">Ver PDF</a></li>
-            @endforeach
-        </ul>
-    @endif
-
-    @if ($puedeSubirPlan)
-        <form method="POST" action="{{ route('planes.store', $paciente) }}" enctype="multipart/form-data" class="formulario" style="margin-top:14px">
-            @csrf
-            <div class="campo"><label for="plan_pdf" class="requerido">{{ $planVigente ? 'Sustituir por una nueva versión' : 'Cargar el plan (PDF)' }}</label>
-                <input type="file" id="plan_pdf" name="plan" accept="application/pdf" required>@include('parciales.error', ['campo' => 'plan'])
-                <span class="ayuda">PDF de hasta {{ config('clinica.limites.plan_intervencion_kb') / 1024 }} MB. La versión anterior no se borra.</span></div>
-            <div class="campo"><label for="plan_nota">Nota (opcional)</label><input id="plan_nota" name="nota" maxlength="300" placeholder="Qué cambió en esta versión">@include('parciales.error', ['campo' => 'nota'])</div>
-            <button class="btn" type="submit">{{ $planVigente ? 'Guardar nueva versión' : 'Cargar plan' }}</button>
-        </form>
-    @else
-        <p class="texto-suave texto-peq" style="margin-top:12px">Solo la coordinación y los especialistas asignados pueden cargar o sustituir el plan.</p>
-    @endif
-</section>
 @endif
 
 @if ($pestana === 'citas')
@@ -217,63 +176,6 @@
 </section>
 @endif
 
-@if ($pestana === 'cuestionario' && $clinico)
-<section class="panel">
-    <div class="panel-cabecera"><div><p class="etiqueta">Pre-diagnóstico</p><h2>Cuestionario psicopedagógico inicial</h2>
-        <p>{{ $plantillaActiva ? 'Cuestionario vigente: '.$plantillaActiva->nombre.' (versión '.$plantillaActiva->version.')' : 'No hay un cuestionario vigente. Un coordinador puede activar uno en Ajustes.' }}</p></div>
-        @can('registrarCuestionario', $paciente)@if ($plantillaActiva)<a href="{{ route('cuestionarios.create', $paciente) }}" class="btn btn-peq">Aplicar cuestionario</a>@endif @endcan</div>
-    <div class="tabla-contenedor">
-        <table class="tabla">
-            <thead><tr><th>Fecha de aplicación</th><th>Cuestionario</th><th>Informante</th><th>Registró</th><th>Estado</th><th></th></tr></thead>
-            <tbody>
-            @forelse ($cuestionarios as $q)
-                <tr><td>{{ $q->aplicado_en->format('d/m/Y') }}</td><td>{{ $q->plantilla->nombre }} v{{ $q->plantilla->version }}</td><td>{{ $q->informante ?? '—' }}</td><td>{{ $q->registrador->nombre_corto }}</td>
-                    <td><x-estado :valor="$q->estado" /></td>
-                    <td class="acciones fin"><a href="{{ route('cuestionarios.show', $q) }}" class="btn-texto">Ver</a>
-                        @if ($q->estado === 'borrador')@can('registrarCuestionario', $paciente)<a href="{{ route('cuestionarios.edit', $q) }}" class="btn-texto">Continuar</a>@endcan @endif</td></tr>
-            @empty
-                <tr><td colspan="6" class="vacio">No se ha aplicado el cuestionario inicial.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
-</section>
-@endif
-
-@if ($pestana === 'evaluaciones' && $clinico)
-<section class="panel">
-    <div class="panel-cabecera"><div><p class="etiqueta">Segunda etapa · estructura lista</p><h2>Evaluaciones psicopedagógicas</h2><p>Las pruebas se integran en el catálogo cuando la clínica las proporcione.</p></div>
-        @can('aplicarEvaluacion', $paciente)<a href="{{ route('evaluaciones.create', $paciente) }}" class="btn btn-peq">Nueva evaluación</a>@endcan</div>
-    <div class="tabla-contenedor">
-        <table class="tabla">
-            <thead><tr><th>Fecha</th><th>Prueba</th><th>Aplicó</th><th>Estado</th><th></th></tr></thead>
-            <tbody>
-            @forelse ($evaluaciones as $e)
-                <tr><td>{{ $e->created_at->format('d/m/Y') }}</td><td>{{ $e->prueba->nombre }} v{{ $e->prueba->version }}</td><td>{{ $e->aplicador->nombre_corto }}</td><td><x-estado :valor="$e->estado" :etiquetas="\App\Models\Evaluacion::ESTADOS" /></td>
-                    <td><a href="{{ route('evaluaciones.show', $e) }}" class="btn-texto">Abrir</a></td></tr>
-            @empty
-                <tr><td colspan="5" class="vacio">Sin evaluaciones registradas.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
-</section>
-<section class="panel">
-    <div class="panel-cabecera"><div><p class="etiqueta">Conclusiones</p><h2>Diagnósticos y canalización</h2></div>
-        @can('aplicarEvaluacion', $paciente)<a href="{{ route('diagnosticos.create', $paciente) }}" class="btn-suave btn-peq">Registrar diagnóstico</a>@endcan</div>
-    <ul class="linea-tiempo">
-        @forelse ($diagnosticos as $d)
-            <li><strong>{{ $d->fecha_diagnostico->format('d/m/Y') }}</strong> · {{ $d->especialista->nombre_completo }}
-                <p style="margin:6px 0">{{ $d->conclusion_diagnostica }}</p>
-                <div class="texto-suave texto-peq">Canalización: {{ $d->area_canalizacion ?? '—' }} · Evaluaciones: {{ $d->evaluaciones->map(fn ($e) => $e->prueba->nombre)->implode(', ') ?: '—' }}</div>
-                @if ($d->observaciones)<div class="texto-suave texto-peq">Observaciones: {{ $d->observaciones }}</div>@endif</li>
-        @empty
-            <li class="texto-suave">Sin diagnósticos registrados.</li>
-        @endforelse
-    </ul>
-</section>
-@endif
-
 @can('cambiarEstado', $paciente)
 <dialog class="modal" id="dlgEstado">
     <form method="POST" action="{{ route('pacientes.estado', $paciente) }}">
@@ -281,7 +183,7 @@
         <div class="modal-cabecera"><div><p class="etiqueta">Operación crítica</p><h2>Estado del expediente</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
         <div class="modal-cuerpo formulario">
             <div class="campo"><label for="estado_exp" class="requerido">Nuevo estado</label><select id="estado_exp" name="estado" required>@foreach (\App\Models\Paciente::ESTADOS as $k => $t)<option value="{{ $k }}" @selected($k !== $paciente->estado_expediente && $k === 'suspendido')>{{ $t }}</option>@endforeach</select></div>
-            <div class="campo"><label for="motivo_exp" class="requerido">Motivo</label><textarea id="motivo_exp" name="motivo" required minlength="5"></textarea></div>
+            <div class="campo"><label for="motivo_exp" class="requerido">Motivo</label><textarea id="motivo_exp" name="motivo" placeholder="Explica brevemente el motivo del cambio" required minlength="5"></textarea></div>
             @include('parciales.autorizacion', ['prefijo' => 'estado'])
         </div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Cancelar</button><button class="btn" type="submit">Aplicar</button></div>

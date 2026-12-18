@@ -126,7 +126,17 @@ class RegistroPersonalTest extends TestCase
 
         $this->actingAs($admin)->get(route('documentos.show', $doc->id))->assertForbidden();
         $this->actingAs($tera)->get(route('documentos.show', $doc->id))->assertForbidden();
-        $this->actingAs($coord)->get(route('documentos.show', $doc->id))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $vista = $this->actingAs($coord)->get(route('documentos.show', $doc->id));
+        $vista->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('inline;', $vista->headers->get('Content-Disposition'));
+        $this->assertSame('SAMEORIGIN', $vista->headers->get('X-Frame-Options'));
+        $this->assertStringContainsString("frame-ancestors 'self'", $vista->headers->get('Content-Security-Policy'));
+
+        $descarga = $this->actingAs($coord)->get(route('documentos.show', [$doc->id, 'descargar' => 1]));
+        $descarga->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('attachment;', $descarga->headers->get('Content-Disposition'));
+        $this->assertSame('DENY', $descarga->headers->get('X-Frame-Options'));
+
         $this->get('/storage/'.$doc->ruta)->assertNotFound();
     }
 }

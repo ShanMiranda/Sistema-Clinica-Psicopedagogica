@@ -145,9 +145,9 @@ class PacienteController extends Controller
             'campos.nombre' => ['required', 'string', 'max:80'],
             'campos.apellido_paterno' => ['required', 'string', 'max:80'],
             'campos.apellido_materno' => ['nullable', 'string', 'max:80'],
-            'campos.fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
+            'campos.fecha_nacimiento' => PacienteRequest::reglasFechaNacimiento(),
             'campos.curp' => ['nullable', 'string', 'max:24'],
-        ])['campos'];
+        ], PacienteRequest::mensajesFechaNacimiento('campos.fecha_nacimiento'))['campos'];
         $campos['curp'] = Curp::normalizar($campos['curp'] ?? null);
         $r = $autorizaciones->procesar($request, 'paciente.editar_identidad', ['paciente_id' => $paciente->id, 'campos' => $campos], $request->user());
 

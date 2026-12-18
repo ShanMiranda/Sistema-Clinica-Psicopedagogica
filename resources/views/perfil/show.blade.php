@@ -13,7 +13,7 @@
 @endsection
 @section('contenido')
 <div class="rejilla rejilla-lateral">
-    {{-- Columna izquierda: identidad, fotografía, contacto, contactos de emergencia y seguridad --}}
+    {{-- Columna izquierda: identidad, fotografía y contacto --}}
     <div>
         <section class="panel" style="text-align:center">
             <div class="avatar grande" style="margin:6px auto 14px">
@@ -50,27 +50,15 @@
             <div class="panel-cabecera"><div><p class="etiqueta">Contacto</p><h3>Teléfono y dirección</h3><p>Puedes cambiarlos en cualquier momento, sin autorización.</p></div></div>
             <form method="POST" action="{{ route('perfil.update') }}" class="formulario">
                 @csrf @method('PUT')
-                <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" value="{{ old('telefono', $yo->perfil?->telefono) }}">@include('parciales.error', ['campo' => 'telefono'])</div>
-                <div class="campo"><label for="direccion">Dirección</label><textarea id="direccion" name="direccion" style="min-height:70px">{{ old('direccion', $yo->perfil?->direccion) }}</textarea>@include('parciales.error', ['campo' => 'direccion'])</div>
+                <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" value="{{ old('telefono', $yo->perfil?->telefono) }}" placeholder="Teléfono con lada">@include('parciales.error', ['campo' => 'telefono'])</div>
+                <div class="campo"><label for="direccion">Dirección</label><textarea id="direccion" name="direccion" placeholder="Calle, número y colonia" style="min-height:70px">{{ old('direccion', $yo->perfil?->direccion) }}</textarea>@include('parciales.error', ['campo' => 'direccion'])</div>
                 <button class="btn-suave" type="submit">Actualizar contacto</button>
             </form>
         </section>
 
-        @include('parciales.contactos-emergencia', ['usuario' => $yo])
-
-        <section class="panel">
-            <div class="panel-cabecera"><div><p class="etiqueta">Seguridad</p><h2>Contraseñas</h2></div></div>
-            <div class="acciones">
-                <a href="{{ route('cuenta.contrasena') }}" class="btn-suave">Cambiar contraseña de acceso</a>
-                @if ($yo->esCoordinador())
-                    <a href="{{ route('cuenta.seguridad') }}" class="btn-suave">Cambiar contraseña de seguridad</a>
-                    <a href="{{ route('perfil.dos_factores') }}" class="btn-suave">Verificación en dos pasos: {{ $yo->tieneDosFactores() ? 'activa' : 'inactiva' }}</a>
-                @endif
-            </div>
-        </section>
     </div>
 
-    {{-- Columna derecha: datos registrados, corrección y documentos. --}}
+    {{-- Columna derecha: datos registrados, expediente y apartados complementarios. --}}
     <div>
         <section class="panel">
             <div class="panel-cabecera"><div><p class="etiqueta">Información personal</p><h2>Datos registrados</h2><p>Los datos personales y profesionales se corrigen con autorización de la coordinación.</p></div></div>
@@ -100,17 +88,17 @@
                             @csrf
                             <h3>Datos personales</h3>
                             <div class="campos">
-                                <div class="campo"><label for="pc_nombre" class="requerido">Nombre(s)</label><input id="pc_nombre" name="campos[nombre]" value="{{ old('campos.nombre', $p->nombre) }}" required maxlength="80">@include('parciales.error', ['campo' => 'campos.nombre'])</div>
-                                <div class="campo"><label for="pc_ap" class="requerido">Apellido paterno</label><input id="pc_ap" name="campos[apellido_paterno]" value="{{ old('campos.apellido_paterno', $p->apellido_paterno) }}" required maxlength="80">@include('parciales.error', ['campo' => 'campos.apellido_paterno'])</div>
-                                <div class="campo"><label for="pc_am">Apellido materno</label><input id="pc_am" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $p->apellido_materno) }}" maxlength="80"></div>
-                                <div class="campo"><label for="pc_correo" class="requerido">Correo de acceso</label><input type="email" id="pc_correo" name="campos[correo]" value="{{ old('campos.correo', $yo->correo) }}" required maxlength="160">@include('parciales.error', ['campo' => 'campos.correo'])@include('parciales.error', ['campo' => 'correo'])</div>
-                                <div class="campo"><label for="pc_curp">CURP</label><input id="pc_curp" name="campos[curp]" value="{{ old('campos.curp', $p->curp) }}" maxlength="24">@include('parciales.error', ['campo' => 'curp'])</div>
+                                <div class="campo"><label for="pc_nombre" class="requerido">Nombre(s)</label><input id="pc_nombre" name="campos[nombre]" value="{{ old('campos.nombre', $p->nombre) }}" placeholder="Nombre(s)" required maxlength="80">@include('parciales.error', ['campo' => 'campos.nombre'])</div>
+                                <div class="campo"><label for="pc_ap" class="requerido">Apellido paterno</label><input id="pc_ap" name="campos[apellido_paterno]" value="{{ old('campos.apellido_paterno', $p->apellido_paterno) }}" placeholder="Apellido paterno" required maxlength="80">@include('parciales.error', ['campo' => 'campos.apellido_paterno'])</div>
+                                <div class="campo"><label for="pc_am">Apellido materno</label><input id="pc_am" name="campos[apellido_materno]" value="{{ old('campos.apellido_materno', $p->apellido_materno) }}" placeholder="Apellido materno" maxlength="80"></div>
+                                <div class="campo"><label for="pc_correo" class="requerido">Correo de acceso</label><input type="email" id="pc_correo" name="campos[correo]" value="{{ old('campos.correo', $yo->correo) }}" placeholder="correo@ejemplo.com" required maxlength="160">@include('parciales.error', ['campo' => 'campos.correo'])@include('parciales.error', ['campo' => 'correo'])</div>
+                                <div class="campo"><label for="pc_curp">CURP</label><input id="pc_curp" name="campos[curp]" value="{{ old('campos.curp', $p->curp) }}" placeholder="CURP (opcional)" maxlength="24">@include('parciales.error', ['campo' => 'curp'])</div>
                                 <div class="campo"><label for="pc_fn">Fecha de nacimiento</label><input type="date" id="pc_fn" name="campos[fecha_nacimiento]" value="{{ old('campos.fecha_nacimiento', $p->fecha_nacimiento?->format('Y-m-d')) }}">@include('parciales.error', ['campo' => 'fecha_nacimiento'])</div>
                                 <div class="campo"><label for="pc_sexo">Sexo</label><select id="pc_sexo" name="campos[sexo]"><option value="">—</option>@foreach (['femenino' => 'Femenino', 'masculino' => 'Masculino', 'otro' => 'Otro'] as $k => $t)<option value="{{ $k }}" @selected(old('campos.sexo', $p->sexo) === $k)>{{ $t }}</option>@endforeach</select>@include('parciales.error', ['campo' => 'campos.sexo'])</div>
                             </div>
                             <h3>Datos profesionales</h3>
                             <div class="campos">
-                                <div class="campo"><label for="pc_lic">Licenciatura</label><input id="pc_lic" name="campos[licenciatura]" value="{{ old('campos.licenciatura', $p->licenciatura) }}" maxlength="120">@include('parciales.error', ['campo' => 'campos.licenciatura'])</div>
+                                <div class="campo"><label for="pc_lic">Licenciatura</label><input id="pc_lic" name="campos[licenciatura]" value="{{ old('campos.licenciatura', $p->licenciatura) }}" placeholder="Nombre de la licenciatura" maxlength="120">@include('parciales.error', ['campo' => 'campos.licenciatura'])</div>
                                 <div class="campo"><label for="pc_tipo">Tipo de perfil</label><select id="pc_tipo" name="campos[tipo_perfil]"><option value="">—</option>@foreach (\App\Models\PerfilPersonal::TIPOS as $k => $t)<option value="{{ $k }}" @selected(old('campos.tipo_perfil', $p->tipo_perfil) === $k)>{{ $t }}</option>@endforeach</select>@include('parciales.error', ['campo' => 'campos.tipo_perfil'])</div>
                                 <div class="campo"><label for="pc_mod">Modalidad</label><select id="pc_mod" name="campos[modalidad]"><option value="">—</option>@foreach (\App\Models\PerfilPersonal::MODALIDADES as $k => $t)<option value="{{ $k }}" @selected(old('campos.modalidad', $p->modalidad) === $k)>{{ $t }}</option>@endforeach</select>@include('parciales.error', ['campo' => 'campos.modalidad'])</div>
                             </div>
@@ -150,6 +138,21 @@
             @include('parciales.error', ['campo' => 'archivo'])
         </section>
         @endif
+
+        <div class="rejilla rejilla-2">
+            @include('parciales.contactos-emergencia', ['usuario' => $yo])
+
+            <section class="panel">
+                <div class="panel-cabecera"><div><p class="etiqueta">Seguridad</p><h2>Contraseñas</h2></div></div>
+                <div class="acciones">
+                    <a href="{{ route('cuenta.contrasena') }}" class="btn-suave">Cambiar contraseña de acceso</a>
+                    @if ($yo->esCoordinador())
+                        <a href="{{ route('cuenta.seguridad') }}" class="btn-suave">Cambiar contraseña de seguridad</a>
+                        <a href="{{ route('perfil.dos_factores') }}" class="btn-suave">Verificación en dos pasos: {{ $yo->tieneDosFactores() ? 'activa' : 'inactiva' }}</a>
+                    @endif
+                </div>
+            </section>
+        </div>
     </div>
 </div>
 

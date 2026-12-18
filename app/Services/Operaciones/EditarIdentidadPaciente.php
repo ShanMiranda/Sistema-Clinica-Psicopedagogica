@@ -2,6 +2,7 @@
 
 namespace App\Services\Operaciones;
 
+use App\Http\Requests\PacienteRequest;
 use App\Models\Paciente;
 use App\Models\SolicitudAutorizacion;
 use App\Models\Usuario;
@@ -33,9 +34,9 @@ class EditarIdentidadPaciente implements OperacionCritica
             'nombre' => ['required', 'string', 'max:80'],
             'apellido_paterno' => ['required', 'string', 'max:80'],
             'apellido_materno' => ['nullable', 'string', 'max:80'],
-            'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
+            'fecha_nacimiento' => PacienteRequest::reglasFechaNacimiento(),
             'curp' => ['nullable', new Curp($carga['campos']['fecha_nacimiento'] ?? null, $p->sexo), 'unique:pacientes,curp,'.$p->id],
-        ])->validate();
+        ], PacienteRequest::mensajesFechaNacimiento())->validate();
     }
 
     public function valoresActuales(array $carga): array

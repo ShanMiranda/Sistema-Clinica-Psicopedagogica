@@ -153,7 +153,7 @@ class RegistroPersonal
                 "{$coordinador->nombre_corto} aprobó la cuenta de {$usuario->nombre_completo} con rol: {$roles}.", route('personal.show', $usuario), $usuario);
             Notificador::enviar($usuario, 'cuenta.activada', 'Bienvenido(a) a la plataforma',
                 "Tu cuenta fue aprobada. Roles asignados: {$roles}.", route('panel'), $usuario, excluirActor: false);
-            $this->correo($usuario, 'Tu cuenta fue aprobada', "Tu solicitud de registro en la Clínica Jean Piaget fue aprobada. Ya puedes iniciar sesión.\nRoles asignados: {$roles}.");
+            $this->correo($usuario, 'Tu cuenta fue aprobada', "Tu solicitud de registro fue aprobada. Ya puedes iniciar sesión.\nRoles asignados: {$roles}.");
         });
     }
 
@@ -173,7 +173,7 @@ class RegistroPersonal
             Notificador::aCoordinadores('solicitud.rechazada', 'Solicitud rechazada',
                 "{$coordinador->nombre_corto} rechazó la solicitud de {$usuario->nombre_completo}.", route('solicitudes.show', $solicitud), $solicitud);
             // El solicitante verá el motivo al intentar iniciar sesión; si hay SMTP configurado, también lo recibe por correo.
-            $this->correo($usuario, 'Resultado de tu solicitud de registro', "Tu solicitud de registro en la Clínica Jean Piaget no fue aprobada.\nMotivo: {$motivo}\n\nPuedes corregir la información y volver a enviar tu solicitud con el mismo correo.");
+            $this->correo($usuario, 'Resultado de tu solicitud de registro', "Tu solicitud de registro no fue aprobada.\nMotivo: {$motivo}\n\nPuedes corregir la información y volver a enviar tu solicitud con el mismo correo.");
         });
     }
 

@@ -50,12 +50,33 @@ class DocumentoPersonalController extends Controller
         return back()->with('exito', 'Documento aprobado.');
     }
 
+    public function aprobarLote(Request $request, Usuario $usuario, DocumentosPersonal $documentos)
+    {
+        $datos = $request->validate([
+            'documentos' => ['required', 'array', 'min:1'],
+            'documentos.*' => ['required', 'integer', 'distinct'],
+        ], ['documentos.required' => 'Selecciona al menos un documento para aprobar.']);
+        abort_unless($usuario->perfil, 404);
+        $cantidad = $documentos->aprobarLote($usuario->perfil, $datos['documentos'], $request->user());
+
+        return redirect()->to(route('personal.show', $usuario).'#expediente')
+            ->with('exito', "{$cantidad} documentos aprobados.");
+    }
+
     public function rechazar(Request $request, DocumentoPersonal $documento, DocumentosPersonal $documentos)
     {
         $motivo = $request->validate(['motivo' => ['required', 'string', 'min:5', 'max:500']])['motivo'];
         $documentos->rechazar($documento, $motivo, $request->user());
 
         return back()->with('exito', 'Documento rechazado. Se notificó al colaborador.');
+    }
+
+    public function cancelarAprobacion(Request $request, DocumentoPersonal $documento, DocumentosPersonal $documentos)
+    {
+        $motivo = $request->validate(['motivo' => ['required', 'string', 'min:5', 'max:500']])['motivo'];
+        $documentos->cancelarAprobacion($documento, $motivo, $request->user());
+
+        return back()->with('exito', 'Aprobación cancelada. El PDF se conserva en el historial y el apartado queda disponible para una nueva carga.');
     }
 
     private function validarArchivo(Request $request): array

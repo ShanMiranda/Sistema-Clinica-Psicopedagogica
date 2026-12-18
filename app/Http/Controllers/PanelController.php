@@ -21,13 +21,14 @@ class PanelController extends Controller
 {
     public function __invoke(Request $request, Agenda $agenda)
     {
-        $yo = $request->user()->load('perfil', 'roles');
+        $yo = $request->user()->load('perfil', 'roles.permisos');
+        $rolActivo = $yo->rolActivo();
         $hoyInicio = now()->startOfDay();
         $hoyFin = now()->endOfDay();
         $s = [];
 
         // Supervisión (Coordinador)
-        if ($yo->tienePermiso('personal.ver')) {
+        if ($yo->tienePermisoEnRol('personal.ver')) {
             $s['supervision'] = [
                 'terapeutas_activos' => Usuario::activos()->conRol('titular', 'terapeuta', 'co_terapeuta')->count(),
                 'pacientes' => Paciente::count(),
@@ -35,13 +36,13 @@ class PanelController extends Controller
                 'autorizaciones' => SolicitudAutorizacion::where('estado', 'pendiente')->count(),
             ];
         }
-        if ($yo->tienePermiso('auditoria.ver')) {
+        if ($yo->tienePermisoEnRol('auditoria.ver')) {
             $s['actividad'] = AuditoriaMovimiento::with('usuario.perfil', 'rol')
                 ->where('modulo', '<>', 'acceso')->latest('created_at')->limit(8)->get();
         }
 
         // Operación de agenda (Administrativo / Coordinador)
-        if ($yo->tienePermiso('calendario.general') && $yo->tieneAlgunPermiso('citas.agendar', 'citas.asistencia')) {
+        if ($yo->tienePermisoEnRol('calendario.general') && $yo->tieneAlgunPermisoEnRol('citas.agendar', 'citas.asistencia')) {
             $citasHoy = Cita::with('paciente', 'participantes.usuario.perfil', 'asistencia', 'area')
                 ->whereBetween('inicia_en', [$hoyInicio, $hoyFin])->whereNotIn('estado', ['reagendada'])->orderBy('inicia_en')->get();
             $s['agenda'] = [
@@ -51,42 +52,44 @@ class PanelController extends Controller
                 'inasistencias' => $citasHoy->where('estado', 'inasistencia')->count(),
                 'proximas' => Cita::with('paciente', 'participantes.usuario.perfil')->where('estado', 'programada')
                     ->where('inicia_en', '>', $hoyFin)->orderBy('inicia_en')->limit(6)->get(),
-               
-                'sin_asistencia' => $yo->tienePermiso('citas.asistencia')
+
+                'sin_asistencia' => $yo->tienePermisoEnRol('citas.asistencia')
                     ? Cita::with('paciente', 'participantes.usuario.perfil')->asistenciaSinRegistrar()->orderBy('inicia_en')->get()
                     : null,
             ];
-            if ($yo->tienePermiso('citas.disponibilidad')) {
+            if ($yo->tienePermisoEnRol('citas.disponibilidad')) {
                 $ahora = now();
                 $ocupados = $agenda->ocupados($ahora, $ahora->copy()->addMinutes(1));
                 $s['disponibilidad'] = $agenda->especialistas()->map(fn ($u) => ['usuario' => $u, 'ocupado' => $ocupados->has($u->id)]);
             }
         }
 
-        
-        if ($yo->tienePracticaClinica()) {
+
+        if ($rolActivo?->es_clinico) {
             $mias = Cita::with('paciente', 'participantes.usuario.perfil', 'area', 'bitacora')->deUsuario($yo->id);
             $s['clinico'] = [
                 'hoy' => (clone $mias)->whereBetween('inicia_en', [$hoyInicio, $hoyFin])->whereNotIn('estado', ['cancelada', 'reagendada'])->orderBy('inicia_en')->get(),
                 'proximas' => (clone $mias)->where('estado', 'programada')->where('inicia_en', '>', $hoyFin)->orderBy('inicia_en')->limit(6)->get(),
-                'sin_asistencia' => Cita::asistenciaSinRegistrar()
-                    ->whereHas('participantes', fn ($p) => $p->where('usuario_id', $yo->id)->where('papel', 'responsable'))->count(),
-                'pendientes_bitacora' => $yo->tienePermiso('bitacora.registrar')
+                'sin_asistencia' => $yo->tienePermisoEnRol('bitacora.registrar')
+                    ? Cita::asistenciaSinRegistrar()
+                        ->whereHas('participantes', fn ($p) => $p->where('usuario_id', $yo->id)->where('papel', 'responsable'))->count()
+                    : 0,
+                'pendientes_bitacora' => $yo->tienePermisoEnRol('bitacora.registrar')
                     ? Cita::with('paciente', 'bitacora')
                         ->whereHas('participantes', fn ($p) => $p->where('usuario_id', $yo->id)->where('papel', 'responsable'))
                         ->whereIn('estado', ['en_curso', 'programada'])->where('inicia_en', '<', now())
                         ->whereDoesntHave('bitacora', fn ($b) => $b->where('estado', 'registrada'))
                         ->orderBy('inicia_en')->get()
                     : collect(),
-               
-                'pacientes' => $yo->puedeSerResponsable() ? $yo->pacientesAsignadosActivos() : null,
+
+                'pacientes' => $yo->tienePermisoEnRol('pacientes.ver_asignados') ? $yo->pacientesAsignadosActivos() : null,
                 'sesiones_registradas' => BitacoraClinica::where('autor_id', $yo->id)->where('estado', 'registrada')->count(),
             ];
         }
 
         $s['notificaciones'] = Notificacion::where('usuario_id', $yo->id)->latest('created_at')->limit(5)->get();
 
-        return view('panel.index', ['yo' => $yo, 's' => $s]);
+        return view('panel.index', ['yo' => $yo, 'rolActivo' => $rolActivo, 's' => $s]);
     }
 
     /** Selector "Actuando como…": define el rol que queda registrado en la auditoría. */
@@ -98,6 +101,6 @@ class PanelController extends Controller
         $request->session()->put('rol_activo', $clave);
         Auditoria::registrar('cambiar_contexto', 'acceso', "Cambio de contexto a {$clave}", $usuario);
 
-        return back()->with('exito', 'Ahora estás actuando como '.$usuario->roles->firstWhere('clave', $clave)->nombre.'.');
+        return redirect()->route('panel')->with('exito', 'Ahora estás actuando como '.$usuario->roles->firstWhere('clave', $clave)->nombre.'.');
     }
 }
