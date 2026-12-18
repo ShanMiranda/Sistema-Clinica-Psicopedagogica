@@ -6,7 +6,7 @@ return [
     'name' => 'Sistema de Gestión Psicopedagógica',
 
     // Versión de CSS/JS para invalidar la caché del navegador al actualizar.
-    'version_recursos' => '1.0.37',
+    'version_recursos' => '1.0.38',
 
     'env' => env('APP_ENV', 'production'),
 

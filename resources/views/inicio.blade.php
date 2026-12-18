@@ -5,8 +5,7 @@
     <header class="inicio-cabecera">
         <div class="inicio-logo"><img src="{{ asset('img/sistema.svg') }}" alt="Símbolo del sistema"></div>
         <div>
-            <h1>Sistema de Gestión</h1>
-            <p>PSICOPEDAGÓGICA</p>
+            <h1>Sistema de Gestión Psicopedagógica</h1>
         </div>
     </header>
 
