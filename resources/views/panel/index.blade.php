@@ -1,7 +1,7 @@
 @extends('layouts.app', ['tituloPagina' => 'Panel'])
 
 @section('encabezado')
-    <x-encabezado titulo="Hola, {{ $yo->perfil?->nombre ?? 'bienvenido' }}" etiqueta="Clínica Jean Piaget · Panel principal"
+    <x-encabezado titulo="Hola, {{ $yo->perfil?->nombre ?? 'bienvenido' }}" etiqueta="Sistema de Gestión Psicopedagógica · Panel principal"
         descripcion="{{ ucfirst(now()->translatedFormat('l j \d\e F \d\e Y')) }} · Resumen del rol activo: {{ $rolActivo?->nombre ?? 'Sin rol' }}." />
 @endsection
 

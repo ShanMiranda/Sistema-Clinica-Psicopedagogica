@@ -22,7 +22,7 @@
 @include('parciales.iconos')
 <div class="pagina">
     @if ($apartadoNoDisponible)
-        <x-encabezado titulo="Apartado no disponible" etiqueta="Clínica Jean Piaget" descripcion="Este apartado no está disponible desde la interfaz.">
+        <x-encabezado titulo="Apartado no disponible" etiqueta="Sistema de Gestión Psicopedagógica" descripcion="Este apartado no está disponible desde la interfaz.">
             <a href="{{ route('panel') }}" class="btn-borde">‹ Panel</a>
         </x-encabezado>
         <section class="panel"><p>Consulta los módulos disponibles desde la navegación principal.</p></section>

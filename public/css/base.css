@@ -35,13 +35,13 @@ body {
     background: var(--fondo);
 }
 
-/* Marca de agua con el logo de la clínica, integrada al fondo (sin bloque blanco). */
+/* Símbolo neutro integrado al fondo. */
 body.con-marca::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: url('../img/marca-agua.png') center 55% / min(520px, 70vw) no-repeat;
+    background: url('../img/sistema.svg') center 55% / min(520px, 70vw) no-repeat;
     opacity: .07;
     mix-blend-mode: multiply;
     pointer-events: none;

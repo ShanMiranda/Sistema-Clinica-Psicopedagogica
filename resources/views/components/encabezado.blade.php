@@ -1,4 +1,4 @@
-@props(['titulo', 'etiqueta' => 'Clínica Jean Piaget', 'descripcion' => null])
+@props(['titulo', 'etiqueta' => 'Sistema de Gestión Psicopedagógica', 'descripcion' => null])
 @php($yo = auth()->user())
 
 <div class="encabezado-marco">

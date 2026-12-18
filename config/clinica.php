@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Configuración del dominio de la Clínica Jean Piaget
+| Configuración funcional del sistema psicopedagógico
 |--------------------------------------------------------------------------
 | Este archivo es la FUENTE ÚNICA del catálogo inicial de roles y permisos.
 | El seeder lo vuelca a la base de datos; a partir de ahí la autorización se
@@ -12,7 +12,7 @@
 
 return [
 
-    'nombre' => 'Clínica Psicopedagógica Jean Piaget',
+    'nombre' => 'Sistema de Gestión Psicopedagógica',
 
     'permisos' => [
         // clave => [módulo, nombre]
