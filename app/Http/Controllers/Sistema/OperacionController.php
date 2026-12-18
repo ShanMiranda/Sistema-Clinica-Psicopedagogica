@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/** Respaldos, configuración global y mantenimiento. */
+
 class OperacionController extends Controller
 {
     public function respaldos(Respaldos $respaldos)

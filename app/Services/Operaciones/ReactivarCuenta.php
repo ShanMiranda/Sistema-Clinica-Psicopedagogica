@@ -9,7 +9,7 @@ use App\Services\Notificador;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
-/** RN07: reactivar una cuenta suspendida. */
+
 class ReactivarCuenta implements OperacionCritica
 {
     public function etiqueta(): string

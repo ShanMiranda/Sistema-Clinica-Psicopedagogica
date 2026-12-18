@@ -6,10 +6,7 @@ use App\Models\AuditoriaMovimiento;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Bitácora de auditoría (solo inserción). Registra quién, con qué rol, qué hizo,
- * sobre qué registro, cuándo y los valores anteriores/posteriores.
- */
+
 class Auditoria
 {
     /** Nunca se guardan en auditoría. */
@@ -37,8 +34,6 @@ class Auditoria
             'resultado' => $resultado,
             'modulo' => $modulo,
             'auditable_tipo' => $registro ? class_basename($registro) : null,
-            // auditable_id es numérico: los modelos con llave de texto (p. ej. Configuracion, cuya llave es «clave»)
-            // se registran sin id; la llave queda en la descripción y en los valores.
             'auditable_id' => is_int($registro?->getKey()) || ctype_digit((string) $registro?->getKey()) ? $registro?->getKey() : null,
             'descripcion' => $descripcion,
             'valores_anteriores' => self::limpiar($antes),

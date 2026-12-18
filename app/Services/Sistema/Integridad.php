@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Verifica que los archivos privados (documentos del personal y evidencias de bitácora) sigan
- * existiendo y que su contenido coincida con el SHA-256 guardado al subirlos.
- * Solo informa tabla e id del registro: nunca nombres de archivo ni datos de personas.
- */
+ * Verifica que los archivos privados (documentos del personal y evidencias de bitácora) sigan*/
 class Integridad
 {
     public const TABLAS = ['documentos_personal' => 'Documentos del personal', 'evidencias_bitacora' => 'Evidencias de bitácora'];

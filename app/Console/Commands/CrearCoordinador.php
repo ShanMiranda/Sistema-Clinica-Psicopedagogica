@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
-/**
- * Crea la cuenta inicial del Coordinador con credenciales propias (no existen credenciales por defecto).
- */
+
 class CrearCoordinador extends Command
 {
     protected $signature = 'clinica:crear-coordinador

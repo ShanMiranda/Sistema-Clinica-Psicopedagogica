@@ -8,12 +8,10 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * Lectura de errores y eventos para la consola técnica, SIN contexto: nivel, fecha, mensaje
- * (recortado y sin la consulta SQL, que podría contener datos de pacientes) y archivo:línea.
- */
+ * Lectura de errores y eventos para la consola técnica, SIN contexto: nivel, fecha, mensaje*/
 class RegistroEventos
 {
-    /** Últimas entradas de storage/logs/laravel.log (lee solo el final del archivo). */
+    
     public function entradas(int $limite = 100, ?string $nivel = null): array
     {
         $ruta = storage_path('logs/laravel.log');

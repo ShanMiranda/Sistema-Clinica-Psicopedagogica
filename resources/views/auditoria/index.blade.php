@@ -55,7 +55,8 @@
                     <td class="texto-peq">{{ $E::accion($m->accion) }}</td>
                     <td>{{ $m->descripcion }}@if ($m->solicitud_autorizacion_id) <span class="pildora"><svg class="ico"><use href="#i-candado"/></svg>autorizada</span>@endif</td>
                     <td>
-                        @if ($cambios || $m->justificacion || $m->auditable_tipo)
+                        {{-- Actualización 2026-12 (§ 3.7): «Ver» solo con cambios en lenguaje claro o con justificación. --}}
+                        @if ($cambios || $m->justificacion)
                         <details><summary class="btn-texto">Ver{{ $cambios ? ' ('.count($cambios).')' : '' }}</summary>
                             <div class="auditoria-detalle">
                                 @if ($m->justificacion)<p class="texto-peq"><strong>Justificación:</strong> {{ $m->justificacion }}</p>@endif
@@ -69,14 +70,6 @@
                                         </tbody>
                                     </table>
                                 @endif
-                                <details class="detalle-tecnico">
-                                    <summary class="texto-peq texto-suave">Detalle técnico</summary>
-                                    @if ($m->auditable_tipo)<p class="texto-peq">Registro: {{ $m->auditable_tipo }} #{{ $m->auditable_id }} · acción «{{ $m->accion }}» · módulo «{{ $m->modulo }}»</p>@endif
-                                    @if ($m->solicitud_autorizacion_id)<p class="texto-peq">Solicitud de autorización #{{ $m->solicitud_autorizacion_id }}</p>@endif
-                                    @if ($m->valores_anteriores)<p class="texto-peq" style="margin:4px 0">Antes (JSON)</p><pre class="json-bloque">{{ json_encode($m->valores_anteriores, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>@endif
-                                    @if ($m->valores_nuevos)<p class="texto-peq" style="margin:4px 0">Después (JSON)</p><pre class="json-bloque">{{ json_encode($m->valores_nuevos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>@endif
-                                    <p class="texto-peq texto-suave">IP: {{ $m->ip ?? '—' }} · {{ $E::dispositivo($m->agente_usuario) }}</p>
-                                </details>
                             </div>
                         </details>
                         @endif

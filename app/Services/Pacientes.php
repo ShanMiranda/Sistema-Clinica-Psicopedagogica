@@ -14,10 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class Pacientes
 {
-    /**
-     * Posibles duplicados: misma CURP, mismo nombre + fecha de nacimiento, o nombre muy similar
-     * (trigramas de PostgreSQL) con la misma fecha de nacimiento.
-     */
+    
     public function posiblesDuplicados(array $d, ?int $excluirId = null): Collection
     {
         $nombre = mb_strtolower(trim(($d['nombre'] ?? '').' '.($d['apellido_paterno'] ?? '').' '.($d['apellido_materno'] ?? '')));
@@ -97,7 +94,7 @@ class Pacientes
         });
     }
 
-    /** H-06: vincula un tutor existente (visible para el actor) sin duplicarlo ni cambiar sus datos de contacto. */
+    
     public function vincularTutor(Paciente $paciente, array $d, Usuario $actor): void
     {
         $tutor = Tutor::visiblesPara($actor)->find($d['tutor_id']);
@@ -127,8 +124,7 @@ class Pacientes
 
     public function actualizarTutor(Paciente $paciente, Tutor $tutor, array $t): void
     {
-        // Actualización controlada: si el tutor está vinculado a otros expedientes, el cambio de contacto
-        // se refleja en todos, así que se exige confirmarlo y se deja constancia en la auditoría.
+        
         $expedientes = $tutor->pacientes()->count();
         DB::transaction(function () use ($paciente, $tutor, $t, $expedientes) {
             $tutor->fill(collect($t)->only(['nombre', 'apellido_paterno', 'apellido_materno', 'telefono_celular', 'telefono_casa', 'correo', 'direccion', 'contacto_adicional'])->all());
@@ -189,11 +185,6 @@ class Pacientes
 
     // ------------------------------------------------------------------ Internos
 
-    /**
-     * H-06: si el renglón trae tutor_id, se reutiliza ese tutor (debe ser visible para el actor y no se
-     * modifican sus datos). Si es un tutor nuevo idéntico (nombre, apellido y celular) a uno visible,
-     * se pide vincularlo en lugar de duplicarlo.
-     */
     private function tutorParaVincular(array $t, ?Usuario $actor, int $i): Tutor
     {
         if (! empty($t['tutor_id'])) {

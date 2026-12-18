@@ -32,12 +32,14 @@ class AutorizacionesTest extends TestCase
         $this->assertEquals(['nombre' => 'Mateo', 'apellido_paterno' => 'Sanches', 'apellido_materno' => null, 'fecha_nacimiento' => '2017-05-10', 'curp' => null], $s->valores_actuales);
         $this->actingAs($coord)->get(route('autorizaciones.show', $s))->assertOk()->assertSee('Aprobar y aplicar')->assertSee('Valores al solicitar');
 
+        // Decisión 15-A: al aprobar, el cambio se aplica en ese momento (una sola vez) a nombre del solicitante.
         $this->post(route('autorizaciones.aprobar', $s), ['contrasena_seguridad' => self::SEGURIDAD])->assertSessionHasNoErrors();
         $this->assertSame('usada', $s->fresh()->estado);
         $this->assertSame('Sánchez', $p->fresh()->apellido_paterno);
         $this->assertDatabaseHas('auditoria_movimientos', ['accion' => 'correccion_critica', 'usuario_id' => $admin->id, 'solicitud_autorizacion_id' => $s->id]);
         $this->assertDatabaseHas('notificaciones', ['usuario_id' => $admin->id, 'tipo' => 'autorizacion.aprobada']);
 
+        // Ya no puede aprobarse ni aplicarse de nuevo.
         $this->post(route('autorizaciones.aprobar', $s), ['contrasena_seguridad' => self::SEGURIDAD])->assertSessionHasErrors();
         $this->actingAs($admin)->post(route('autorizaciones.ejecutar', $s))->assertSessionHasErrors('autorizacion');
     }
@@ -50,6 +52,7 @@ class AutorizacionesTest extends TestCase
         $this->actingAs($admin)->post(route('pacientes.identidad', $p), ['campos' => ['nombre' => 'Luiz', 'apellido_paterno' => 'Ejemplo', 'fecha_nacimiento' => '2017-05-10'],
             'autorizacion' => ['modo' => 'remota', 'justificacion' => 'Nombre mal escrito en el registro']]);
         $s = SolicitudAutorizacion::first();
+        // Otra corrección (presencial) cambia el registro antes de que se decida la solicitud.
         $this->actingAs($coord)->post(route('pacientes.identidad', $p), ['campos' => ['nombre' => 'Luis', 'apellido_paterno' => 'Ejemplar', 'fecha_nacimiento' => '2017-05-10'],
             'autorizacion' => ['modo' => 'presencial', 'justificacion' => 'Corrección del apellido', 'contrasena' => self::SEGURIDAD]])->assertSessionHasNoErrors();
 
@@ -74,6 +77,7 @@ class AutorizacionesTest extends TestCase
         $this->assertSame('Prueba', $t->fresh()->perfil->apellido_paterno);
         $this->get(route('perfil.show'))->assertSee('Tienes una solicitud de corrección pendiente');
 
+        // Nadie puede pedir la corrección de datos ajenos con esta operación.
         $otro = $this->usuario(['terapeuta']);
         $this->assertThrows(fn () => app(CorregirDatosPropios::class)->validarCarga(['usuario_id' => $t->id, 'campos' => $campos], $otro),
             HttpException::class);
@@ -82,6 +86,7 @@ class AutorizacionesTest extends TestCase
         $this->assertSame('Pruebas', $t->fresh()->perfil->apellido_paterno);
         $this->assertSame('usada', $s->fresh()->estado);
 
+        // El coordinador no usa este formulario: corrige sus datos desde Personal.
         $this->actingAs($coord)->post(route('perfil.datos.solicitar'), ['campos' => $campos])->assertForbidden();
     }
 

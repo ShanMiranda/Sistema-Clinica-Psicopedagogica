@@ -10,8 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 /**
- * Agendamiento y gestión de citas. Solo Administrativo y Coordinador agendan / reagendan
- * (permisos citas.*); Titulares y Terapeutas consultan.
+ * Agendamiento y gestión de citas.
  */
 class CitaController extends Controller
 {
@@ -117,7 +116,6 @@ class CitaController extends Controller
         return $request->expectsJson() ? response()->json(['message' => $mensaje]) : back()->with('exito', $mensaje);
     }
 
-    /** RN08: corrección de una cita protegida con autorización del coordinador. */
     public function corregirForm(Request $request, Cita $cita, Agenda $agenda)
     {
         $this->authorize('corregir', $cita);

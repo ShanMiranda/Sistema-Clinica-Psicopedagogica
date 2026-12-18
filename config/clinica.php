@@ -147,8 +147,7 @@ return [
     // Roles que nunca aparecen en formularios de la clínica (ni en asignación de roles ni en registro).
     'roles_tecnicos' => ['root'],
 
-    // Roles que solo la cuenta Root puede asignar (decisión R3).
-    'roles_reservados_root' => ['coordinador'],
+    'roles_reservados_root' => [],
 
     // Roles que un especialista puede solicitar en el registro público.
     'roles_registrables' => ['titular', 'terapeuta', 'co_terapeuta'],
@@ -197,6 +196,7 @@ return [
         'evidencia_kb' => 5120,
         'evidencias_por_bitacora' => 5,
         'foto_kb' => 2048,
+        'plan_intervencion_kb' => 10240,
     ],
 
     'paletas' => [

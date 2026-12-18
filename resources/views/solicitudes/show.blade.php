@@ -55,9 +55,10 @@
                 @csrf
                 <span class="rotulo-campo">Roles de la cuenta</span>
                 @foreach ($roles as $r)
-                    <label class="casilla"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(old('roles') ? in_array($r->id, old('roles')) : $r->id === $solicitud->rol_solicitado_id) @disabled($r->esReservadoRoot() && ! auth()->user()->esRoot())><span>{{ $r->nombre }}</span></label>
+                    <label class="casilla"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(old('roles') ? in_array($r->id, old('roles')) : $r->id === $solicitud->rol_solicitado_id)><span>{{ $r->nombre }}</span></label>
                 @endforeach
                 @include('parciales.error', ['campo' => 'roles'])
+                <div class="campo"><label for="cs-aprobar">Tu contraseña de seguridad</label><input type="password" id="cs-aprobar" name="contrasena_seguridad" autocomplete="off"><span class="ayuda">Solo se pide si asignas o retiras el rol de Coordinador.</span>@include('parciales.error', ['campo' => 'contrasena_seguridad'])</div>
                 <div class="campo"><label for="notas">Notas (opcional)</label><textarea id="notas" name="notas" style="min-height:70px"></textarea></div>
                 <button class="btn" type="submit"><svg class="ico"><use href="#i-check"/></svg>Aprobar solicitud</button>
             </form>

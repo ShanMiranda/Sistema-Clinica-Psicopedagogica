@@ -72,7 +72,7 @@
         if (cerrarModal) cerrarModal.closest('dialog')?.close();
     });
 
-    document.querySelectorAll('select[data-enviar-al-cambiar]').forEach(sel => {
+    document.querySelectorAll('[data-enviar-al-cambiar]').forEach(sel => {
         sel.addEventListener('change', () => sel.form.submit());
     });
 

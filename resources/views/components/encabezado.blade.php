@@ -1,14 +1,9 @@
 @props(['titulo', 'etiqueta' => 'Clínica Jean Piaget', 'descripcion' => null])
 @php($yo = auth()->user())
-<header class="encabezado">
-    <div>
-        <p class="etiqueta">{{ $etiqueta }}</p>
-        <h1>{{ $titulo }}</h1>
-        @if ($descripcion)<p class="descripcion">{{ $descripcion }}</p>@endif
-    </div>
-    <div class="encabezado-acciones">
-        {{ $slot }}
-        @if ($yo)
+
+<div class="encabezado-marco">
+    @if ($yo)
+        <div class="identidad-barra">
             <a href="{{ route('notificaciones.index') }}" class="campana" title="Notificaciones" aria-label="Notificaciones">
                 <svg class="ico"><use href="#i-campana"/></svg>
                 <span class="contador {{ $noLeidas ? '' : 'oculto' }}" data-contador-notificaciones>{{ $noLeidas }}</span>
@@ -38,6 +33,16 @@
                     @endif
                 </a>
             </div>
-        @endif
-    </div>
-</header>
+        </div>
+    @endif
+    <header class="encabezado">
+        <div>
+            <p class="etiqueta">{{ $etiqueta }}</p>
+            <h1>{{ $titulo }}</h1>
+            @if ($descripcion)<p class="descripcion">{{ $descripcion }}</p>@endif
+        </div>
+        <div class="encabezado-acciones">
+            {{ $slot }}
+        </div>
+    </header>
+</div>

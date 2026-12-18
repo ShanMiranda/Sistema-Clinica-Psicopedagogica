@@ -12,14 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as ReglaContrasena;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Recuperación de la contraseña de ACCESO por correo (decisión 17-A, H-14).
- *
- *  - Solo cuentas activas y que no sean Root; la contraseña de seguridad del coordinador no se recupera así.
- *  - La respuesta es la misma exista o no la cuenta (no revela qué correos están registrados).
- *  - El enlace vence a los 60 minutos y es de un solo uso (mecanismo estándar de Laravel).
- *  - Al restablecer se cierran las demás sesiones abiertas de la cuenta.
- */
+
 class RecuperacionController extends Controller
 {
     private const MENSAJE_GENERICO = 'Si el correo corresponde a una cuenta activa, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de correo no deseado.';

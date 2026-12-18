@@ -12,9 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Alta de personal: registro público con aprobación (RN03) y alta directa por el coordinador.
- */
+
 class RegistroPersonal
 {
     /**
@@ -195,7 +193,7 @@ class RegistroPersonal
         try {
             Mail::raw($texto, fn ($m) => $m->to($usuario->correo)->subject($asunto));
         } catch (\Throwable $e) {
-            report($e); // Un fallo de correo no debe revertir la decisión del coordinador.
+            report($e); 
         }
     }
 }

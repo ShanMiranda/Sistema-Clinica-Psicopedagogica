@@ -7,10 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Revalida en cada petición que la cuenta siga activa (una suspensión surte efecto
- * de inmediato) y obliga a completar los pasos de seguridad pendientes.
- */
+
 class VerificarCuentaActiva
 {
     public function handle(Request $request, Closure $next): Response
@@ -27,7 +24,7 @@ class VerificarCuentaActiva
                 : redirect()->route('login')->with('error', 'Tu cuenta no está activa. Comunícate con la coordinación.');
         }
 
-        // La cuenta Root no pasa por estos pasos: su contraseña y su segundo factor se definen en la consola del servidor.
+        
         if ($usuario && ! $usuario->esRoot() && ! $request->routeIs('cuenta.*', 'logout')) {
             if ($usuario->debe_cambiar_contrasena) {
                 return redirect()->route('cuenta.contrasena');

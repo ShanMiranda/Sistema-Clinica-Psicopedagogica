@@ -6,11 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Cabeceras de seguridad. La CSP no permite scripts en línea: todo el JavaScript vive en public/js.
- * Las fuentes se sirven desde public/fonts, por lo que no se permite ningún dominio externo.
- * Las páginas autenticadas no se guardan en caché (contienen datos personales y clínicos).
- */
+
 class CabecerasSeguridad
 {
     public function handle(Request $request, Closure $next): Response
@@ -32,7 +28,6 @@ class CabecerasSeguridad
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-            // Coincide con X-Frame-Options: DENY (H-09): ninguna página puede mostrarse dentro de un marco.
             "frame-ancestors 'none'",
         ]));
 

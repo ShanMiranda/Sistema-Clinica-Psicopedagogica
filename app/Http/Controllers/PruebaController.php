@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AreaClinica;
+use App\Models\Paciente;
 use App\Models\PreguntaPrueba;
 use App\Models\Prueba;
 use App\Services\Auditoria;
@@ -25,13 +26,25 @@ class PruebaController extends Controller
             'area_clinica_id' => ['nullable', 'integer', 'exists:areas_clinicas,id'],
             'edad_minima_meses' => ['nullable', 'integer', 'min:0'],
             'edad_maxima_meses' => ['nullable', 'integer', 'gte:edad_minima_meses'],
-            'activa' => ['nullable', 'boolean'],
         ];
     }
 
-    public function index()
+    private function gestiona(Request $request): bool
     {
-        return view('evaluaciones.pruebas', ['pruebas' => Prueba::with('area')->withCount('preguntas', 'evaluaciones')->orderBy('nombre')->get(), 'areas' => AreaClinica::activas()->get()]);
+        return $request->user()->tienePermiso('evaluaciones.catalogo');
+    }
+
+    public function index(Request $request)
+    {
+        $gestiona = $this->gestiona($request);
+        $pruebas = Prueba::with('area')->withCount('preguntas', 'evaluaciones')
+            // Quien solo aplica ve las pruebas vigentes, con búsqueda y filtro por área.
+            ->when(! $gestiona, fn ($q) => $q->where('activa', true))
+            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('nombre', 'ilike', '%'.$request->q.'%')->orWhere('codigo', 'ilike', '%'.$request->q.'%')))
+            ->when($request->filled('area'), fn ($q) => $q->where('area_clinica_id', $request->area))
+            ->orderBy('nombre')->get();
+
+        return view('evaluaciones.pruebas', ['pruebas' => $pruebas, 'areas' => AreaClinica::activas()->get(), 'gestiona' => $gestiona]);
     }
 
     public function store(Request $request)
@@ -42,21 +55,71 @@ class PruebaController extends Controller
         return redirect()->route('pruebas.show', $p)->with('exito', 'Prueba creada. Agrega sus preguntas y actívala cuando esté lista.');
     }
 
-    public function show(Prueba $prueba)
+    public function show(Request $request, Prueba $prueba)
     {
-        return view('evaluaciones.prueba', ['prueba' => $prueba->load('preguntas', 'area')->loadCount('evaluaciones'), 'areas' => AreaClinica::activas()->get(), 'tipos' => Respuestas::TIPOS]);
+        $gestiona = $this->gestiona($request);
+        // Quien solo aplica no ve pruebas en preparación ni suspendidas.
+        abort_unless($gestiona || $prueba->activa, 404);
+
+        $pacientes = collect();
+        if (! $gestiona) {
+            $yo = $request->user();
+            $pacientes = Paciente::visiblesPara($yo)->where('estado_expediente', 'activo')->orderBy('nombre')->limit(200)->get()
+                ->filter(fn ($p) => $yo->can('aplicarEvaluacion', $p))->values();
+        }
+
+        return view('evaluaciones.prueba', [
+            'prueba' => $prueba->load('preguntas', 'area')->loadCount('evaluaciones'),
+            'areas' => AreaClinica::activas()->get(), 'tipos' => Respuestas::TIPOS,
+            'gestiona' => $gestiona, 'pacientes' => $pacientes,
+        ]);
     }
 
-    public function update(Request $request, Prueba $prueba)
+
+     public function update(Request $request, Prueba $prueba)
     {
         $datos = $request->validate($this->reglas($prueba));
-        $datos['activa'] = $request->boolean('activa');
         $prueba->fill($datos);
         [$antes, $despues] = Auditoria::diferencias($prueba);
         $prueba->save();
         Auditoria::registrar('actualizar', 'evaluaciones', "Actualización de la prueba {$prueba->nombre}", $prueba, $antes, $despues);
 
-        return back()->with('exito', 'Prueba actualizada.');
+        return back()->with('exito', 'Datos de la prueba actualizados.');
+    }
+
+    public function activar(Prueba $prueba)
+    {
+        if ($prueba->preguntas()->doesntExist()) {
+            throw ValidationException::withMessages(['prueba' => 'Agrega al menos una pregunta antes de activar la prueba.']);
+        }
+        $prueba->update(['activa' => true]);
+        Auditoria::registrar('activar', 'evaluaciones', "Prueba activa para aplicar: {$prueba->nombre}", $prueba);
+
+        return back()->with('exito', 'La prueba ya está disponible para aplicar.');
+    }
+
+
+    public function suspender(Prueba $prueba)
+    {
+        $prueba->update(['activa' => false]);
+        Auditoria::registrar('suspender', 'evaluaciones', "Prueba suspendida: {$prueba->nombre}", $prueba);
+
+        return back()->with('exito', 'La prueba dejó de ofrecerse para aplicar. Sus resultados anteriores se conservan.');
+    }
+
+    public function destroy(Prueba $prueba)
+    {
+        if ($prueba->activa) {
+            throw ValidationException::withMessages(['prueba' => 'Suspende la prueba antes de eliminarla.']);
+        }
+        if (! $prueba->puedeEliminarse()) {
+            throw ValidationException::withMessages(['prueba' => 'Esta prueba ya se aplicó a pacientes y no puede eliminarse: suspéndela para retirarla del catálogo.']);
+        }
+        $nombre = $prueba->nombre;
+        $prueba->delete();
+        Auditoria::registrar('eliminar', 'evaluaciones', "Prueba eliminada del catálogo (nunca se aplicó): {$nombre}", null, ['nombre' => $nombre], null);
+
+        return redirect()->route('pruebas.index')->with('exito', 'Prueba eliminada del catálogo.');
     }
 
     public function pregunta(Request $request, Prueba $prueba)

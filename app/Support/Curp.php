@@ -4,20 +4,7 @@ namespace App\Support;
 
 use Carbon\CarbonImmutable;
 
-/**
- * Clave Única de Registro de Población (CURP): normalización y verificación estructural.
- *
- * Posiciones (18 caracteres):
- *  1-4   iniciales: 1.ª letra del primer apellido, 1.ª vocal interna (o X), 1.ª letra del segundo apellido y del nombre
- *  5-10  fecha de nacimiento AAMMDD
- *  11    sexo: H (hombre), M (mujer) o X (no binario)
- *  12-13 entidad de nacimiento (catálogo de RENAPO; NE = nacido en el extranjero)
- *  14-16 primeras consonantes internas de apellidos y nombre
- *  17    diferenciador: dígito si nació antes de 2000, letra si nació en 2000 o después
- *  18    dígito verificador
- *
- * Validar la estructura no consulta a RENAPO: una CURP puede ser estructuralmente correcta y no estar asignada a nadie.
- */
+
 class Curp
 {
     public const ENTIDADES = [
@@ -29,13 +16,12 @@ class Curp
         'SL' => 'Sinaloa', 'SR' => 'Sonora', 'TC' => 'Tabasco', 'TS' => 'Tamaulipas', 'TL' => 'Tlaxcala',
         'VZ' => 'Veracruz', 'YN' => 'Yucatán', 'ZS' => 'Zacatecas', 'NE' => 'Nacido en el extranjero',
     ];
-
-    /** Forma general; coincide con la restricción CHECK de PostgreSQL (pacientes_curp_formato y perfiles_curp_formato). */
+ 
     public const PATRON = '/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d$/';
 
     private const DICCIONARIO = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 
-    /** Quita espacios y guiones de cualquier posición y convierte a mayúsculas. */
+    
     public static function normalizar(?string $curp): ?string
     {
         $limpia = mb_strtoupper(preg_replace('/[\s\-]+/u', '', (string) $curp));

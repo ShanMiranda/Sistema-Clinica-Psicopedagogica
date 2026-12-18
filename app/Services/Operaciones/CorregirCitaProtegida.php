@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
-/** RN08: corregir fecha, hora o especialistas de una cita completada o cuyo horario ya pasó. */
+
 class CorregirCitaProtegida implements OperacionCritica
 {
     public function __construct(private Agenda $agenda) {}

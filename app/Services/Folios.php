@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Models\Paciente;
 use Illuminate\Support\Facades\DB;
 
-/** Folio consecutivo por año para expedientes: JP-2026-0001. */
+
 class Folios
 {
     public static function siguientePaciente(): string

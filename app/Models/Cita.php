@@ -19,10 +19,7 @@ class Cita extends Model
         'reagendada' => 'Reagendada',
     ];
 
-    /**
-     * Situación que se MUESTRA (calculada con el estado guardado y la hora actual; no se almacena).
-     * «en_curso» en la base significa «asistió, bitácora pendiente».
-     */
+    
     public const SITUACIONES = [
         'programada' => 'Programada',
         'en_horario' => 'En horario · sin asistencia',
@@ -35,10 +32,10 @@ class Cita extends Model
         'reagendada' => 'Reagendada',
     ];
 
-    /** Minutos después del inicio a partir de los cuales se puede registrar «No asistió». */
+    
     public const TOLERANCIA_INASISTENCIA_MINUTOS = 15;
 
-    /** Estados en los que la cita ocupa la agenda. */
+    
     public const ESTADOS_ACTIVOS = ['programada', 'en_curso', 'completada', 'inasistencia'];
 
     protected $table = 'citas';
@@ -113,7 +110,7 @@ class Cita extends Model
         return $this->hasOne(Cita::class, 'reagendada_de_id');
     }
 
-    // ---------------------------------------------------------------- Reglas
+    // --- Reglas
 
     public function idResponsable(): ?int
     {
@@ -130,7 +127,7 @@ class Cita extends Model
         return $this->participantes->contains('usuario_id', $u->id);
     }
 
-    /** RN08: una cita completada o cuyo horario ya pasó tiene fecha, hora y especialistas protegidos. */
+
     public function estaProtegida(): bool
     {
         return $this->estado === 'completada' || $this->inicia_en->isPast();
@@ -151,7 +148,7 @@ class Cita extends Model
         return self::SITUACIONES[$this->situacion()];
     }
 
-    /** «Asistió» se registra desde la hora de inicio (sin límite posterior). */
+    
     public function admiteRegistrarAsistio(): bool
     {
         return in_array($this->estado, ['programada', 'inasistencia'], true) && ! $this->inicia_en->isFuture();

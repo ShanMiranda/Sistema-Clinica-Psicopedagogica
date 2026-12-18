@@ -9,12 +9,12 @@ class ContactoEmergenciaPersonal extends Model
 {
     protected $table = 'contactos_emergencia_personal';
 
-    /** Un colaborador registra de 1 a 3 contactos de emergencia. */
+    
     public const MAXIMO = 3;
 
     protected $guarded = ['id'];
 
-    /** Reglas compartidas por el registro, el alta directa y la edición posterior. */
+    
     public static function reglas(string $prefijo = ''): array
     {
         return [

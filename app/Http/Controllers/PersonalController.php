@@ -11,6 +11,7 @@ use App\Models\Rol;
 use App\Models\Usuario;
 use App\Services\Auditoria;
 use App\Services\Autorizaciones;
+use App\Services\ConfirmacionCoordinador;
 use App\Services\Notificador;
 use App\Services\Operaciones\EditarIdentidadPersonal;
 use App\Services\RegistroPersonal;
@@ -20,7 +21,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
-/** Gestión del personal (Coordinador): consulta, alta directa, roles, suspensión y supervisión. */
 class PersonalController extends Controller
 {
     public function index(Request $request)
@@ -51,6 +51,9 @@ class PersonalController extends Controller
     public function store(PersonalRequest $request, RegistroPersonal $registro)
     {
         $datos = $request->validated();
+        if (in_array(Rol::where('clave', ConfirmacionCoordinador::CLAVE_ROL)->value('id'), array_map('intval', $datos['roles']), true)) {
+            ConfirmacionCoordinador::exigir($request->user(), $request->input('contrasena_seguridad'));
+        }
         $usuario = $registro->altaDirecta($datos, $datos['roles'], $request->user());
 
         return redirect()->route('personal.show', $usuario)->with('exito', 'Colaborador registrado. Deberá cambiar su contraseña temporal al iniciar sesión.');
@@ -79,7 +82,7 @@ class PersonalController extends Controller
         return view('personal.form', ['usuario' => $usuario->load('perfil.areas'), 'roles' => Rol::deLaClinica()->orderBy('prioridad')->get(), 'areas' => AreaClinica::activas()->get()]);
     }
 
-    /** Datos no críticos del perfil. */
+    
     public function update(PersonalRequest $request, Usuario $usuario)
     {
         $perfil = $usuario->perfil ?? $usuario->perfil()->make();
@@ -97,7 +100,7 @@ class PersonalController extends Controller
         return redirect()->route('personal.show', $usuario)->with('exito', 'Perfil actualizado.');
     }
 
-    /** Datos críticos (correo, nombre, CURP, nacimiento): requieren contraseña de seguridad. */
+    
     public function identidad(Request $request, Usuario $usuario, Autorizaciones $autorizaciones)
     {
         $campos = $request->validate([
@@ -116,23 +119,27 @@ class PersonalController extends Controller
 
     public function roles(Request $request, Usuario $usuario)
     {
-        $ids = array_map('intval', $request->validate(['roles' => ['array'], 'roles.*' => ['integer', 'exists:roles,id']])['roles'] ?? []);
-        // Decisión R3: los roles reservados (Coordinador) solo los asigna o retira la cuenta Root; Root nunca se asigna aquí.
-        $asignables = Rol::idsAsignablesPor($request->user());
-        $reservados = Rol::deLaClinica()->whereIn('clave', config('clinica.roles_reservados_root'))->pluck('id')->all();
-        if (array_diff($ids, $asignables, $reservados)) {
+        $datos = $request->validate([
+            'roles' => ['array'], 'roles.*' => ['integer', 'exists:roles,id'],
+            'contrasena_seguridad' => ['nullable', 'string', 'max:255'],
+        ]);
+        $ids = array_map('intval', $datos['roles'] ?? []);
+        if (array_diff($ids, Rol::idsAsignablesPor($request->user()))) {
             throw ValidationException::withMessages(['roles' => 'Alguno de los roles elegidos no se puede asignar desde la clínica.']);
         }
-        $actualesReservados = $usuario->roles()->whereIn('roles.id', $reservados)->pluck('roles.id')->all();
-        if (! $request->user()->esRoot() && array_values(array_intersect($ids, $reservados)) != array_values($actualesReservados)) {
-            throw ValidationException::withMessages(['roles' => 'Solo el equipo técnico (cuenta Root) puede asignar o retirar el rol de Coordinador.']);
+        
+        $clavesAntes = $usuario->roles()->pluck('clave')->all();
+        $clavesDespues = Rol::whereIn('id', $ids)->pluck('clave')->all();
+        $cambiaCoordinador = ConfirmacionCoordinador::cambiaCoordinador($clavesAntes, $clavesDespues);
+        if ($cambiaCoordinador) {
+            ConfirmacionCoordinador::exigir($request->user(), $datos['contrasena_seguridad'] ?? null);
         }
         $coordinador = Rol::where('clave', 'coordinador')->value('id');
         if ($usuario->esCoordinador() && ! in_array($coordinador, $ids) && $this->esUltimoCoordinador($usuario)) {
             throw ValidationException::withMessages(['roles' => 'No puedes retirar el rol de Coordinador al último coordinador activo.']);
         }
 
-        DB::transaction(function () use ($usuario, $ids, $request) {
+        DB::transaction(function () use ($usuario, $ids, $request, $cambiaCoordinador) {
             $antes = $usuario->roles()->pluck('clave')->all();
             $actuales = $usuario->roles()->pluck('roles.id')->all();
             $usuario->roles()->detach(array_diff($actuales, $ids));
@@ -141,6 +148,10 @@ class PersonalController extends Controller
             }
             $usuario->refrescarPermisos();
             $despues = $usuario->roles()->pluck('clave')->all();
+            if ($cambiaCoordinador) {
+                $asignado = in_array(ConfirmacionCoordinador::CLAVE_ROL, $despues, true);
+                Auditoria::registrar($asignado ? 'asignar_coordinador' : 'retirar_coordinador', 'personal', ($asignado ? 'Asignó' : 'Retiró').' el rol de Coordinador a '.$usuario->nombre_completo, $usuario, ['roles' => $antes], ['roles' => $despues]);
+            }
             if ($antes != $despues) {
                 Auditoria::registrar('asignar_roles', 'personal', "Cambio de roles de {$usuario->nombre_completo}", $usuario, ['roles' => $antes], ['roles' => $despues]);
                 Notificador::aCoordinadores('personal.roles', 'Cambio de roles', "Roles de {$usuario->nombre_completo}: ".(implode(', ', $despues) ?: 'ninguno').'.', route('personal.show', $usuario), $usuario);
@@ -151,7 +162,7 @@ class PersonalController extends Controller
         return back()->with('exito', 'Roles actualizados.');
     }
 
-    /** RN07: suspensión por baja laboral. Cierra de inmediato las sesiones abiertas. */
+  
     public function suspender(Request $request, Usuario $usuario)
     {
         $motivo = $request->validate(['motivo' => ['required', 'string', 'min:5', 'max:1000']])['motivo'];
@@ -186,7 +197,7 @@ class PersonalController extends Controller
         return back()->with('exito', 'Cuenta reactivada.');
     }
 
-    /** Asigna una contraseña temporal; el colaborador deberá cambiarla al iniciar sesión. */
+   
     public function restablecer(Request $request, Usuario $usuario)
     {
         $datos = $request->validate(['temporal' => ['required', Password::min(10)->letters()->numbers()]], [], ['temporal' => 'contraseña temporal']);

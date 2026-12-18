@@ -6,11 +6,7 @@ use App\Services\Auditoria;
 use App\Services\Sistema\Respaldos;
 use Illuminate\Console\Command;
 
-/**
- * Restauración: SOLO desde la consola del servidor (la web no la ofrece). Es destructiva: reemplaza la
- * base de datos y los archivos privados por los del respaldo. Pide escribir el nombre de la base para confirmar.
- * Recomendación: activar el modo mantenimiento antes (php artisan down) y crear un respaldo del estado actual.
- */
+
 class RestaurarRespaldo extends Command
 {
     protected $signature = 'clinica:respaldo-restaurar {nombre : AAAAMMDD-HHMMSS} {--justificacion=}';

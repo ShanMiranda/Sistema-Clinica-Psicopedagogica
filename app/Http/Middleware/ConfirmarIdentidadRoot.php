@@ -6,10 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Acciones críticas de la consola técnica: exigen haber confirmado contraseña + código del segundo
- * factor en los últimos 5 minutos. Si no, se pide la confirmación y se regresa a la pantalla anterior.
- */
+
 class ConfirmarIdentidadRoot
 {
     public const VIGENCIA_SEGUNDOS = 300;

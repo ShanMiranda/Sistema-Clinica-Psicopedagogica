@@ -8,11 +8,7 @@ use App\Support\EtiquetasAuditoria;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
-/**
- * Bitácora de auditoría: quién realizó qué acción, con qué rol, sobre qué registro y cuándo.
- * Dos vistas: «Movimientos» (operación del sistema) y «Accesos» (inicios y cierres de sesión,
- * cambios de contraseña y de rol en uso). Solo lectura.
- */
+
 class AuditoriaController extends Controller
 {
     public function index(Request $request)

@@ -30,7 +30,7 @@ class Configuracion extends Model
         static::saved(fn () => static::$cache = []);
     }
 
-    /** Lee un ajuste con caché por petición. Si no existe, usa el valor inicial de config/clinica.php. */
+    
     public static function valor(string $clave, mixed $porDefecto = null): mixed
     {
         if (! array_key_exists($clave, static::$cache)) {

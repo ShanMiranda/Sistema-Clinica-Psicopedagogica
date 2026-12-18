@@ -16,8 +16,9 @@
             <div class="campo"><label for="contrasena" class="requerido">Contraseña temporal</label><input type="text" id="contrasena" name="contrasena" required minlength="10" autocomplete="off"><span class="ayuda">Mínimo 10 caracteres con letras y números. Compártela de forma segura.</span>@include('parciales.error', ['campo' => 'contrasena'])</div>
             <div class="campo ancho">
                 <span class="rotulo-campo requerido">Roles</span>
-                <div class="opciones-pildora">@foreach ($roles as $r)@php($reservado = $r->esReservadoRoot() && ! auth()->user()->esRoot())<label title="{{ $reservado ? 'Solo lo asigna el equipo técnico (cuenta Root)' : $r->descripcion }}"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(in_array($r->id, old('roles', []))) @disabled($reservado)><span>{{ $r->nombre }}</span></label>@endforeach</div>
+                <div class="opciones-pildora">@foreach ($roles as $r)<label title="{{ $r->descripcion }}"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(in_array($r->id, old('roles', [])))><span>{{ $r->nombre }}</span></label>@endforeach</div>
                 @include('parciales.error', ['campo' => 'roles'])
+                <div class="campo"><label for="cs-alta">Tu contraseña de seguridad</label><input type="password" id="cs-alta" name="contrasena_seguridad" autocomplete="off"><span class="ayuda">Solo se pide si asignas o retiras el rol de Coordinador.</span>@include('parciales.error', ['campo' => 'contrasena_seguridad'])</div>
             </div>
         </div>
         <hr>

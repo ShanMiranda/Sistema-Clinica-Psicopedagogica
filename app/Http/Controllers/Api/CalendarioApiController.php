@@ -9,10 +9,7 @@ use App\Services\Agenda;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
-/**
- * Endpoints JSON del calendario. Solo devuelven datos administrativos de la cita
- * (nunca contenido clínico). La autorización se valida aquí, no en el navegador.
- */
+
 class CalendarioApiController extends Controller
 {
     public function citas(Request $request)

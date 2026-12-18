@@ -22,10 +22,7 @@ class TutorController extends Controller
         ];
     }
 
-    /**
-     * Búsqueda de tutores ya registrados (H-06) por nombre o teléfono, limitada a los tutores de
-     * pacientes que el usuario puede consultar. Sirve para vincular hermanos sin duplicar al tutor.
-     */
+    
     public function buscar(Request $request)
     {
         $q = trim((string) $request->get('q'));

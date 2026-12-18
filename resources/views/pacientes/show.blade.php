@@ -13,7 +13,7 @@
 @endif
 
 <nav class="pestanas" aria-label="Secciones del expediente">
-    @php($pestanas = ['general' => 'Datos generales', 'tutores' => 'Tutores', 'citas' => 'Historial de citas'] + ($clinico ? ['seguimiento' => 'Seguimiento clínico', 'cuestionario' => 'Cuestionario inicial', 'evaluaciones' => 'Evaluaciones'] : []))
+    @php($pestanas = ['general' => 'Datos generales', 'tutores' => 'Tutores', 'citas' => 'Historial de citas', 'plan' => 'Plan de intervención'] + ($clinico ? ['seguimiento' => 'Seguimiento clínico', 'cuestionario' => 'Cuestionario inicial', 'evaluaciones' => 'Evaluaciones'] : []))
     @foreach ($pestanas as $k => $t)
         <a href="{{ $k === 'seguimiento' ? route('pacientes.seguimiento', $paciente) : route('pacientes.show', [$paciente, 'pestana' => $k]) }}" class="{{ $pestana === $k ? 'activa' : '' }}">{{ $t }}</a>
     @endforeach
@@ -150,6 +150,47 @@
 @endcan
 @endif
 
+@if ($pestana === 'plan')
+<section class="panel">
+    <div class="panel-cabecera"><div><p class="etiqueta">Plan</p><h2>Plan de intervención</h2><p>Solo una versión está vigente. Las anteriores se conservan para consulta.</p></div></div>
+    @include('parciales.error', ['campo' => 'plan'])
+    @if ($planVigente)
+        <div class="alerta alerta-info"><svg class="ico"><use href="#i-info"/></svg><div>
+            <strong>Versión vigente: {{ $planVigente->version }}</strong> · cargada el {{ $planVigente->created_at->format('d/m/Y H:i') }} por {{ $planVigente->subidoPor?->nombre_corto ?? '—' }}.
+            @if ($planVigente->nota)<br><span class="texto-peq">{{ $planVigente->nota }}</span>@endif
+            <br><a class="btn-texto" href="{{ route('planes.ver', [$paciente, $planVigente]) }}" target="_blank" rel="noopener">Ver PDF</a>
+            <a class="btn-texto" href="{{ route('planes.ver', [$paciente, $planVigente, 'descargar' => 1]) }}">Descargar</a>
+        </div></div>
+    @else
+        <p class="texto-suave">No hay un plan de intervención cargado.</p>
+    @endif
+
+    @if ($planes->count() > 1)
+        <h3>Historial de versiones</h3>
+        <ul class="lista-limpia lista-items">
+            @foreach ($planes as $v)
+                <li><div><strong>Versión {{ $v->version }}</strong> <span class="texto-suave texto-peq">· {{ $v->created_at->format('d/m/Y H:i') }} · {{ $v->subidoPor?->nombre_corto ?? '—' }}</span>
+                    @if ($v->vigente)<span class="pildora">vigente</span>@else<span class="texto-suave texto-peq">Sustituida el {{ $v->reemplazado_en?->format('d/m/Y H:i') }}</span>@endif</div>
+                    <a class="btn-texto" href="{{ route('planes.ver', [$paciente, $v]) }}" target="_blank" rel="noopener">Ver PDF</a></li>
+            @endforeach
+        </ul>
+    @endif
+
+    @if ($puedeSubirPlan)
+        <form method="POST" action="{{ route('planes.store', $paciente) }}" enctype="multipart/form-data" class="formulario" style="margin-top:14px">
+            @csrf
+            <div class="campo"><label for="plan_pdf" class="requerido">{{ $planVigente ? 'Sustituir por una nueva versión' : 'Cargar el plan (PDF)' }}</label>
+                <input type="file" id="plan_pdf" name="plan" accept="application/pdf" required>@include('parciales.error', ['campo' => 'plan'])
+                <span class="ayuda">PDF de hasta {{ config('clinica.limites.plan_intervencion_kb') / 1024 }} MB. La versión anterior no se borra.</span></div>
+            <div class="campo"><label for="plan_nota">Nota (opcional)</label><input id="plan_nota" name="nota" maxlength="300" placeholder="Qué cambió en esta versión">@include('parciales.error', ['campo' => 'nota'])</div>
+            <button class="btn" type="submit">{{ $planVigente ? 'Guardar nueva versión' : 'Cargar plan' }}</button>
+        </form>
+    @else
+        <p class="texto-suave texto-peq" style="margin-top:12px">Solo la coordinación y los especialistas asignados pueden cargar o sustituir el plan.</p>
+    @endif
+</section>
+@endif
+
 @if ($pestana === 'citas')
 <section class="panel">
     <div class="panel-cabecera"><div><p class="etiqueta">Agenda</p><h2>Historial de citas</h2></div><span class="pildora">{{ $citas->count() }} citas</span></div>
@@ -159,7 +200,7 @@
             <tbody>
             @forelse ($citas as $c)
                 <tr>
-                    <td>{{ $c->inicia_en->translatedFormat('D d/m/Y') }}</td><td>{{ $c->inicia_en->format('H:i') }}–{{ $c->termina_en->format('H:i') }}</td>
+                    <td>{{ $c->inicia_en->translatedFormat('D d/m/Y') }}@if ($c->citaOriginal)<br><small class="texto-suave">Reagendada desde {{ $c->citaOriginal->inicia_en->format('d/m/Y H:i') }}</small>@endif</td><td>{{ $c->inicia_en->format('H:i') }}–{{ $c->termina_en->format('H:i') }}</td>
                     <td>{{ $c->area->nombre }}</td>
                     <td>{{ $c->participantes->firstWhere('papel', 'responsable')?->usuario->nombre_corto }}</td>
                     <td>{{ $c->participantes->firstWhere('papel', 'co_terapeuta')?->usuario->nombre_corto ?? '—' }}</td>
@@ -179,7 +220,7 @@
 @if ($pestana === 'cuestionario' && $clinico)
 <section class="panel">
     <div class="panel-cabecera"><div><p class="etiqueta">Pre-diagnóstico</p><h2>Cuestionario psicopedagógico inicial</h2>
-        <p>{{ $plantillaActiva ? 'Cuestionario vigente: '.$plantillaActiva->nombre.' (versión '.$plantillaActiva->version.')' : 'Aún no se ha configurado un cuestionario en Ajustes.' }}</p></div>
+        <p>{{ $plantillaActiva ? 'Cuestionario vigente: '.$plantillaActiva->nombre.' (versión '.$plantillaActiva->version.')' : 'No hay un cuestionario vigente. Un coordinador puede activar uno en Ajustes.' }}</p></div>
         @can('registrarCuestionario', $paciente)@if ($plantillaActiva)<a href="{{ route('cuestionarios.create', $paciente) }}" class="btn btn-peq">Aplicar cuestionario</a>@endif @endcan</div>
     <div class="tabla-contenedor">
         <table class="tabla">

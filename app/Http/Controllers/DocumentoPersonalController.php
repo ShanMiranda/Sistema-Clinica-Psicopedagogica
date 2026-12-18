@@ -10,10 +10,7 @@ use App\Services\DocumentosPersonal;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/**
- * Expediente documental del personal (RN09 / RF05): solo la coordinación consulta los archivos.
- * El colaborador puede enviar sus documentos pendientes, que la coordinación aprueba o rechaza.
- */
+
 class DocumentoPersonalController extends Controller
 {
     public function show(Request $request, $documento)
@@ -25,7 +22,7 @@ class DocumentoPersonalController extends Controller
         return Archivos::entregar($doc->ruta, $doc->nombre_original, $doc->tipo_mime, $request->boolean('descargar'));
     }
 
-    /** El coordinador incorpora o reemplaza un documento del expediente (queda aprobado). */
+    
     public function store(Request $request, Usuario $usuario, DocumentosPersonal $documentos)
     {
         $datos = $this->validarArchivo($request);
@@ -35,7 +32,7 @@ class DocumentoPersonalController extends Controller
         return back()->with('exito', 'Documento incorporado al expediente.');
     }
 
-    /** El propio colaborador envía un documento pendiente desde «Mi perfil»; queda en revisión. */
+    
     public function storePropio(Request $request, DocumentosPersonal $documentos)
     {
         $datos = $this->validarArchivo($request);

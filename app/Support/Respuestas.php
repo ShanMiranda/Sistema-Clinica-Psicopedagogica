@@ -5,10 +5,7 @@ namespace App\Support;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
-/**
- * Validación y normalización de respuestas para preguntas dinámicas
- * (cuestionario inicial y pruebas). La estructura es la misma en ambos módulos.
- */
+
 class Respuestas
 {
     public const TIPOS = [

@@ -8,10 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Almacenamiento privado de documentos y evidencias.
- * Los archivos se guardan con nombre aleatorio fuera de public/ y solo se entregan
- * por controladores que validan permisos. El tipo MIME se verifica con el contenido real.
- */
+ * Almacenamiento privado de documentos y evidencias.*/
 class Archivos
 {
     public const DISCO = 'local';

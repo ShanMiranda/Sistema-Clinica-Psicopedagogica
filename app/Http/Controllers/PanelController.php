@@ -15,8 +15,7 @@ use App\Services\Auditoria;
 use Illuminate\Http\Request;
 
 /**
- * Panel principal: muestra las secciones que corresponden a los permisos ACUMULADOS
- * del usuario, sin duplicar información entre roles.
+ * Panel principal: muestra las secciones que corresponden a los permisos del usuario
  */
 class PanelController extends Controller
 {
@@ -52,7 +51,7 @@ class PanelController extends Controller
                 'inasistencias' => $citasHoy->where('estado', 'inasistencia')->count(),
                 'proximas' => Cita::with('paciente', 'participantes.usuario.perfil')->where('estado', 'programada')
                     ->where('inicia_en', '>', $hoyFin)->orderBy('inicia_en')->limit(6)->get(),
-                // Citas cuyo horario terminó sin asistencia registrada (solo para quien puede registrarla en cualquier cita).
+               
                 'sin_asistencia' => $yo->tienePermiso('citas.asistencia')
                     ? Cita::with('paciente', 'participantes.usuario.perfil')->asistenciaSinRegistrar()->orderBy('inicia_en')->get()
                     : null,
@@ -64,7 +63,7 @@ class PanelController extends Controller
             }
         }
 
-        // Mi práctica clínica (Titular / Terapeuta / Co-terapeuta, y Coordinador que atiende casos)
+        
         if ($yo->tienePracticaClinica()) {
             $mias = Cita::with('paciente', 'participantes.usuario.perfil', 'area', 'bitacora')->deUsuario($yo->id);
             $s['clinico'] = [
@@ -79,7 +78,7 @@ class PanelController extends Controller
                         ->whereDoesntHave('bitacora', fn ($b) => $b->where('estado', 'registrada'))
                         ->orderBy('inicia_en')->get()
                     : collect(),
-                // Solo asignaciones ACTIVAS propias (antes contaba todo lo visible: con ver_todos mostraba toda la clínica).
+               
                 'pacientes' => $yo->puedeSerResponsable() ? $yo->pacientesAsignadosActivos() : null,
                 'sesiones_registradas' => BitacoraClinica::where('autor_id', $yo->id)->where('estado', 'registrada')->count(),
             ];

@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
-/** Alta directa y edición del perfil de un colaborador por el coordinador. */
+
 class PersonalRequest extends FormRequest
 {
     public function authorize(): bool
@@ -62,6 +62,6 @@ class PersonalRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'roles.*.in' => 'El rol de Coordinador solo lo asigna el equipo técnico (cuenta Root).', 'correo.prohibited' => 'El correo se modifica desde «Datos críticos» con autorización.'];
+            'correo.prohibited' => 'El correo se modifica desde «Datos críticos» con autorización.'];
     }
 }

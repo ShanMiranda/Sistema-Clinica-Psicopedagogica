@@ -15,17 +15,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Reglas de negocio de la agenda: disponibilidad, agendamiento, reagendamiento,
- * asistencia, cancelación y cierre. La base de datos respalda la regla de "sin empalmes"
- * con restricciones de exclusión, así que dos personas agendando a la vez no generan conflicto.
- */
+
 class Agenda
 {
-    /**
-     * Especialistas que pueden ser responsables o co-terapeutas: cuentas activas con rol clínico
-     * o con un rol que puede ser responsable de citas (p. ej. el Coordinador que atiende casos).
-     */
+    
     public function especialistas(): Collection
     {
         return Usuario::activos()
@@ -117,7 +110,6 @@ class Agenda
     public function agendar(array $d, Usuario $actor, ?int $reagendadaDe = null, bool $permitirPasado = false): Cita
     {
         $paciente = Paciente::findOrFail($d['paciente_id']);
-        // $permitirPasado solo se usa para cargar historial (seeder de demostración / importaciones), nunca desde la interfaz.
         $this->validarHorario($d['inicia_en'], $d['termina_en'], exigirFuturo: ! $permitirPasado);
         $this->validarPaciente($paciente, $d['inicia_en'], $d['termina_en']);
         $this->validarParticipantes($d['responsable_id'], $d['coterapeuta_id'] ?? null, $d['inicia_en'], $d['termina_en']);
@@ -183,7 +175,6 @@ class Agenda
         });
     }
 
-    /** Cambios operativos de una cita programada futura (especialistas, área, observaciones). */
     public function actualizar(Cita $cita, array $d, Usuario $actor): Cita
     {
         if ($cita->estado !== 'programada' || $cita->estaProtegida()) {
@@ -221,9 +212,6 @@ class Agenda
         });
     }
 
-    /**
-     * Corrección de una cita protegida (RN08). Solo se invoca desde la operación crítica autorizada.
-     */
     public function corregirProtegida(Cita $cita, Carbon $inicio, Carbon $fin, int $responsableId, ?int $coterapeutaId, Usuario $actor, int $autorizacionId, string $justificacion): Cita
     {
         $this->validarHorario($inicio, $fin, exigirFuturo: false);
@@ -248,8 +236,6 @@ class Agenda
         if (! in_array($cita->estado, ['programada', 'en_curso', 'inasistencia'], true)) {
             throw ValidationException::withMessages(['asistencia' => 'No es posible registrar asistencia en una cita '.Cita::ESTADOS[$cita->estado].'.']);
         }
-        // Reglas de horario (decisión 3-A): «Asistió» desde el inicio; «No asistió» desde el inicio + 15 min.
-        // Después del horario se puede registrar sin límite; queda auditado como cualquier otro registro.
         if ($asistio && $cita->inicia_en->isFuture()) {
             throw ValidationException::withMessages(['asistencia' => 'La asistencia se registra a partir de la hora de inicio de la cita ('.$cita->inicia_en->format('H:i').').']);
         }
@@ -300,7 +286,7 @@ class Agenda
         });
     }
 
-    /** Cierra la cita cuando ya tiene asistencia y bitácora registrada (el trigger de BD lo vuelve a exigir). */
+    /** Cierra la cita cuando ya tiene asistencia y bitácora registrada. */
     public function completar(Cita $cita, Usuario $actor): void
     {
         if ($cita->estado === 'completada') {
@@ -356,7 +342,7 @@ class Agenda
         ];
     }
 
-    /** Traduce la violación de la restricción de exclusión (SQLSTATE 23P01) a un error comprensible. */
+
     private function protegerEmpalmes(callable $operacion)
     {
         try {

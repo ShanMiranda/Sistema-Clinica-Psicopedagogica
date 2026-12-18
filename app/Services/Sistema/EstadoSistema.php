@@ -46,7 +46,7 @@ class EstadoSistema
         ];
     }
 
-    /** Tablas con su tamaño y número aproximado de filas (estadísticas de PostgreSQL). */
+    /** Tablas con su tamaño y número aproximado de filas. */
     public function tablas(): array
     {
         return collect(DB::select(<<<'SQL'
