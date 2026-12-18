@@ -24,6 +24,7 @@ class RegistroPersonal
     {
         $rol = Rol::where('clave', $datos['rol_solicitado'])->firstOrFail();
         abort_unless(in_array($rol->clave, config('clinica.roles_registrables'), true), 422);
+        $this->exigirDocumentosDistintos($documentos);
 
         return DB::transaction(function () use ($datos, $documentos, $foto, $rol) {
             $usuario = Usuario::where('correo', $datos['correo'])->lockForUpdate()->first();
@@ -103,6 +104,31 @@ class RegistroPersonal
         });
     }
 
+    private function exigirDocumentosDistintos(array $documentos): void
+    {
+        $huellas = [];
+
+        foreach ($documentos as $tipo => $archivos) {
+            foreach (is_array($archivos) ? $archivos : [$archivos] as $archivo) {
+                if (! $archivo instanceof UploadedFile) {
+                    throw ValidationException::withMessages([
+                        "documentos.$tipo" => 'Adjunta un archivo PDF válido para este apartado.',
+                    ]);
+                }
+
+                $huella = Archivos::huella($archivo);
+                if (isset($huellas[$huella])) {
+                    $anterior = config('clinica.documentos_requeridos')[$huellas[$huella]] ?? $huellas[$huella];
+                    throw ValidationException::withMessages([
+                        "documentos.$tipo" => "Este PDF ya se seleccionó en «{$anterior}». Adjunta un archivo distinto.",
+                    ]);
+                }
+
+                $huellas[$huella] = $tipo;
+            }
+        }
+    }
+
     /** Aprueba la solicitud, activa la cuenta y asigna los roles elegidos por el coordinador. */
     public function aprobar(SolicitudRegistro $solicitud, array $rolesIds, Usuario $coordinador, ?string $notas): void
     {
@@ -127,7 +153,7 @@ class RegistroPersonal
                 "{$coordinador->nombre_corto} aprobó la cuenta de {$usuario->nombre_completo} con rol: {$roles}.", route('personal.show', $usuario), $usuario);
             Notificador::enviar($usuario, 'cuenta.activada', 'Bienvenido(a) a la plataforma',
                 "Tu cuenta fue aprobada. Roles asignados: {$roles}.", route('panel'), $usuario, excluirActor: false);
-            $this->correo($usuario, 'Tu cuenta fue aprobada', "Tu solicitud de registro en la Clínica Jean Piaget fue aprobada. Ya puedes iniciar sesión.\nRoles asignados: {$roles}.");
+            $this->correo($usuario, 'Tu cuenta fue aprobada', "Tu solicitud de registro fue aprobada. Ya puedes iniciar sesión.\nRoles asignados: {$roles}.");
         });
     }
 
@@ -147,7 +173,7 @@ class RegistroPersonal
             Notificador::aCoordinadores('solicitud.rechazada', 'Solicitud rechazada',
                 "{$coordinador->nombre_corto} rechazó la solicitud de {$usuario->nombre_completo}.", route('solicitudes.show', $solicitud), $solicitud);
             // El solicitante verá el motivo al intentar iniciar sesión; si hay SMTP configurado, también lo recibe por correo.
-            $this->correo($usuario, 'Resultado de tu solicitud de registro', "Tu solicitud de registro en la Clínica Jean Piaget no fue aprobada.\nMotivo: {$motivo}\n\nPuedes corregir la información y volver a enviar tu solicitud con el mismo correo.");
+            $this->correo($usuario, 'Resultado de tu solicitud de registro', "Tu solicitud de registro no fue aprobada.\nMotivo: {$motivo}\n\nPuedes corregir la información y volver a enviar tu solicitud con el mismo correo.");
         });
     }
 

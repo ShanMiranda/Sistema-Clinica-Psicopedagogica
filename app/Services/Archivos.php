@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\File\UploadedFile as ArchivoSubido;
 
 /**
  * Almacenamiento privado de documentos y evidencias.*/
@@ -21,6 +22,7 @@ class Archivos
                 'archivo' => "El archivo «{$archivo->getClientOriginalName()}» no tiene un formato permitido.",
             ]);
         }
+        $sha256 = self::huella($archivo);
 
         $extension = match ($mime) {
             'application/pdf' => 'pdf',
@@ -36,8 +38,20 @@ class Archivos
             'nombre_original' => mb_substr($archivo->getClientOriginalName(), 0, 255),
             'tipo_mime' => $mime,
             'tamano_bytes' => $archivo->getSize(),
-            'sha256' => hash_file('sha256', $archivo->getRealPath()),
+            'sha256' => $sha256,
         ];
+    }
+
+    public static function huella(ArchivoSubido $archivo): string
+    {
+        $ruta = $archivo->getRealPath();
+        $sha256 = $ruta === false ? false : hash_file('sha256', $ruta);
+
+        if ($sha256 === false) {
+            throw new \RuntimeException('No se pudo verificar el archivo cargado.');
+        }
+
+        return $sha256;
     }
 
     /** Respuesta para ver el archivo en el navegador sin exponer su ruta. */

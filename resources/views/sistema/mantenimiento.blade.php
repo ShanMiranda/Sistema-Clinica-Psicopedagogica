@@ -32,11 +32,13 @@
 @if ($integridad)
 <section class="panel">
     <div class="panel-cabecera"><div><p class="etiqueta">Resultado</p><h2>Integridad de archivos</h2></div></div>
-    <table class="tabla"><thead><tr><th>Tipo</th><th>Revisados</th><th>Correctos</th><th>Faltantes (id)</th><th>Alterados (id)</th></tr></thead><tbody>
-        @foreach ($integridad as $t)
-            <tr><td>{{ $t['titulo'] }}</td><td>{{ $t['revisados'] }}</td><td>{{ $t['correctos'] }}</td><td>{{ implode(', ', $t['faltantes']) ?: '—' }}</td><td>{{ implode(', ', $t['alterados']) ?: '—' }}</td></tr>
-        @endforeach
-    </tbody></table>
+    <div class="tabla-contenedor">
+        <table class="tabla"><thead><tr><th>Tipo</th><th>Revisados</th><th>Correctos</th><th>Faltantes (id)</th><th>Alterados (id)</th></tr></thead><tbody>
+            @foreach ($integridad as $t)
+                <tr><td>{{ $t['titulo'] }}</td><td>{{ $t['revisados'] }}</td><td>{{ $t['correctos'] }}</td><td>{{ implode(', ', $t['faltantes']) ?: '—' }}</td><td>{{ implode(', ', $t['alterados']) ?: '—' }}</td></tr>
+            @endforeach
+        </tbody></table>
+    </div>
 </section>
 @endif
 @endsection

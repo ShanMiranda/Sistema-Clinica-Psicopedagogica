@@ -33,6 +33,15 @@ class RegistroTemporal
             unset($estado['archivos']['constancia_curso']);
         }
 
+        $huellasConstancias = [];
+        foreach ($estado['archivos']['constancia_curso'] ?? [] as $anterior) {
+            $absoluta = Storage::disk(Archivos::DISCO)->path($anterior['ruta']);
+            $huella = is_file($absoluta) ? hash_file('sha256', $absoluta) : false;
+            if ($huella !== false) {
+                $huellasConstancias[$huella] = true;
+            }
+        }
+
         $invalidos = [];
         foreach (array_keys(config('clinica.documentos_requeridos')) as $tipo) {
             $archivos = $subidos[$tipo] ?? null;
@@ -42,6 +51,14 @@ class RegistroTemporal
 
                     continue;
                 }
+                if ($tipo === 'constancia_curso') {
+                    $huella = Archivos::huella($archivo);
+                    if (isset($huellasConstancias[$huella])) {
+                        continue;
+                    }
+                    $huellasConstancias[$huella] = true;
+                }
+
                 $ruta = $carpeta.'/'.Str::uuid().'.pdf';
                 Storage::disk(Archivos::DISCO)->put($ruta, file_get_contents($archivo->getRealPath()));
                 $dato = ['ruta' => $ruta, 'nombre' => mb_substr($archivo->getClientOriginalName(), 0, 255)];

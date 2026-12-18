@@ -5,10 +5,7 @@
 @section('encabezado')
     <x-encabezado :titulo="$cita->paciente->nombre_completo" etiqueta="Cita #{{ $cita->id }} · {{ $cita->etiquetaSituacion() }}"
         :descripcion="ucfirst($cita->inicia_en->translatedFormat('l j \d\e F \d\e Y')).' · '.$cita->inicia_en->format('H:i').'–'.$cita->termina_en->format('H:i')">
-        <a href="{{ route('calendario') }}" class="btn-borde">‹ Calendario</a>
-        @if ($yo->can('registrarBitacora', $cita) || $yo->can('verBitacora', $cita))
-            <a href="{{ route('bitacoras.show', $cita) }}" class="btn"><svg class="ico"><use href="#i-bitacora"/></svg>Bitácora</a>
-        @endif
+        <a href="{{ route('calendario') }}" class="btn-borde" data-regresar>‹ Calendario</a>
     </x-encabezado>
 @endsection
 @section('contenido')
@@ -30,7 +27,6 @@
                 <dt>Terapeuta responsable</dt><dd>{{ $resp?->usuario->nombre_completo ?? '—' }}</dd>
                 <dt>Co-terapeuta</dt><dd>{{ $co?->usuario->nombre_completo ?? ($cita->requiere_coterapeuta ? 'Requerido · sin asignar' : 'No requiere') }}</dd>
                 <dt>Asistencia</dt><dd>@if ($cita->asistencia){{ $cita->asistencia->asistio ? 'Asistió' : 'No asistió' }} <span class="texto-suave texto-peq">· registró {{ $cita->asistencia->registrador->nombre_corto }} {{ $cita->asistencia->registrada_en->format('d/m H:i') }}</span>@else Sin registrar @endif</dd>
-                <dt>Bitácora clínica</dt><dd>{{ $cita->bitacora?->estaRegistrada() ? 'Registrada' : ($cita->bitacora ? 'Borrador' : 'Pendiente') }}</dd>
                 <dt>Observaciones administrativas</dt><dd style="font-weight:400">{{ $cita->observaciones_administrativas ?? '—' }}</dd>
                 @if ($cita->motivo_cancelacion)<dt>Motivo de cancelación</dt><dd style="font-weight:400">{{ $cita->motivo_cancelacion }}</dd>@endif
                 <dt>Agendó</dt><dd>{{ $cita->agendador->nombre_completo }} · {{ $cita->created_at->format('d/m/Y H:i') }}</dd>
@@ -56,7 +52,7 @@
             @if ($cita->inicia_en->isToday() || $cita->inicia_en->isPast())
             @php($desdeInasistencia = $cita->inicia_en->copy()->addMinutes(\App\Models\Cita::TOLERANCIA_INASISTENCIA_MINUTOS))
             <section class="panel">
-                <div class="panel-cabecera"><div><p class="etiqueta">Asistencia</p><h3>Asistencia del paciente</h3><p>Se distingue de la finalización: la cita se completa al registrar la bitácora.</p></div></div>
+                <div class="panel-cabecera"><div><p class="etiqueta">Asistencia</p><h3>Asistencia del paciente</h3><p>Registra si el paciente asistió a la cita.</p></div></div>
                 @if ($cita->situacion() === 'sin_asistencia')
                     <div class="alerta alerta-aviso"><svg class="ico"><use href="#i-alerta"/></svg><div>El horario de la cita ya terminó y la asistencia no se registró. Puedes registrarla ahora; quedará marcada en la auditoría como registro posterior al horario.</div></div>
                 @endif
@@ -86,7 +82,7 @@
                 <div class="campo"><label for="e_resp">Responsable</label><select id="e_resp" name="responsable_id">@foreach ($especialistas->filter->puedeSerResponsable() as $e)<option value="{{ $e->id }}" @selected($e->id === $resp?->usuario_id)>{{ $e->nombre_completo }}</option>@endforeach</select>@include('parciales.error', ['campo' => 'responsable_id'])</div>
                 <label class="casilla"><input type="checkbox" name="requiere_coterapeuta" value="1" @checked($cita->requiere_coterapeuta)><span>Requiere co-terapeuta</span></label>
                 <div class="campo"><label for="e_co">Co-terapeuta</label><select id="e_co" name="coterapeuta_id"><option value="">Sin co-terapeuta</option>@foreach ($especialistas as $e)<option value="{{ $e->id }}" @selected($e->id === $co?->usuario_id)>{{ $e->nombre_completo }}</option>@endforeach</select>@include('parciales.error', ['campo' => 'coterapeuta_id'])</div>
-                <div class="campo"><label for="e_obs">Observaciones administrativas</label><textarea id="e_obs" name="observaciones_administrativas" style="min-height:70px">{{ $cita->observaciones_administrativas }}</textarea></div>
+                <div class="campo"><label for="e_obs">Observaciones administrativas</label><textarea id="e_obs" name="observaciones_administrativas" placeholder="Información administrativa, sin datos clínicos" style="min-height:70px">{{ $cita->observaciones_administrativas }}</textarea></div>
                 <button class="btn-suave" type="submit">Guardar cambios</button>
             </form>
         </section>
@@ -106,12 +102,6 @@
         </section>
         @endif
 
-        @if ($cita->observaciones->isNotEmpty())
-        <section class="panel">
-            <div class="panel-cabecera"><div><p class="etiqueta">Sesión</p><h3>Observaciones de participantes</h3></div></div>
-            <p class="texto-suave texto-peq">Visibles en la bitácora para el personal clínico autorizado ({{ $cita->observaciones->count() }}).</p>
-        </section>
-        @endif
     </aside>
 </div>
 
@@ -142,7 +132,7 @@
     <form method="POST" action="{{ route('citas.cancelar', $cita) }}">
         @csrf
         <div class="modal-cabecera"><div><p class="etiqueta">Cancelación</p><h2>Cancelar cita</h2></div><button type="button" class="modal-cerrar" data-cerrar-modal aria-label="Cerrar">&times;</button></div>
-        <div class="modal-cuerpo formulario"><div class="campo"><label for="c_motivo" class="requerido">Motivo</label><textarea id="c_motivo" name="motivo" required minlength="5"></textarea></div></div>
+        <div class="modal-cuerpo formulario"><div class="campo"><label for="c_motivo" class="requerido">Motivo</label><textarea id="c_motivo" name="motivo" placeholder="Motivo breve de la cancelación" required minlength="5"></textarea></div></div>
         <div class="modal-pie"><button type="button" class="btn-borde" data-cerrar-modal>Volver</button><button class="btn-peligro" type="submit">Cancelar cita</button></div>
     </form>
 </dialog>

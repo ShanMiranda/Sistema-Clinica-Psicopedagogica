@@ -22,7 +22,7 @@ class AuditoriaLegibleTest extends TestCase
             ->assertSee('Inicio de sesión')->assertDontSee('Registro del paciente');
     }
 
-    public function test_los_cambios_se_presentan_campo_por_campo_con_etiquetas(): void
+    public function test_los_cambios_legibles_se_exponen_en_la_tabla_de_auditoria(): void
     {
         $coord = $this->usuario(['coordinador']);
         $p = $this->paciente($coord, ['nombre' => 'Valeria', 'apellido_paterno' => 'Sanches']);
@@ -37,7 +37,29 @@ class AuditoriaLegibleTest extends TestCase
         $this->assertSame('Sánchez', $cambios['Apellido paterno']['despues']);
 
         $this->get(route('auditoria.index', ['modulo' => 'pacientes']))->assertOk()
-            ->assertSee('Corrección autorizada')->assertSee('Apellido paterno')->assertDontSee('Detalle técnico')->assertDontSee('Antes (JSON)');
+            ->assertSee('Corrección autorizada')->assertSee('>Detalle<', false)
+            ->assertSee('Apellido paterno')->assertSee('Apellido mal capturado');
+    }
+
+    public function test_los_detalles_tecnicos_no_se_incluyen_en_los_cambios_visibles(): void
+    {
+        $movimiento = new AuditoriaMovimiento([
+            'modulo' => 'sistema',
+            'valores_nuevos' => [
+                'nombre' => 'Valeria',
+                'auditable_tipo' => 'App\\Models\\Paciente',
+                'sql' => 'SELECT * FROM pacientes',
+                'bytes' => 2048,
+            ],
+        ]);
+
+        $cambios = EtiquetasAuditoria::cambios($movimiento);
+
+        $this->assertSame(['Nombre'], array_column($cambios, 'campo'));
+        $this->assertTrue(EtiquetasAuditoria::esDetalleTecnico('SQLSTATE[HY000]: database connection failed'));
+        $this->assertTrue(EtiquetasAuditoria::esDetalleTecnico('App\\Models\\Paciente'));
+        $this->assertTrue(EtiquetasAuditoria::esDetalleTecnico('SELECT * FROM pacientes'));
+        $this->assertFalse(EtiquetasAuditoria::esDetalleTecnico('Apellido mal capturado'));
     }
 
     public function test_formato_de_valores(): void

@@ -38,6 +38,6 @@ class DosFactoresTest extends AppTestCase
         $s = $t->generarSecreto();
         $this->assertMatchesRegularExpression('/^[A-Z2-7]{32}$/', $s);
         $this->assertSame(20, strlen($t->deBase32($s)));
-        $this->assertStringStartsWith('otpauth://totp/Clinica%20Jean%20Piaget%3Aroot%40ejemplo.mx?secret='.$s, $t->enlaceOtpauth('root@ejemplo.mx', $s));
+        $this->assertStringStartsWith('otpauth://totp/'.rawurlencode('Sistema de Gestión Psicopedagógica:root@ejemplo.mx').'?secret='.$s, $t->enlaceOtpauth('root@ejemplo.mx', $s));
     }
 }

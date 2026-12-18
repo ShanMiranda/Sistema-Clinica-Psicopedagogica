@@ -2,7 +2,7 @@
 @php($yo = auth()->user())
 @section('encabezado')
     <x-encabezado :titulo="$operacion->etiqueta()" etiqueta="Autorización · {{ \App\Models\SolicitudAutorizacion::ESTADOS[$solicitud->estado] }}" :descripcion="'Solicitada por '.$solicitud->solicitante->nombre_completo.' el '.$solicitud->created_at->format('d/m/Y H:i').' · canal '.$solicitud->canal">
-        <a href="{{ route('autorizaciones.index') }}" class="btn-borde">‹ Autorizaciones</a>
+        <a href="{{ route('autorizaciones.index') }}" class="btn-borde" data-regresar>‹ Autorizaciones</a>
     </x-encabezado>
 @endsection
 @section('contenido')

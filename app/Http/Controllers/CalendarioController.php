@@ -19,7 +19,7 @@ class CalendarioController extends Controller
             'puedeAgendar' => $yo->tienePermiso('citas.agendar'),
             'esClinico' => $yo->tienePracticaClinica(),
             'config' => [
-                'duracion' => (int) Configuracion::valor('duracion_sesion_minutos', 60),
+                'duracion' => Agenda::DURACION_CITA_MINUTOS,
                 'intervalo' => (int) Configuracion::valor('intervalo_calendario_minutos', 15),
                 'usuario' => $yo->id,
             ],

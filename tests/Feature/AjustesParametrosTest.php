@@ -10,16 +10,18 @@ class AjustesParametrosTest extends TestCase
 {
     private function valores(array $extra = []): array
     {
-        return array_merge(['duracion_sesion_minutos' => 50, 'intervalo_calendario_minutos' => 30, 'horas_correccion_bitacora' => 24, 'horas_autorizacion_remota' => 72], $extra);
+        return array_merge(['intervalo_calendario_minutos' => 30, 'horas_correccion_bitacora' => 24, 'horas_autorizacion_remota' => 72], $extra);
     }
 
-    public function test_los_parametros_muestran_su_unidad_y_no_la_vigencia_presencial(): void
+    public function test_los_parametros_visibles_muestran_su_unidad_y_ocultan_la_configuracion_clinica(): void
     {
         $coord = $this->usuario(['coordinador']);
         $this->actingAs($coord)->get(route('ajustes.index'))->assertOk()
             ->assertSee('Intervalo para elegir la hora de las citas (minutos)')
-            ->assertSee('Plazo para corregir una bitácora sin autorización (horas)')
             ->assertSee('Plazo para resolver una solicitud remota (horas)')
+            ->assertDontSee('Plazo para corregir una bitácora sin autorización (horas)')
+            ->assertDontSee('Duración predeterminada de una sesión')
+            ->assertSee('name="horas_correccion_bitacora"', false)
             ->assertDontSee('minutos_autorizacion_presencial')
             ->assertDontSee('autorización presencial');
     }

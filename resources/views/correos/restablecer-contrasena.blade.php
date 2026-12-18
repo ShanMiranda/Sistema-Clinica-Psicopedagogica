@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>Restablecer contraseña</title></head>
 <body style="margin:0;padding:24px;background:#F6F0FA;font-family:Arial,Helvetica,sans-serif;color:#3C3345">
     <div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #DED2E7;border-radius:14px;padding:28px">
-        <p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9A78C4;font-weight:bold">Clínica Psicopedagógica Jean Piaget</p>
+        <p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9A78C4;font-weight:bold">Sistema de Gestión Psicopedagógica</p>
         <h1 style="margin:0 0 16px;font-size:20px">Restablecer tu contraseña</h1>
         <p>Hola, {{ $nombre }}:</p>
         <p>Recibimos una solicitud para restablecer la contraseña de acceso de tu cuenta. Para elegir una nueva, abre este enlace:</p>
