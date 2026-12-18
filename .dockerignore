@@ -1,0 +1,24 @@
+
+# Control de versiones
+.git
+.github
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias que se instalarán dentro de Docker
+vendor
+node_modules
+
+# Archivos temporales
+.phpunit.cache
+.DS_Store
+Thumbs.db
+
+# Logs y archivos temporales de Laravel
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
